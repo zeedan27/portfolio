@@ -237,5 +237,6 @@ interface WorkflowsSection {
    - `WHEN` `visibility === "private"` -> `THEN` `repoUrl` MUST be `null` and the UI renders an explicit `Private repo` badge instead of a broken/404 GitHub anchor.
 4. **Preview Asset Fallback Invariant:**
    - `WHEN` a `FlagshipProject.previewImage` exists in `src/data/portfolioData.js` -> `THEN` the file MUST exist on disk under `public/` (`size > 50` bytes) AND its `<img>` element MUST wire a deterministic fallback state (`data-img-fallback`) if network loading fails at runtime.
-5. **Copy & Security Hygiene Invariant:**
+5. **Copy, Plain-English Narrative & Security Hygiene Invariant:**
+   - Every `BookPage.heading`, `BookPage.body`, `callout`, and `footnote` inside `scenarioBooks` MUST be written in clear, simple English so non-specialists can immediately follow the scenario and developer thought process (no acronym-heavy jargon walls; translate technical mechanisms into plain cause-and-effect language).
    - Zero `\u2014` em-dashes, zero `"lorem ipsum"` / `TODO` placeholders, zero local host paths (`C:\`, `D:\`, `/Users/`), and `escapeHtml()` enforced on every interpolated HTML string.

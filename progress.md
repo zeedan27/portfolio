@@ -17,3 +17,11 @@
   - Archived Cycle 02 checklist and verbose logs to `architecture/archive/cycle-02.md`.
   - Authored Cycle 03 Subphase 1A discovery, 12-Layer Decision Table, 10-volume scenario bookshelf matrix, 6-project real-preview matrix, 4-card interactive engineering-craft matrix, interactive n8n canvas spec, measurable "Unit Tests for English" criteria, and T1 Threat Sketch in `findings.md` (`0` open `[NEEDS CLARIFICATION]` blockers; `impeccable` designated as Subphase 1B Primary Visual-World Owner).
   - Locked Cycle 03 deterministic data schemas and `WHEN -> THEN` behavioral invariants in `architecture/schemas.md` (`src/` untouched prior to Gate 1).
+- **2026-12-26 (Subphase 1B — `impeccable` Visual-World Workshop & Gate 1 Ready):**
+  - Recorded the user's **Simple English Bookshelf Narrative Rule** in `findings.md` and `architecture/schemas.md`.
+  - Read `impeccable` `SKILL.md`, `new-work.md`, and `new-work-world.md`; ran `concept-seed --scope direction --mode experience` (`seed:739556f286bf8e9c`).
+  - `image-generator` returned HTTP 503 capacity error on all 4 initial calls; cleanly pivoted to 5 self-contained `1440×900` `code-led` HTML first-viewport sketches served on live `impeccable serve-question` (`key: 827ad61a`).
+  - Inspected real portrait pixels (`public/images/front.jpg` & `back.jpg`): deep teal-charcoal shadow edge (`~#070c0d`), vermilion/ember orange streaks (`#e85a24`/`#c84b31`), and cyan-teal rim highlights — confirming **full-bleed edge-to-edge Spotlight Canvas** integration rather than a boxed frame.
+  - User selected **`Tactile Bookbinder's Press`** (`optionId: "assigned"`, `buildPath: "code"`, sketch `.impeccable/mocks/decision/assigned.html`); persisted `## Direction contract` via `impeccable surface-brief write index.html`, wrote Cycle 03 `PRODUCT.md` + seed `DESIGN.md`, and updated `task_plan.md` + `AGENTS.md` for Gate 1 Approval.
+  - **Local Checks:** `PASS` (verified after commit prep).
+  - **Target Acceptance:** `N/A` (Pre-Gate 1 specification only; `src/` and `tools/` untouched).

@@ -76,6 +76,7 @@ Replaces abstract lane boxes with an **interactive n8n-style node-graph canvas**
 
 ### 3.3 Measurable Spec-Quality Thresholds ("Unit Tests for English")
 - **Zero Open Ambiguities:** `0` `[NEEDS CLARIFICATION]` markers remain.
+- **Simple English Bookshelf Narrative Rule (User Requirement):** Every page inside all 10 scenario books MUST be written in plain, everyday English so recruiters, peers, and non-specialists can immediately understand the real-world scenario, problem, and engineering thought process (avoid dense acronym chains or internal jargon; explain any necessary technical concept in one simple human phrase).
 - **Open-Book & Page-Flip Behavior:**
   - Desktop/Tablet (`>= 768px`) renders an even-paged **2-page spread** (`Page 2k-1` left, `Page 2k` right); Mobile (`< 768px`) renders a **1-page sheet** (`Page m` of `N`) with identical content and zero horizontal scroll.
   - Page-turn animation uses hardware-accelerated CSS `transform: rotateY(...)` (`<= 480ms` duration); when `prefers-reduced-motion: reduce` is active, 3D rotation is disabled in favor of a `<= 120ms` opacity swap.
