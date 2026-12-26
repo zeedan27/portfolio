@@ -19,7 +19,7 @@
 | **4** | **Auth & Permissions** | **Deferred** | Public Read-Only | Portfolio and curated n8n catalog are intentionally public for recruiters. *(Cycle 02 check: not triggered.)* | If NDA-restricted case studies are added (enable Cloudflare Access). |
 | **5** | **Hosting & Deployment** | **Required** | Cloudflare Pages (`zesrab`) | Unlimited bandwidth for `~1.17 MB` dual hero portraits, free SSL, instant preview URLs per Git branch. | If stateful server containers are required. |
 | **6** | **Cloud & Compute** | **Deferred** | Static Edge Only | All animations and diagrams run client-side. *(Cycle 02 check: not triggered.)* | If `/api/*` server endpoints are introduced (Cloudflare Workers). |
-| **7** | **CI/CD & Version Control** | **Required** | Git Branch Flow (`dev` → Preview → `main`) + `npm test` / `npm run build` | Isolates active development on `dev` with live Cloudflare Preview URLs; `main` receives only Gate-2-verified merges. | Add GitHub Actions workflow if multi-matrix browser E2E checks are required on PRs. |
+| **7** | **CI/CD & Version Control** | **Required** | Git Branch Flow (`dev` → Preview → `main`) + `.github/workflows/check.yml` (`npm run check` & `gitleaks`) | Isolates active development on `dev` with live Cloudflare Preview URLs; enforces canonical `check` and secret scan on PRs and `main`. | Add browser E2E matrix checks if multi-route flows are introduced. |
 | **8** | **Security & RLS** | **Lite** | `.gitignore` + `public/_headers` + n8n JSON credential scrubber | Strict `nosniff`, `SAMEORIGIN`, `Referrer-Policy`, zero `.env` or n8n credential/instanceId leaks. | Enable DB RLS if Layer 3 is promoted. |
 | **9** | **Rate Limiting** | **Lite** | Cloudflare Edge DDoS Mitigation | Built-in Anycast protection for static assets. | Add Turnstile + rate limiting if public API routes go live. |
 | **10** | **Caching & CDN** | **Required** | Cloudflare Anycast CDN + `_headers` + `<link rel="preload">` | Preloads `/images/front.jpg` & `/images/back.jpg`; `immutable` cache on hashed Vite bundles; `must-revalidate` on `/images/*` & `/cv/*`. | If dynamic SSR cache invalidation is needed. |
@@ -80,3 +80,11 @@ Major new and upgraded repositories shipped after Cycle 01 (`2026-11-18`):
 | **n8n Workflow Exports (`zeedan27/n8n-automations`)** | Accidental commit of n8n `credentials` blocks, `instanceId` hashes, personal webhook URLs, or API keys inside exported `.json` workflows. | Run deterministic `sanitize-workflow.mjs` scrubber stripping `meta.instanceId`, `webhookId`, and `credentials` IDs before staging; enforce `.gitignore` on `.env*`. |
 | **Live Production Site (`zesrab.pages.dev`)** | Unverified schema/layout changes breaking production during multi-section refactor. | Isolate Cycle 02 work on `dev` branch; verify on local `vite preview` + Cloudflare Branch Preview (`dev.zesrab.pages.dev`) before Gate 2 merge to `main`. |
 | **Static Client Bundle & Headers** | XSS, clickjacking, MIME sniffing, or broken external `target="_blank"` tabnabbing. | Keep `public/_headers` (`X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`), `escapeHtml()` on all rendered strings, and `rel="noopener noreferrer"` on external links. |
+
+---
+
+## 5. Backlog (Future Cycles)
+- *(Empty — park out-of-scope ideas, non-urgent bugs, or tech debt here during Cycle 03+ instead of expanding active slice scope.)*
+- **Optional candidate:** Add `npm` ESLint/Prettier config only if a future cycle adds complex JS modules (currently kept **Deferred** to preserve zero runtime deps and minimal `devDependencies`).
+- **Optional candidate:** Configure global `~/.gemini/antigravity-cli/settings.json` permission posture (`references/config-templates.md` §1) if desired by the user.
+- **Optional candidate:** Align companion repo `D:\Tasks\n8n-automations` with updated `.agents/hooks.json` & `.github/workflows/check.yml` if actively evolved.

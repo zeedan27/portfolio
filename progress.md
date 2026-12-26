@@ -47,3 +47,15 @@
   - Verified replaced `public/cv/Zesrab-Tanjeel-Khan_CV.pdf` (`140,922` bytes) with `npm test` (`8/8` passing), `npm run build`, and `gitleaks git` (`14` commits scanned, `no leaks found`); committed (`4cc2796`) and pushed `origin/dev`.
   - Merged `dev` → `main` (`3684277`) and pushed `origin/main` to deploy production on Cloudflare Pages (`https://zesrab.pages.dev/`).
   - Verified live production (`https://zesrab.pages.dev/`) via `browser` subagent: `0` console/page errors, Cycle 02 hero/notice live, `#cases` (`01 / 07`), `#workflows` (`4` workflows + `n8n-automations` link), `#stack` (`5` curated repos), and `/cv/Zesrab-Tanjeel-Khan_CV.pdf` returning HTTP `200`, `application/pdf`, `140,922` bytes.
+
+---
+
+## Post-Cycle 02 Maintenance — S.C.O.P.E. Dec 2026 Config Upgrade
+- **2026-12-26 (Aligned workspace to updated `scope` skill `2026-12-09/10`):**
+  - Updated `AGENTS.md` (`79` lines, `9,328` bytes, no frontmatter) to match `templates/AGENTS.template.md`, corrected stale `Current Cycle & Phase` to Cycle 02 Complete / ready for Cycle 03, and added `check` / `check:fast` commands, `@` pointers, `## Backlog (Future Cycles)`, Consistency/Convergence Audits, Slice-Batch Checkpoints, Guard the Bar, adversarial review, seam-first testing, lockfile grounding, Chesterton's Fence, Fail Loudly, and untrusted-content rules.
+  - Added right-sized canonical scripts to `package.json`: `"check:fast": "npm test"` and `"check": "npm run check:fast && npm run build"` (zero new dependencies).
+  - Created `.agents/hooks.json` (`config-protection` `PreToolUse` + `typecheck-at-stop` `Stop` flat array). **Bug caught in upstream template:** `scope/references/config-templates.md` §2 had two stray closing braces/brackets (`]` / `}`) inside `typecheck-at-stop.Stop`; fixed in workspace `.agents/hooks.json`.
+  - Added `.github/workflows/check.yml` (40-char SHA-pinned `actions/checkout` & `gitleaks/gitleaks-action`, `permissions: contents: read`, `concurrency`, `npm ci && npm run check`).
+  - Appended `*.har` and `cookies.json` to `.gitignore`, added `## 5. Backlog (Future Cycles)` to `findings.md`, and logged `ADR-006` in `architecture/decisions.md`.
+  - **Local Checks:** `PASS` — `npm run check` (`8/8` tests, `vite build` `dist/index.html` `30.23 kB`, CSS `9.45 kB`, JS `55.79 kB`); JSON validation + all 5 synthetic hook invocations (`allow` / `allow` / `deny` / `stop` / `stop`) passed.
+  - **Target Acceptance:** `N/A` (governance/config-only update; `src/` and production deployment untouched).
