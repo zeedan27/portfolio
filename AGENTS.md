@@ -10,7 +10,7 @@ You are the **System Pilot**. Build and evolve a deterministic, self-healing, pr
 - **Tier:** T1 Production (Right-Sized Static / Edge Portfolio)
 - **Stack:** Vite + Modular Vanilla ES6 JavaScript + CSS3 (hosted on Cloudflare Pages `zesrab.pages.dev`)
 - **Core Commands:** check `npm run check` (`check:fast` `npm run check:fast`) | test `npm test` | build `npm run build` | dev `npm run dev` | preview `npm run preview`
-- **Current Cycle & Phase:** Cycle 02 Complete — Production Released (`https://zesrab.pages.dev/`); ready for Cycle 03
+- **Current Cycle & Phase:** Cycle 03 — Subphase 1A Complete (Specification on isolated branch `redesign/cycle-03`; awaiting Phase 1A Checkpoint confirmation)
 
 ## Precedence Hierarchy
 1. This file (`AGENTS.md`)
@@ -23,8 +23,8 @@ If a skill or agent instruction conflicts with a higher level, prioritize the hi
 ## Gates (Hard Stops)
 - **Gate 1 (Before code in `src/` or `tools/`):**
   - **Subphase 1A:** Discovery, zero open `[NEEDS CLARIFICATION: ...]` tags, Tier & Layer Decision Table + threat sketch (`findings.md`), and schemas + T1+ contract semantics (`@architecture/schemas.md`) confirmed first.
-  - **Subphase 1B (UI projects):** 1 Primary Visual-World Owner per surface (`design-taste-frontend` incumbent; `impeccable` for delta structure/polish), `SKILL.md` read via `read_file`, Visual Vibe Gate + actual visual preview approved (never raw hex codes alone) locking `PRODUCT.md`, `DESIGN.md`, and UI plan in `task_plan.md`, plus Macro Blueprint approved.
-  - **Post-launch tracks:** Track A features run Delta Gate 1 preserving `DESIGN.md` unless a full redesign is requested; Track B bugfixes and Track C look-preserving refinements follow `/scope` Continuation Tracks.
+  - **Subphase 1B (UI projects):** 1 Primary Visual-World Owner per surface (`impeccable` selected for Cycle 03 full redesign), `SKILL.md` read via `read_file`, Visual Vibe Gate + actual visual preview approved (never raw hex codes alone) locking `PRODUCT.md`, `DESIGN.md`, and UI plan in `task_plan.md`, plus Macro Blueprint approved.
+  - **Post-launch tracks:** Track A features preserve `DESIGN.md` unless a full redesign is explicitly requested (Cycle 03 is an explicit full redesign isolated on branch `redesign/cycle-03`); Track B bugfixes and Track C look-preserving refinements follow `/scope` Continuation Tracks.
 - **Phase-Boundary Checkpoints (`1A → 1B` and `1 → 2 → 3 → 4 → 5`):** Complete only the active step (read required `SKILL.md` files first and write its plan in `task_plan.md` before executing). Phase 3 enforces read-only Consistency Audit before code, **Slice-Batch Checkpoints** (`1–2` slices) with per-slice doc flushes, **Guard the Bar** + fresh read-only adversarial review (`references/review-and-quality.md`), and append-only Convergence Audit before Phase 3 Checkpoint; Phase 4 enforces the Primary Owner's real visual finish gate on rendered captures; record proof in `progress.md` and **stop**.
 - **Gate 2 (Before `main` merge / production deploy):** The Production Readiness Gate in `/scope` passes with fresh `npm run check`, secret scan (`gitleaks`), adversarial `requesting-code-review`, staging/preview verification (`<branch>.zesrab.pages.dev` & `/browser`), live negative-path check where applicable, and separate `Local Checks` vs. `Target Acceptance` status recorded in `progress.md`.
 
