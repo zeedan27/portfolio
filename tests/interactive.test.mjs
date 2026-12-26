@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { escapeHtml } from "../src/utils/html.js";
 import { buildNavDrawerMarkup, initNav } from "../src/components/navController.js";
 import {
   formatProjectLinks,
@@ -12,7 +13,13 @@ import {
   activateImageFallback,
   renderFlagshipProjects
 } from "../src/components/flagshipProjects.js";
-import { navLinks, aboutData, flagshipProjectsData, engineeringCraftData, workflowsSection } from "../src/data/portfolioData.js";
+import { navLinks, aboutData, flagshipProjectsData, engineeringCraftData, workflowsSection, skillsData, archiveRepos, contactData } from "../src/data/portfolioData.js";
+import {
+  buildStackMarkup,
+  buildClosingMarkup,
+  renderStack,
+  renderClosing
+} from "../src/components/stackAndContact.js";
 import {
   computeWorkflowLayout,
   buildWorkflowJsonUrl,
@@ -1848,4 +1855,218 @@ test("renderWorkflowCanvas supports roving keyboard tabs, in-place inspector upd
   assert.ok(pvEnv.mount.innerHTML.includes("wf-canvas-viewport"));
   assert.equal(pvEnv.previewImg.listenerCount("error"), 0);
   pvTd();
+});
+
+test("buildStackMarkup renders 5 capability rows, 10 safe archive links, escapes XSS, and handles empty/null input", () => {
+  const html = buildStackMarkup(skillsData, archiveRepos);
+  assert.ok(html.includes('id="stack-h"'));
+  assert.equal((html.match(/class="stack-row"/g) || []).length, 5);
+  assert.equal((html.match(/class="archive-card"/g) || []).length, 10);
+
+  for (const row of skillsData) {
+    assert.ok(html.includes(escapeHtml(row.category)), `Missing capability row: ${row.category}`);
+  }
+  for (const repo of archiveRepos) {
+    assert.ok(html.includes(`View ${repo.name} on GitHub`), `Missing distinct GitHub link label for ${repo.name}`);
+  }
+  assert.ok(html.includes('alt=""'), "Decorative skill icons beside text labels must use empty alt");
+  assert.ok(!html.includes("\u2014"), "buildStackMarkup must emit zero em-dashes");
+
+  const linkTags = html.match(/<a\b[^>]*>/g) || [];
+  assert.equal(linkTags.length, 10);
+  archiveRepos.forEach((repo, idx) => {
+    const tag = linkTags[idx];
+    assert.ok(tag.includes(`href="${repo.url}"`), `Archive link ${idx} href mismatch for ${repo.name}`);
+    assert.ok(tag.includes('target="_blank"'));
+    assert.ok(tag.includes('rel="noopener noreferrer"'));
+  });
+
+  const xssHtml = buildStackMarkup(
+    [
+      null,
+      {
+        category: "<script>cat</script>",
+        items: '<b>items</b> & "quotes"',
+        icons: [
+          { name: "<svg/onload=1>", icon: "javascript:alert(1)" },
+          { name: "MailIcon", icon: "mailto:x@y.com" },
+          { name: "RemoteIcon", icon: "https://external.example/icon.svg" },
+          { name: "Valid", icon: "/assets/icons/python.svg" }
+        ]
+      }
+    ],
+    [
+      null,
+      {
+        name: "bad<repo>",
+        tag: "<tag>",
+        summary: '<img src=x onerror="alert(1)">',
+        url: "data:text/html,<script>x</script>"
+      },
+      {
+        name: "mailto-repo",
+        tag: "Bad",
+        summary: "Should reject mailto on repo link",
+        url: "mailto:x@y.com"
+      },
+      {
+        name: "http-repo",
+        tag: "Insecure",
+        summary: "Should reject plaintext http",
+        url: "http://insecure.example/repo"
+      },
+      {
+        name: "",
+        tag: "Nameless",
+        summary: "Fallback label without double space",
+        url: "https://github.com/zeedan27/papyr"
+      },
+      {
+        name: "safe-repo",
+        tag: "Tool",
+        summary: "Safe summary",
+        url: "https://github.com/zeedan27/papyr"
+      }
+    ]
+  );
+  assert.ok(!xssHtml.includes("<script>"));
+  assert.ok(xssHtml.includes("&lt;script&gt;cat&lt;/script&gt;"));
+  assert.ok(xssHtml.includes("&lt;svg/onload=1&gt;"));
+  assert.ok(!xssHtml.includes("javascript:alert(1)"));
+  assert.ok(!xssHtml.includes("mailto:x@y.com"));
+  assert.ok(!xssHtml.includes("https://external.example/icon.svg"));
+  assert.ok(!xssHtml.includes("http://insecure.example/repo"));
+  assert.ok(!xssHtml.includes("data:text/html"));
+  assert.ok(!xssHtml.includes("<img src=x"));
+  assert.ok(xssHtml.includes("&lt;img src=x onerror=&quot;alert(1)&quot;&gt;"));
+  assert.ok(xssHtml.includes("bad&lt;repo&gt;"));
+  assert.ok(xssHtml.includes("View repository on GitHub"));
+  assert.ok(!xssHtml.includes("View  on GitHub"));
+  assert.ok(xssHtml.includes("View safe-repo on GitHub"));
+  assert.ok(html.includes('<span class="stack-icon-pill mono"><img '));
+
+  const nullHtml = buildStackMarkup(null, null);
+  assert.ok(nullHtml.includes('id="stack-h"'));
+  assert.ok(!nullHtml.includes('class="stack-row"'));
+  assert.ok(!nullHtml.includes('class="archive-card"'));
+});
+
+test("renderStack throws on missing mount, warns and removes broken icon imgs, and cleans up on re-init", () => {
+  const missingDoc = { getElementById: () => null };
+  assert.throws(() => renderStack("stack-mount", skillsData, archiveRepos, { doc: missingDoc }), /stack-mount/);
+
+  const asyncImg = createFakeElement("img", { src: "/assets/icons/python.svg" });
+  asyncImg.complete = false;
+  asyncImg.naturalWidth = 0;
+
+  const syncBrokenImg = createFakeElement("img", { src: "/assets/icons/broken.svg" });
+  syncBrokenImg.complete = true;
+  syncBrokenImg.naturalWidth = 0;
+
+  const pill1 = createFakeElement("span", { class: "stack-icon-pill" });
+  pill1.appendChild(asyncImg);
+  const pill2 = createFakeElement("span", { class: "stack-icon-pill" });
+  pill2.appendChild(syncBrokenImg);
+
+  const mount = createFakeElement("div", { id: "stack-mount" });
+  mount.querySelectorAll = (sel) => (sel === ".stack-icon-pill img" ? [asyncImg, syncBrokenImg] : []);
+
+  const warnings = [];
+  const origWarn = console.warn;
+  console.warn = (...args) => warnings.push(args.join(" "));
+  try {
+    const fakeDoc = { getElementById: (id) => (id === "stack-mount" ? mount : null) };
+    const cleanup = renderStack("stack-mount", skillsData, archiveRepos, { doc: fakeDoc });
+
+    // Sync-broken image removed immediately with warning naming failed src
+    assert.equal(pill2.children.length, 0);
+    assert.ok(warnings.some((msg) => msg.includes("/assets/icons/broken.svg")));
+
+    // Async image removed on runtime error with warning naming failed src
+    assert.equal(asyncImg.listenerCount("error"), 1);
+    asyncImg.dispatch("error");
+    assert.equal(pill1.children.length, 0);
+    assert.ok(warnings.some((msg) => msg.includes("/assets/icons/python.svg")));
+    cleanup();
+
+    // Repeated renderStack on same mount tears down prior listener automatically
+    const staleImg = createFakeElement("img", { src: "/assets/icons/kotlin.svg" });
+    staleImg.complete = false;
+    staleImg.naturalWidth = 0;
+    mount.querySelectorAll = (sel) => (sel === ".stack-icon-pill img" ? [staleImg] : []);
+    renderStack("stack-mount", skillsData, archiveRepos, { doc: fakeDoc });
+    assert.equal(staleImg.listenerCount("error"), 1);
+
+    const freshImg = createFakeElement("img", { src: "/assets/icons/react.svg" });
+    freshImg.complete = false;
+    freshImg.naturalWidth = 0;
+    mount.querySelectorAll = (sel) => (sel === ".stack-icon-pill img" ? [freshImg] : []);
+    const cleanup2 = renderStack("stack-mount", skillsData, archiveRepos, { doc: fakeDoc });
+    assert.equal(staleImg.listenerCount("error"), 0);
+    assert.equal(freshImg.listenerCount("error"), 1);
+    cleanup2();
+    assert.equal(freshImg.listenerCount("error"), 0);
+  } finally {
+    console.warn = origWarn;
+  }
+});
+
+test("buildClosingMarkup renders contact shell, validates mailto/URLs, escapes XSS, and renderClosing guards mount", () => {
+  const html = buildClosingMarkup(contactData);
+  assert.ok(html.includes('id="contact-h"'));
+  assert.ok(html.includes(contactData.heading));
+  assert.ok(html.includes(contactData.lead));
+  assert.ok(html.includes('href="/cv/Zesrab-Tanjeel-Khan_CV.pdf"'));
+  assert.ok(html.includes('href="mailto:ztkhan000@gmail.com"'));
+  assert.ok(html.includes("Mohammadpur, Dhaka"));
+  assert.ok(html.includes("+880 1738-262554"));
+  assert.ok(html.includes('aria-label="Profile links"'));
+  assert.ok(html.includes("GitHub (@zeedan27)"));
+  assert.ok(html.includes("LinkedIn"));
+  assert.ok(html.includes("Direct Email"));
+  assert.ok(html.includes("Resume PDF"));
+  assert.ok(!html.includes("\u2014"), "buildClosingMarkup must emit zero em-dashes");
+
+  // Contact metadata values must be plain text inside <dd> (no sub-44px anchors)
+  const metaMatch = html.match(/<dl class="contact-meta">[\s\S]*?<\/dl>/);
+  assert.ok(metaMatch, "Missing .contact-meta definition list");
+  assert.ok(!metaMatch[0].includes("<a "), ".contact-meta must not embed inline anchors");
+
+  // Reject malformed / delimiter-injection emails
+  for (const badEmail of [
+    "@",
+    "not-an-email\nheader",
+    "user@example.com?subject=Spoof&bcc=attacker@evil.com",
+    "a@b.com,attacker@evil.com",
+    "user@example.com#frag"
+  ]) {
+    const out = buildClosingMarkup({ email: badEmail });
+    assert.ok(!out.includes("mailto:"), `Must reject unsafe mailto value: ${badEmail}`);
+    assert.ok(!out.includes('class="contact-meta"'), `Empty contact-meta should be omitted for: ${badEmail}`);
+  }
+
+  const xssHtml = buildClosingMarkup({
+    heading: "<script>h</script>",
+    lead: "<b>lead</b>",
+    email: "bad@example.com?bcc=evil@example.com",
+    phone: "<i>123</i>",
+    location: "<loc>",
+    githubUrl: "mailto:x@y.com",
+    linkedinUrl: "http://insecure.example/profile",
+    cvPdfUrl: "//evil.example/cv.pdf"
+  });
+  assert.ok(!xssHtml.includes("<script>"));
+  assert.ok(!xssHtml.includes("mailto:"));
+  assert.ok(!xssHtml.includes("http://insecure.example"));
+  assert.ok(!xssHtml.includes("//evil.example"));
+  assert.ok(xssHtml.includes("&lt;script&gt;h&lt;/script&gt;"));
+  assert.ok(xssHtml.includes("&lt;loc&gt;"));
+
+  const mount = createFakeElement("div", { id: "contact-mount" });
+  const fakeDoc = { getElementById: (id) => (id === "contact-mount" ? mount : null) };
+  renderClosing("contact-mount", contactData, { doc: fakeDoc });
+  assert.ok(mount.innerHTML.includes('class="contact-shell"'));
+
+  const missingDoc = { getElementById: () => null };
+  assert.throws(() => renderClosing("contact-mount", contactData, { doc: missingDoc }), /contact-mount/);
 });

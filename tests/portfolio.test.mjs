@@ -84,7 +84,10 @@ test("Core public assets and all 6 flagship WebP preview plates exist", () => {
     "public/images/share.jpg",
     "public/cv/Zesrab-Tanjeel-Khan_CV.pdf",
     "public/_headers",
+    "public/robots.txt",
+    "public/sitemap.xml",
     "public/favicon.svg",
+    "public/icons-credits.json",
     "public/images/projects/bedlam.webp",
     "public/images/projects/skillverify.webp",
     "public/images/projects/daak-v2.webp",
@@ -341,7 +344,9 @@ test("skillsData, archiveRepos, contactData, and hygiene scan pass Cycle 03 stan
     ["src/utils/html.js", fs.readFileSync(path.join(rootDir, "src/utils/html.js"), "utf8")],
     ["src/styles/tokens.css", fs.readFileSync(path.join(rootDir, "src/styles/tokens.css"), "utf8")],
     ["src/main.js", fs.readFileSync(path.join(rootDir, "src/main.js"), "utf8")],
-    ["src/components/heroSpotlight.js", fs.readFileSync(path.join(rootDir, "src/components/heroSpotlight.js"), "utf8")]
+    ["src/components/heroSpotlight.js", fs.readFileSync(path.join(rootDir, "src/components/heroSpotlight.js"), "utf8")],
+    ["src/components/stackAndContact.js", fs.readFileSync(path.join(rootDir, "src/components/stackAndContact.js"), "utf8")],
+    ["architecture/maintenance.md", fs.readFileSync(path.join(rootDir, "architecture/maintenance.md"), "utf8")]
   ];
 
   for (const [label, content] of filesToScan) {
@@ -404,4 +409,120 @@ test("Cycle 03 HTML shell, tokens.css, and Spotlight canvas blend seamlessly", (
 
   assert.ok(spotSrc.includes("#080d0e"), "heroSpotlight.js must fill void background with #080d0e");
   assert.ok(!spotSrc.includes("#0a0d14"), "heroSpotlight.js must drop stale #0a0d14 fill");
+});
+
+test("Hardened edge headers, SEO files, final main wiring, and legacy Cycle 02 cleanup", () => {
+  const headers = fs.readFileSync(path.join(rootDir, "public/_headers"), "utf8");
+  const cspMatch = headers.match(/^\s*Content-Security-Policy:\s*(.+)$/m);
+  assert.ok(cspMatch, "public/_headers must declare Content-Security-Policy");
+
+  const directives = new Map();
+  for (const part of cspMatch[1].split(";")) {
+    const tokens = part.trim().split(/\s+/).filter(Boolean);
+    if (tokens.length === 0) continue;
+    const name = tokens[0].toLowerCase();
+    assert.ok(!directives.has(name), `Duplicate CSP directive: ${name}`);
+    directives.set(name, tokens.slice(1));
+  }
+
+  const expectedCsp = {
+    "default-src": ["'self'"],
+    "script-src": ["'self'"],
+    "style-src": ["'self'", "https://fonts.googleapis.com"],
+    "style-src-elem": ["'self'", "https://fonts.googleapis.com"],
+    "style-src-attr": ["'unsafe-inline'"],
+    "font-src": ["'self'", "https://fonts.gstatic.com"],
+    "img-src": ["'self'"],
+    "connect-src": ["'self'"],
+    "object-src": ["'none'"],
+    "base-uri": ["'self'"],
+    "form-action": ["'self'"],
+    "frame-ancestors": ["'none'"]
+  };
+  for (const [name, expectedTokens] of Object.entries(expectedCsp)) {
+    assert.deepEqual(directives.get(name), expectedTokens, `CSP directive mismatch for ${name}`);
+  }
+  assert.equal(directives.size, Object.keys(expectedCsp).length, "Unexpected extra CSP directive");
+  assert.ok(!cspMatch[1].includes("'unsafe-eval'"), "CSP must never permit 'unsafe-eval'");
+  assert.ok(!directives.get("script-src").includes("'unsafe-inline'"));
+  assert.ok(!directives.get("style-src").includes("'unsafe-inline'"));
+  assert.ok(!directives.get("style-src-elem").includes("'unsafe-inline'"));
+
+  assert.match(headers, /^\s*Strict-Transport-Security:\s*max-age=2592000\s*$/m);
+  assert.match(headers, /^\s*X-Frame-Options:\s*DENY\s*$/m);
+  assert.match(headers, /^\s*X-Content-Type-Options:\s*nosniff\s*$/m);
+
+  const permMatch = headers.match(/^\s*Permissions-Policy:\s*(.+)$/m);
+  assert.ok(permMatch, "public/_headers must declare Permissions-Policy");
+  const permDirectives = new Map();
+  for (const entry of permMatch[1].split(",")) {
+    const trimmed = entry.trim();
+    if (!trimmed) continue;
+    const eq = trimmed.indexOf("=");
+    assert.ok(eq > 0, `Malformed Permissions-Policy entry: ${trimmed}`);
+    const key = trimmed.slice(0, eq).trim();
+    const val = trimmed.slice(eq + 1).trim();
+    assert.ok(!permDirectives.has(key), `Duplicate Permissions-Policy key: ${key}`);
+    permDirectives.set(key, val);
+  }
+  for (const feature of ["camera", "microphone", "geolocation", "payment"]) {
+    assert.equal(permDirectives.get(feature), "()", `Permissions-Policy must deny ${feature}`);
+  }
+
+  const robots = fs.readFileSync(path.join(rootDir, "public/robots.txt"), "utf8");
+  assert.ok(robots.includes("Allow: /"), "robots.txt must allow crawling");
+  assert.ok(robots.includes("Sitemap: https://zesrab.pages.dev/sitemap.xml"), "robots.txt must reference sitemap.xml");
+
+  const sitemap = fs.readFileSync(path.join(rootDir, "public/sitemap.xml"), "utf8");
+  assert.ok(sitemap.includes("<loc>https://zesrab.pages.dev/</loc>"), "sitemap.xml must include root URL");
+  assert.ok(
+    sitemap.includes("<loc>https://zesrab.pages.dev/cv/Zesrab-Tanjeel-Khan_CV.pdf</loc>"),
+    "sitemap.xml must include CV PDF URL"
+  );
+
+  const indexHtml = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+  for (const legacyRef of ["system.css", "system.js", "page.css", "icon.css", "/assets/effects/", "/assets/diagrams/"]) {
+    assert.ok(!indexHtml.includes(legacyRef), `index.html must not reference legacy Cycle 02 asset: ${legacyRef}`);
+  }
+
+  const mainSrc = fs.readFileSync(path.join(rootDir, "src/main.js"), "utf8");
+  assert.match(mainSrc, /renderStack\(\s*"stack-mount"\s*,\s*skillsData\s*,\s*archiveRepos\s*\)/);
+  assert.match(mainSrc, /renderClosing\(\s*"contact-mount"\s*,\s*contactData\s*\)/);
+  assert.ok(mainSrc.includes("data-bootstrap-errors"));
+  assert.ok(mainSrc.includes("import.meta.hot.dispose"));
+
+  const retiredPaths = [
+    "src/components/caseStudyBookshelf.js",
+    "src/components/sections.js",
+    "src/styles/page.css",
+    "public/assets/backgrounds",
+    "public/assets/diagrams",
+    "public/assets/effects",
+    "public/assets/layout",
+    "public/assets/moments",
+    "public/assets/motion",
+    "public/assets/ui",
+    "public/assets/system.css",
+    "public/assets/system.js",
+    "public/assets/icons/demo",
+    "public/assets/icons/demo.html",
+    "public/assets/icons/icon.css",
+    "public/assets/icons/index.json"
+  ];
+  for (const relPath of retiredPaths) {
+    assert.ok(!fs.existsSync(path.join(rootDir, relPath)), `Legacy Cycle 02 file/dir must be deleted: ${relPath}`);
+  }
+
+  const assetsDir = path.join(rootDir, "public/assets");
+  const walkHtml = (dir) => {
+    const found = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) found.push(...walkHtml(full));
+      else if (entry.name.toLowerCase().endsWith(".html")) found.push(full);
+    }
+    return found;
+  };
+  assert.deepEqual(walkHtml(assetsDir), [], "Zero .html demo files may remain under public/assets/");
+  assert.ok(fs.existsSync(path.join(rootDir, "public/icons-credits.json")), "public/icons-credits.json must remain");
 });
