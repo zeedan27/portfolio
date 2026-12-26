@@ -148,9 +148,9 @@ Capture/stage 6 verified `1200x750` (`16:10`) WebP preview assets (`< 300 KB` ea
 - **Produces (Seam Contract):**
   - `src/components/engineeringCraft.js`: `{ renderEngineeringCraft(mountId, cards), reduceCraftState(kind, state, action) }` implementing 4 live micro-demos (`diff-review`, `terminal-run`, `state-board`, `ship-gates`), at most 1 auto-looping demo paired with an accessible `Pause animation` / `Resume animation` control and `prefers-reduced-motion` stillness
 - **TDD & Verification Steps:**
-  - [ ] **RED:** Extend `tests/interactive.test.mjs` with failing tests for `reduceCraftState` across all 4 demo kinds (diff fix toggle, terminal step/re-run progression, allowed vs blocked state transitions, ship-gate checklist readiness math) and `<= 1` auto-loop enforcement
-  - [ ] **GREEN:** Implement `engineeringCraft.js`, append `#craft` Press-Room styles to `sections.css`, and wire in `main.js`
-  - [ ] **Verify & Review:** Run `npm run check` (`PASS`), verify all 4 interactive demos + pause control in `/browser` (`1440x900`, `768x1024`, `390x844`, keyboard & mouse, zero Sequential Undo), run fresh read-only adversarial `requesting-code-review`, flush & commit
+  - [x] **RED:** Extend `tests/interactive.test.mjs` with failing tests for `reduceCraftState` across all 4 demo kinds (diff fix toggle, terminal step/re-run progression, allowed vs blocked state transitions, ship-gate checklist readiness math) and `<= 1` auto-loop enforcement
+  - [x] **GREEN:** Implement `engineeringCraft.js`, append `#craft` Press-Room styles to `sections.css`, and wire in `main.js`
+  - [x] **Verify & Review:** Run `npm run check` (`PASS`), verify all 4 interactive demos + pause control in `/browser` (`1440x900`, `768x1024`, `390x844`, keyboard & mouse, zero Sequential Undo), run fresh read-only adversarial `requesting-code-review`, flush & commit
 
 #### Slice 5 — Authentic Interactive n8n Workflow Canvas (`#workflows`) (`3` `src/` files)
 - **Target Code Files (`src/` — `3/5`):** `src/components/workflowCanvas.js` (new), `src/styles/sections.css` (append `#workflows` canvas plus `#stack` & `#contact` band rules), `src/main.js` (edit)
