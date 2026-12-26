@@ -1,7 +1,7 @@
 # Task Plan — Cycle 03: Portfolio Full Redesign (`Track A + Subphase 1B Full Redesign`)
 
 ## Active Branch: `redesign/cycle-03` (`main` and `dev` untouched)
-## Active Status: **Phase 3 Batch 3 Complete (Slice 3 Committed) — Ready for Batch 4 (Slices 4 & 5)**
+## Active Status: **Phase 3 Batch 4 Complete (Slices 4 & 5 Committed) — Ready for Batch 5 (Slice 6 + Convergence Audit)**
 
 ### Context Sync & Cycle 03 Rollover (Completed)
 - [x] Read `scope` protocol (`SKILL.md`, `skills-and-safety.md`, `config-templates.md`, `stack-matrix.md`, `spec-and-convergence.md`, `review-and-quality.md`)
@@ -159,9 +159,9 @@ Capture/stage 6 verified `1200x750` (`16:10`) WebP preview assets (`< 300 KB` ea
 - **Produces (Seam Contract):**
   - `src/components/workflowCanvas.js`: `{ renderWorkflowCanvas(mountId, workflowsSection), computeWorkflowLayout(blueprint) }` rendering dotted drafting-grid canvas, typed n8n node cards (`trigger`/`ai`/`tool`/`memory`/`data`/`action`) with local SVG icons, smooth cubic-bezier SVG wires + branch labels, execution pulse with pause toggle, click/keyboard node inspector drawer, optional `previewImage` toggle, and roving-tabindex workflow selector
 - **TDD & Verification Steps:**
-  - [ ] **RED:** Extend `tests/interactive.test.mjs` with failing tests for `computeWorkflowLayout` across all 4 workflows (`>= 5` positioned nodes, zero coordinate collisions, valid `M ... C ...` cubic-bezier paths for every edge, zero dangling edge IDs, node inspector lookup)
-  - [ ] **GREEN:** Implement `workflowCanvas.js`, append `#workflows` Archival Drafting canvas styles to `sections.css`, and wire in `main.js`
-  - [ ] **Verify & Review:** Run `npm run check` (`PASS`), verify all 4 workflow tabs, SVG wires, node click/keyboard inspection, and pulse pause in `/browser` (`1440x900`, `768x1024`, `390x844`, `0px` horizontal overflow), run fresh read-only adversarial `requesting-code-review`, flush & commit
+  - [x] **RED:** Extend `tests/interactive.test.mjs` with failing tests for `computeWorkflowLayout` across all 4 workflows (`>= 5` positioned nodes, zero coordinate collisions, valid `M ... C ...` cubic-bezier paths for every edge, zero dangling edge IDs, node inspector lookup)
+  - [x] **GREEN:** Implement `workflowCanvas.js`, append `#workflows` Archival Drafting canvas styles to `sections.css`, and wire in `main.js`
+  - [x] **Verify & Review:** Run `npm run check` (`PASS`), verify all 4 workflow tabs, SVG wires, node click/keyboard inspection, and pulse pause in `/browser` (`1440x900`, `768x1024`, `390x844`, `0px` horizontal overflow), run fresh read-only adversarial `requesting-code-review`, flush & commit
 
 #### Slice 6 — `#stack`, `#contact`, Edge Perimeter Hardening & Legacy Cycle 02 Cleanup (`5` `src/` files)
 - **Target Code Files (`src/` — `5/5`, 2 written + 3 retired):** `src/components/stackAndContact.js` (new), `src/main.js` (final wiring + fail-loud per-section bootstrap guard), delete unused legacy `src/components/caseStudyBookshelf.js`, `src/components/sections.js`, `src/styles/page.css` (Chesterton's Fence verified: fully superseded by Slices 1–6)

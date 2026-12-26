@@ -12,7 +12,14 @@ import {
   activateImageFallback,
   renderFlagshipProjects
 } from "../src/components/flagshipProjects.js";
-import { navLinks, aboutData, flagshipProjectsData, engineeringCraftData } from "../src/data/portfolioData.js";
+import { navLinks, aboutData, flagshipProjectsData, engineeringCraftData, workflowsSection } from "../src/data/portfolioData.js";
+import {
+  computeWorkflowLayout,
+  buildWorkflowJsonUrl,
+  buildWorkflowInspectorMarkup,
+  buildWorkflowCanvasMarkup,
+  renderWorkflowCanvas
+} from "../src/components/workflowCanvas.js";
 import {
   enforceSingleAutoLoop,
   createInitialCraftState,
@@ -451,6 +458,7 @@ test("Slice 2 source files pass hygiene and CSP inline-handler scans", () => {
     "src/components/navController.js",
     "src/components/flagshipProjects.js",
     "src/components/engineeringCraft.js",
+    "src/components/workflowCanvas.js",
     "src/styles/sections.css"
   ];
 
@@ -982,4 +990,455 @@ test("renderEngineeringCraft manages auto-loop timer, prevents manual-toggle und
   assert.equal(env.docListeners.get("visibilitychange")?.size || 0, 0);
   assert.equal(env.mediaListeners.size, 0);
   td1();
+});
+
+test("computeWorkflowLayout positions all 4 n8n workflows without overlaps and routes valid cubic beziers", () => {
+  const BEZIER_RE =
+    /^M -?\d+(?:\.\d+)? -?\d+(?:\.\d+)? C -?\d+(?:\.\d+)? -?\d+(?:\.\d+)?, -?\d+(?:\.\d+)? -?\d+(?:\.\d+)?, -?\d+(?:\.\d+)? -?\d+(?:\.\d+)?$/;
+
+  const empty = computeWorkflowLayout(null);
+  assert.deepEqual(empty.nodes, []);
+  assert.deepEqual(empty.edges, []);
+  assert.equal(empty.width, 0);
+  assert.equal(empty.height, 0);
+
+  for (const wf of workflowsSection.items) {
+    const layout = computeWorkflowLayout(wf);
+    assert.ok(layout.nodes.length >= 5, `${wf.id} must have >= 5 positioned nodes`);
+    assert.equal(layout.nodes.length, wf.nodes.length);
+    assert.equal(layout.edges.length, wf.edges.length);
+    assert.ok(Number.isFinite(layout.width) && layout.width > 0);
+    assert.ok(Number.isFinite(layout.height) && layout.height > 0);
+
+    // Zero bounding-box overlaps across every node pair
+    for (let i = 0; i < layout.nodes.length; i++) {
+      const a = layout.nodes[i];
+      assert.ok(Number.isFinite(a.x) && Number.isFinite(a.y) && Number.isFinite(a.cx) && Number.isFinite(a.cy));
+      for (let j = i + 1; j < layout.nodes.length; j++) {
+        const b = layout.nodes[j];
+        const overlaps =
+          a.x < b.x + b.width &&
+          a.x + a.width > b.x &&
+          a.y < b.y + b.height &&
+          a.y + a.height > b.y;
+        assert.equal(overlaps, false, `${wf.id} nodes ${a.id} and ${b.id} must not overlap`);
+      }
+    }
+
+    for (const edge of layout.edges) {
+      assert.match(edge.d, BEZIER_RE, `${wf.id} edge ${edge.from}->${edge.to} invalid cubic bezier: ${edge.d}`);
+      assert.ok(Number.isFinite(edge.labelX) && Number.isFinite(edge.labelY));
+    }
+  }
+
+  // Explicitly verify same-column vertical direction and right-to-left geometry
+  const hfLayout = computeWorkflowLayout(workflowsSection.items[0]);
+  const hfExtract = hfLayout.nodes.find((n) => n.id === "hf-extract");
+  const hfCheck = hfLayout.nodes.find((n) => n.id === "hf-check");
+  const hfVert = hfLayout.edges.find((e) => e.from === "hf-extract" && e.to === "hf-check");
+  assert.ok(hfVert, "Expected hf-extract -> hf-check vertical edge");
+  assert.match(hfVert.d, BEZIER_RE);
+  assert.ok(hfVert.d.startsWith(`M ${hfExtract.cx} ${hfExtract.y + hfExtract.height} `), "Going-down edge must leave bottom port");
+  assert.ok(hfVert.d.endsWith(`, ${hfCheck.cx} ${hfCheck.y}`), "Going-down edge must enter top port");
+
+  const gmLayout = computeWorkflowLayout(workflowsSection.items[3]);
+  const gmVert = gmLayout.edges.find((e) => e.from === "gm-send-draft" && e.to === "gm-approve");
+  assert.ok(gmVert, "Expected gm-send-draft -> gm-approve vertical edge");
+  assert.match(gmVert.d, BEZIER_RE);
+
+  const sqlLayout = computeWorkflowLayout(workflowsSection.items[2]);
+  const sqlSchema = sqlLayout.nodes.find((n) => n.id === "sql-schema");
+  const sqlAgent = sqlLayout.nodes.find((n) => n.id === "sql-agent");
+  const sqlRtl = sqlLayout.edges.find((e) => e.from === "sql-schema" && e.to === "sql-agent");
+  assert.ok(sqlRtl, "Expected sql-schema -> sql-agent right-to-left edge");
+  assert.match(sqlRtl.d, BEZIER_RE);
+  assert.ok(sqlRtl.d.startsWith(`M ${sqlSchema.x} ${sqlSchema.cy} `), "RTL edge must leave left port");
+  assert.ok(sqlRtl.d.endsWith(`, ${sqlAgent.x + sqlAgent.width} ${sqlAgent.cy}`), "RTL edge must enter right port");
+
+  // Self-loop midpoint sits outside the node card (never painted underneath)
+  const selfLoop = computeWorkflowLayout({
+    id: "self",
+    nodes: [{ id: "s1", label: "S", sub: "", kind: "trigger", icon: "/assets/icons/n8n.svg", col: 0, row: 0, inspectorNote: "s" }],
+    edges: [{ from: "s1", to: "s1", branchLabel: "Retry" }]
+  });
+  assert.ok(
+    selfLoop.edges[0].labelX > selfLoop.nodes[0].x + selfLoop.nodes[0].width,
+    "Self-loop label must sit outside node right edge"
+  );
+  const selfLoopRightEdge = selfLoop.edges[0].labelX + Math.max(46, Math.round("Retry".length * 6.8 + 16)) / 2;
+  assert.ok(
+    selfLoopRightEdge <= selfLoop.width,
+    `Self-loop label right edge (${selfLoopRightEdge}) must fit inside layout.width (${selfLoop.width})`
+  );
+
+  // Dangling edges are omitted, duplicate (col, row) nudges, and duplicate node IDs dedupe
+  const advLayout = computeWorkflowLayout({
+    id: "adv",
+    nodes: [
+      { id: "n1", label: "A", sub: "", kind: "trigger", icon: "/assets/icons/n8n.svg", col: 0, row: 0, inspectorNote: "a" },
+      { id: "n1", label: "Dup", sub: "", kind: "ai", icon: "/assets/icons/n8n.svg", col: 1, row: 0, inspectorNote: "dup" },
+      { id: "n2", label: "B", sub: "", kind: "ai", icon: "/assets/icons/n8n.svg", col: 0, row: 0, inspectorNote: "b" }
+    ],
+    edges: [
+      { from: "n1", to: "n2" },
+      { from: "n1", to: "missing-id" }
+    ]
+  });
+  assert.equal(advLayout.nodes.length, 2, "Duplicate node.id must be deduplicated");
+  assert.equal(advLayout.edges.length, 1);
+  assert.notEqual(advLayout.nodes[0].y, advLayout.nodes[1].y, "Duplicate (col, row) nodes must be separated");
+});
+
+test("buildWorkflowCanvasMarkup renders accessible tablist, SVG wires, inspector, XSS escaping, and safe previewImage", () => {
+  const html = buildWorkflowCanvasMarkup(workflowsSection);
+  assert.ok(html.includes('role="tablist"'));
+  const tabs = html.match(/role="tab"/g) || [];
+  assert.equal(tabs.length, 4);
+  assert.equal((html.match(/aria-selected="true"/g) || []).length, 1);
+  assert.equal((html.match(/tabindex="0"/g) || []).length, 1);
+  assert.ok(html.includes('class="wf-wires"'));
+  assert.ok(html.includes("Pause pulse"));
+  assert.ok(html.includes('rel="noopener noreferrer"'));
+  assert.ok(!html.includes('data-wf-view-toggle="true"'), "No previewImage on default workflows -> no toggle button");
+  assert.ok(!/\sonclick\s*=/i.test(html));
+  assert.ok(!/\sonerror\s*=/i.test(html));
+
+  // Workflow heading h3 must precede category/tag metadata (no kicker above heading)
+  const firstWf = workflowsSection.items[0];
+  const idxH3 = html.indexOf(`<h3 class="wf-panel__title">${firstWf.name}</h3>`);
+  const idxMeta = html.indexOf(firstWf.category.replaceAll("&", "&amp;"));
+  assert.ok(idxH3 > -1 && idxMeta > -1 && idxH3 < idxMeta);
+
+  // XSS payloads escaped and javascript: previewImage omitted
+  const evilSection = {
+    repoUrl: "javascript:alert(1)",
+    items: [
+      {
+        id: "evil-wf",
+        name: '<script>alert("wf")</script>',
+        category: "Cat & <b>Tag</b>",
+        tag: "Safe",
+        summary: "Summary <img src=x onerror=alert(1)>",
+        workflowPath: "workflows/evil.json",
+        previewImage: "javascript:alert(2)",
+        nodes: [
+          {
+            id: "e1",
+            label: "<b>Node</b>",
+            sub: "sub & 'q'",
+            kind: "trigger",
+            icon: "javascript:alert(3)",
+            col: 0,
+            row: 0,
+            inspectorNote: '<script>badNote()</script>'
+          }
+        ],
+        edges: [
+          { from: "e1", to: "e1", branchLabel: "<branch>" }
+        ]
+      }
+    ]
+  };
+  const evilHtml = buildWorkflowCanvasMarkup(evilSection);
+  assert.ok(!evilHtml.includes("<script>"));
+  assert.ok(!evilHtml.includes("javascript:"));
+  assert.ok(!evilHtml.includes('data-wf-view-toggle="true"'));
+  assert.ok(evilHtml.includes("&lt;script&gt;alert(&quot;wf&quot;)&lt;/script&gt;"));
+  assert.ok(evilHtml.includes("&lt;script&gt;badNote()&lt;/script&gt;"));
+  assert.ok(evilHtml.includes("Cat &amp; &lt;b&gt;Tag&lt;/b&gt;"));
+  assert.ok(evilHtml.includes("sub &amp; &#39;q&#39;"));
+  assert.ok(evilHtml.includes("&lt;branch&gt;"));
+
+  // buildWorkflowJsonUrl hardens path traversal, encoded dots, query/hash, and repo query strings
+  assert.equal(
+    buildWorkflowJsonUrl("https://github.com/zeedan27/n8n-automations", "workflows/a/b.json"),
+    "https://github.com/zeedan27/n8n-automations/blob/main/workflows/a/b.json"
+  );
+  assert.equal(buildWorkflowJsonUrl("https://github.com/zeedan27/n8n-automations", "../secret.json"), null);
+  assert.equal(buildWorkflowJsonUrl("https://github.com/zeedan27/n8n-automations", "workflows/%2e%2e/x.json"), null);
+  assert.equal(buildWorkflowJsonUrl("https://github.com/zeedan27/n8n-automations", "workflows/a.json?raw=1"), null);
+  assert.equal(buildWorkflowJsonUrl("https://github.com/zeedan27/n8n-automations?tab=x", "workflows/a.json"), null);
+  assert.equal(buildWorkflowJsonUrl("http://github.com/zeedan27/n8n-automations", "workflows/a.json"), null);
+
+  // Valid previewImage enables toggle button
+  const withPreview = {
+    repoUrl: "https://github.com/zeedan27/n8n-automations",
+    items: [
+      {
+        ...workflowsSection.items[0],
+        previewImage: "/images/projects/apigraft.webp"
+      }
+    ]
+  };
+  const previewHtml = buildWorkflowCanvasMarkup(withPreview);
+  assert.ok(previewHtml.includes('data-wf-view-toggle="true"'));
+
+  // Inspector markup standalone escaping
+  const insp = buildWorkflowInspectorMarkup(evilSection.items[0].nodes[0]);
+  assert.ok(insp.includes("&lt;b&gt;Node&lt;/b&gt;"));
+  assert.ok(!insp.includes("<script>"));
+});
+
+test("renderWorkflowCanvas supports roving keyboard tabs, in-place inspector updates, pulse pause, preview toggle, and teardown", () => {
+  function setupWorkflowEnv({ reducedMotion = false } = {}) {
+    const mount = createFakeElement("div", { id: "workflows-mount" });
+    const inspectorEl = createFakeElement("div", { "data-wf-inspector": "true" });
+    const stageWrapEl = createFakeElement("div", { "data-wf-canvas-wrap": "true" });
+    const previewImg = createFakeElement("img", { class: "wf-preview__img" });
+    const mediaListeners = new Set();
+    let tabButtons = [];
+    let nodeButtons = [];
+
+    function rebuildMockRefs() {
+      const tabIds = (mount.innerHTML.match(/data-wf-tab="([^"]+)"/g) || []).map((m) => m.slice(13, -1));
+      tabButtons = tabIds.map((id) => createFakeElement("button", { role: "tab", "data-wf-tab": id }));
+      const nodeIds = (mount.innerHTML.match(/data-node-id="([^"]+)"/g) || []).map((m) => m.slice(14, -1));
+      nodeButtons = nodeIds.map((id) =>
+        createFakeElement("button", { class: "wf-node", "data-node-id": id, "aria-pressed": "false" })
+      );
+    }
+
+    let _html = "";
+    Object.defineProperty(mount, "innerHTML", {
+      get() {
+        return _html;
+      },
+      set(v) {
+        _html = v;
+        rebuildMockRefs();
+      },
+      configurable: true
+    });
+
+    const previewWrapEl = createFakeElement("div", { "data-wf-preview-wrap": "true" });
+    mount.querySelector = (sel) => {
+      if (sel === "[data-wf-inspector]") return inspectorEl;
+      if (sel === "[data-wf-canvas-wrap]") return stageWrapEl;
+      if (sel === "[data-wf-preview-wrap]") return previewWrapEl;
+      if (sel === ".wf-preview__img") return _html.includes("wf-preview__img") ? previewImg : null;
+      return null;
+    };
+    mount.querySelectorAll = (sel) => {
+      if (sel === '[role="tab"]') return tabButtons;
+      if (sel === "[data-node-id]") return nodeButtons;
+      return [];
+    };
+
+    const fakeDoc = {
+      activeElement: null,
+      getElementById(id) {
+        return id === "workflows-mount" ? mount : null;
+      }
+    };
+    const fakeWin = {
+      matchMedia() {
+        return {
+          get matches() {
+            return reducedMotion;
+          },
+          addEventListener(type, fn) {
+            if (type === "change") mediaListeners.add(fn);
+          },
+          removeEventListener(type, fn) {
+            if (type === "change") mediaListeners.delete(fn);
+          }
+        };
+      }
+    };
+
+    return {
+      mount,
+      inspectorEl,
+      stageWrapEl,
+      previewWrapEl,
+      previewImg,
+      fakeDoc,
+      fakeWin,
+      mediaListeners,
+      getTabs: () => tabButtons,
+      getNodes: () => nodeButtons,
+      triggerReducedMotionChange: (matches) => {
+        reducedMotion = matches;
+        for (const fn of [...mediaListeners]) fn({ matches });
+      }
+    };
+  }
+
+  // Reduced motion starts with pulse paused
+  const rmEnv = setupWorkflowEnv({ reducedMotion: true });
+  const rmTd = renderWorkflowCanvas("workflows-mount", workflowsSection, {
+    doc: rmEnv.fakeDoc,
+    win: rmEnv.fakeWin
+  });
+  assert.ok(rmEnv.mount.innerHTML.includes('data-pulse-paused="true"'));
+  assert.ok(rmEnv.mount.innerHTML.includes("Pulse off (reduced motion)"));
+  assert.ok(/data-wf-pulse-toggle="true"[^>]*disabled/.test(rmEnv.mount.innerHTML));
+  rmTd();
+  assert.equal(rmEnv.mediaListeners.size, 0);
+
+  // Full interactive flow
+  const env = setupWorkflowEnv({ reducedMotion: false });
+  const td1 = renderWorkflowCanvas("workflows-mount", workflowsSection, {
+    doc: env.fakeDoc,
+    win: env.fakeWin
+  });
+  assert.ok(env.mount.innerHTML.includes('data-pulse-paused="false"'));
+  assert.ok(env.mount.innerHTML.includes("Hugging Face papers to Notion"));
+
+  // ArrowRight switches tab 0 -> 1 and focuses new active tab
+  const firstTab = env.getTabs()[0];
+  env.mount.dispatch("keydown", {
+    key: "ArrowRight",
+    altKey: false,
+    ctrlKey: false,
+    metaKey: false,
+    shiftKey: false,
+    preventDefault() {},
+    target: {
+      closest(sel) {
+        return sel === '[role="tab"]' ? firstTab : null;
+      }
+    }
+  });
+  assert.ok(env.mount.innerHTML.includes("Notion pages to Supabase RAG"));
+  assert.equal(env.getTabs()[1].isFocused, true);
+
+  // Modifier key combo ignored
+  const secondTab = env.getTabs()[1];
+  env.mount.dispatch("keydown", {
+    key: "ArrowRight",
+    ctrlKey: true,
+    preventDefault() {},
+    target: {
+      closest(sel) {
+        return sel === '[role="tab"]' ? secondTab : null;
+      }
+    }
+  });
+  assert.ok(env.mount.innerHTML.includes("Notion pages to Supabase RAG"));
+
+  // Home / End navigation
+  env.mount.dispatch("keydown", {
+    key: "End",
+    preventDefault() {},
+    target: { closest: (sel) => (sel === '[role="tab"]' ? secondTab : null) }
+  });
+  assert.ok(env.mount.innerHTML.includes("Human-in-the-loop Gmail RAG"));
+
+  env.mount.dispatch("keydown", {
+    key: "Home",
+    preventDefault() {},
+    target: { closest: (sel) => (sel === '[role="tab"]' ? env.getTabs()[3] : null) }
+  });
+  assert.ok(env.mount.innerHTML.includes("Hugging Face papers to Notion"));
+
+  // ArrowLeft wraps 0 -> 3; clicking Tab 1 jumps directly back to 0
+  env.mount.dispatch("keydown", {
+    key: "ArrowLeft",
+    preventDefault() {},
+    target: { closest: (sel) => (sel === '[role="tab"]' ? env.getTabs()[0] : null) }
+  });
+  assert.ok(env.mount.innerHTML.includes("Human-in-the-loop Gmail RAG"));
+  const tab0Btn = createFakeElement("button", { role: "tab", "data-wf-index": "0" });
+  env.mount.dispatch("click", {
+    target: { closest: (sel) => (sel === '[role="tab"]' ? tab0Btn : null) }
+  });
+  assert.ok(env.mount.innerHTML.includes("Hugging Face papers to Notion"));
+
+  // Clicking a node updates inspector in-place without tearing down canvas; second identical select is a no-op
+  const prevMountHtml = env.mount.innerHTML;
+  const llmNode = env.getNodes().find((n) => n.getAttribute("data-node-id") === "hf-llm");
+  env.mount.dispatch("click", {
+    target: { closest: (sel) => (sel === "[data-node-id]" ? llmNode : null) }
+  });
+  assert.equal(env.mount.innerHTML, prevMountHtml, "Inspector update must not tear down canvas");
+  assert.ok(env.inspectorEl.innerHTML.includes("OpenAI Analysis"));
+  assert.ok(env.inspectorEl.innerHTML.includes("concise structured digest"));
+  assert.equal(llmNode.getAttribute("aria-pressed"), "true");
+
+  // Re-selecting same node does not overwrite inspector HTML
+  env.inspectorEl.innerHTML = "SENTINEL";
+  env.mount.dispatch("focusin", {
+    target: { closest: (sel) => (sel === "[data-node-id]" ? llmNode : null) }
+  });
+  assert.equal(env.inspectorEl.innerHTML, "SENTINEL");
+
+  // Focusing a different node also updates inspector in-place
+  const storeNode = env.getNodes().find((n) => n.getAttribute("data-node-id") === "hf-store");
+  env.mount.dispatch("focusin", {
+    target: { closest: (sel) => (sel === "[data-node-id]" ? storeNode : null) }
+  });
+  assert.ok(env.inspectorEl.innerHTML.includes("Store in Notion"));
+  assert.equal(storeNode.getAttribute("aria-pressed"), "true");
+  assert.equal(llmNode.getAttribute("aria-pressed"), "false");
+
+  // Pause pulse toggle flips attribute & button label; reduced-motion change pauses cleanly
+  const pulseBtn = createFakeElement("button", { "data-wf-pulse-toggle": "true" });
+  env.mount.dispatch("click", {
+    target: { closest: (sel) => (sel === "[data-wf-pulse-toggle]" ? pulseBtn : null) }
+  });
+  assert.ok(env.mount.innerHTML.includes('data-pulse-paused="true"'));
+  assert.ok(env.mount.innerHTML.includes("Resume pulse"));
+  env.triggerReducedMotionChange(true);
+  assert.ok(env.mount.innerHTML.includes("Pulse off (reduced motion)"));
+
+  // Re-init cleans up prior listeners; teardown removes all
+  const td2 = renderWorkflowCanvas("workflows-mount", workflowsSection, {
+    doc: env.fakeDoc,
+    win: env.fakeWin
+  });
+  assert.equal(env.mount.listenerCount("click"), 1);
+  assert.equal(env.mount.listenerCount("keydown"), 1);
+  assert.equal(env.mount.listenerCount("focusin"), 1);
+  td2();
+  assert.equal(env.mount.listenerCount("click"), 0);
+  assert.equal(env.mount.listenerCount("keydown"), 0);
+  assert.equal(env.mount.listenerCount("focusin"), 0);
+  assert.equal(env.mediaListeners.size, 0);
+  td1();
+
+  // previewImage toggle switches to screenshot, disables pulse, falls back on image error, and resets on tab switch
+  const pvEnv = setupWorkflowEnv({ reducedMotion: false });
+  const pvSection = {
+    repoUrl: workflowsSection.repoUrl,
+    items: [
+      { ...workflowsSection.items[0], previewImage: "/images/projects/apigraft.webp" },
+      workflowsSection.items[1]
+    ]
+  };
+  const pvTd = renderWorkflowCanvas("workflows-mount", pvSection, {
+    doc: pvEnv.fakeDoc,
+    win: pvEnv.fakeWin
+  });
+  const viewBtn = createFakeElement("button", { "data-wf-view-toggle": "true" });
+  pvEnv.mount.dispatch("click", {
+    target: { closest: (sel) => (sel === "[data-wf-view-toggle]" ? viewBtn : null) }
+  });
+  assert.ok(pvEnv.mount.innerHTML.includes("wf-preview__img"));
+  assert.ok(/data-wf-pulse-toggle="true"[^>]*disabled/.test(pvEnv.mount.innerHTML));
+  pvEnv.previewImg.dispatch("error");
+  assert.ok(pvEnv.previewWrapEl.innerHTML.includes('data-img-fallback="active"'));
+  // Toggle preview -> canvas directly via second click
+  pvEnv.mount.dispatch("click", {
+    target: { closest: (sel) => (sel === "[data-wf-view-toggle]" ? viewBtn : null) }
+  });
+  assert.ok(pvEnv.mount.innerHTML.includes("wf-canvas-viewport"));
+  assert.equal(pvEnv.previewImg.listenerCount("error"), 0);
+
+  // Sync broken image (complete && naturalWidth === 0) falls back immediately
+  pvEnv.previewImg.complete = true;
+  pvEnv.previewImg.naturalWidth = 0;
+  pvEnv.mount.dispatch("click", {
+    target: { closest: (sel) => (sel === "[data-wf-view-toggle]" ? viewBtn : null) }
+  });
+  assert.ok(pvEnv.previewWrapEl.innerHTML.includes('data-img-fallback="active"'));
+
+  // Switching tabs resets back to schematic canvas
+  const tab1Btn = createFakeElement("button", { role: "tab", "data-wf-index": "1" });
+  pvEnv.mount.dispatch("click", {
+    target: { closest: (sel) => (sel === '[role="tab"]' ? tab1Btn : null) }
+  });
+  assert.ok(pvEnv.mount.innerHTML.includes("wf-canvas-viewport"));
+  assert.equal(pvEnv.previewImg.listenerCount("error"), 0);
+  pvTd();
 });
