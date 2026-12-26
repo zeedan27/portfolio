@@ -1,7 +1,7 @@
 # Task Plan — Cycle 03: Portfolio Full Redesign (`Track A + Subphase 1B Full Redesign`)
 
 ## Active Branch: `redesign/cycle-03` (`main` and `dev` untouched)
-## Active Status: **Phase 3 Batch 1 Complete (Slice 1 Committed) — Ready for Batch 2 (Slice 2)**
+## Active Status: **Phase 3 Batch 2 Complete (Slice 2 Committed) — Ready for Batch 3 (Slice 3)**
 
 ### Context Sync & Cycle 03 Rollover (Completed)
 - [x] Read `scope` protocol (`SKILL.md`, `skills-and-safety.md`, `config-templates.md`, `stack-matrix.md`, `spec-and-convergence.md`, `review-and-quality.md`)
@@ -124,9 +124,9 @@ Capture/stage 6 verified `1200x750` (`16:10`) WebP preview assets (`< 300 KB` ea
   - `src/components/flagshipProjects.js`: `{ renderAbout(mountId, aboutData), renderFlagshipProjects(mountId, projects), formatProjectLinks(project), buildFallbackMarkup(project) }`
   - `src/styles/sections.css`: Slim `68px`/`56px` `.press-nav`, full-bleed Spotlight Hero copy/CTAs/stats, `#about` Archival Paper 2-column split + PERF 5-LLM Research Card, `#projects` 6 Studio Exhibition Plates (`aspect-ratio: 16/10`, `data-img-fallback="active"` styled architecture card)
 - **TDD & Verification Steps:**
-  - [ ] **RED:** Write failing seam tests in `tests/interactive.test.mjs` for `formatProjectLinks` (private repo renders badge & zero dead anchor; public repo/live/companion links carry `rel="noopener noreferrer"` and pass `safeHref`), `buildFallbackMarkup` (XSS-escaped title/caption/stack + `data-img-fallback="active"`), and `aboutData` 9-dataset / 5-model private-repo badge handling
-  - [ ] **GREEN:** Implement `navController.js`, `flagshipProjects.js`, `sections.css`, and wire in `main.js`
-  - [ ] **Verify & Review:** Run `npm run check` (`PASS`), verify `/browser` at `1440x900`, `768x1024`, `390x844` (zero horizontal overflow, mobile menu keyboard close, 6 real WebP plates loading + simulated broken-image `onerror` fallback check), run fresh read-only adversarial `requesting-code-review`, flush & commit
+  - [x] **RED:** Write failing seam tests in `tests/interactive.test.mjs` for `formatProjectLinks` (private repo renders badge & zero dead anchor; public repo/live/companion links carry `rel="noopener noreferrer"` and pass `safeHref`), `buildFallbackMarkup` (XSS-escaped title/caption/stack + `data-img-fallback="active"`), and `aboutData` 9-dataset / 5-model private-repo badge handling
+  - [x] **GREEN:** Implement `navController.js`, `flagshipProjects.js`, `sections.css`, and wire in `main.js`
+  - [x] **Verify & Review:** Run `npm run check` (`PASS`), verify `/browser` at `1440x900`, `768x1024`, `390x844` (zero horizontal overflow, mobile menu keyboard close, 6 real WebP plates loading + runtime `error` fallback seam-tested), run fresh read-only adversarial `requesting-code-review`, flush & commit
 
 #### Slice 3 — Tactile Scenario Bookshelf & 2-Page 3D Open-Book Spread (`#stories`) (`4` `src/` files)
 - **Target Code Files (`src/` — `4/5`):** `src/components/bookshelfModel.js` (new), `src/components/scenarioBookshelf.js` (new), `src/styles/bookshelf.css` (new), `src/main.js` (edit)
