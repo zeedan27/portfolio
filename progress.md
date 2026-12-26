@@ -25,3 +25,27 @@
   - User selected **`Tactile Bookbinder's Press`** (`optionId: "assigned"`, `buildPath: "code"`, sketch `.impeccable/mocks/decision/assigned.html`); persisted `## Direction contract` via `impeccable surface-brief write index.html`, wrote Cycle 03 `PRODUCT.md` + seed `DESIGN.md`, and updated `task_plan.md` + `AGENTS.md` for Gate 1 Approval.
   - **Local Checks:** `PASS` (verified after commit prep).
   - **Target Acceptance:** `N/A` (Pre-Gate 1 specification only; `src/` and `tools/` untouched).
+- **2026-12-26 (Phase 2 — Connections, Handshakes & Real Preview Asset Capture on `redesign/cycle-03`):**
+  - **Tooling, Hooks & Rule Hygiene:** `.agents/hooks.json` validated (`config-protection` + flat Antigravity `typecheck-at-stop` dry-run `PASS`); `.agents/rules/ui-components.md` updated to Cycle 03 `Tactile Bookbinder's Press` tokens (`trigger: glob`); no workspace `.agents/mcp_config.json`; `.impeccable/mocks/`, `questions/`, and `review/` confirmed gitignored (`index-html.md` staged). Zero `.env` files; `.env.example` secret-free.
+  - **Service & Deployment Handshakes:**
+    - `Database (L3)`, `Auth (L4)`, `Server Compute (L6)`, `Payments`, `Native IPC`: `N/A (Deferred in 12-Layer Decision Table)`.
+    - `Git / Branches`: `origin` = `zeedan27/portfolio.git`; `redesign/cycle-03` isolated (`main` at `330c655`, `dev` at `f4a2210` untouched).
+    - `Cloudflare Pages Preview` (`https://redesign-cycle-03.zesrab.pages.dev`): `HTTP 200`, `0` console/page errors via isolated `/browser`; headers verified (`nosniff`, `SAMEORIGIN`, `strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`).
+    - `External Public Targets`: `skillverify-iota.vercel.app` (`200`), `bedlam-blond.vercel.app` (`200`, `0` console errors, no login wall), `daak-v2.vercel.app` (`200`, `0` console errors, public simulated 999 demo dashboard), `github.com/zeedan27/n8n-automations` (`200`).
+    - **Finding for Phase 3 (`perf-llm-label-audit`):** `https://github.com/zeedan27/perf-llm-label-audit` returned unauthenticated `HTTP 404` (`gh repo view` confirmed `visibility: PRIVATE`). Phase 3 must render it with a `Private FYDP Repo` badge (`repoUrl: null`) instead of a dead public anchor.
+    - `Core Static Assets`: `front.jpg` (`540,898 B`), `back.jpg` (`628,012 B`), `share.jpg` (`140,587 B`), `Zesrab-Tanjeel-Khan_CV.pdf` (`140,922 B`).
+  - **Staged Flagship Preview Plates (`public/images/projects/`, all `1200x750` WebP, `279.4 KB` total, visually verified via `read_file`):**
+    - `bedlam.webp` (`25,898 B` / `25.3 KB`) — live `/browser` capture (`bedlam-blond.vercel.app`)
+    - `skillverify.webp` (`49,830 B` / `48.7 KB`) — local `skillverify/docs/assets/showcase-light.png`
+    - `daak-v2.webp` (`65,536 B` / `64.0 KB`) — live `/browser` capture (`daak-v2.vercel.app`)
+    - `nudge.webp` (`39,160 B` / `38.2 KB`) — sanitized Dynamic Island + mixed-DPI studio plate (`Private Repo · 91 Commits · v0.2`, waveform overlap fixed)
+    - `apigraft.webp` (`39,994 B` / `39.1 KB`) — local `apigraft/docs/architecture.png`
+    - `mindweave.webp` (`65,604 B` / `64.1 KB`) — local `MindWeave` offline capture (`localhost:3110`, `0` console errors; server cleanly killed)
+  - **Sanitized n8n Workflow Topologies (`zeedan27/n8n-automations`, zero real credentials / `instanceId` / `webhookId` / tokens):**
+    - `hf-paper-digest-to-notion.json`: `11` nodes, `12` edges (placeholder `<YOUR_CREDENTIAL_ID>` only; `Schedule Trigger -> Request HF Paper -> Extract -> Split Out -> Loop Over Items -> Check Notion -> If -> Fetch Detail -> Extract Abstract -> OpenAI Analysis -> Store Notion`).
+    - `notion-supabase-vector-rag.json`: `9` nodes (`8` functional + `1` sticky), `7` edges (zero credential objects; `Notion Page Added Trigger -> Retrieve Page -> Filter Non-Text -> Concatenate -> Supabase Vector Store` + `Token Splitter -> Document Loader` + `Embeddings OpenAI`).
+    - `postgres-natural-language-agent.json`: `11` nodes (`7` functional + `4` stickies), `6` edges (placeholder credentials only; `Chat Trigger -> AI Agent` + `OpenAI Chat Model`, `Chat History`, `Get DB Schema`, `Get Table Definition`, `Execute SQL Query`).
+    - `hitl-gmail-triage-responder.json`: `17` nodes (`12` functional + `5` stickies), `12` edges (placeholder credentials only; `IMAP Trigger -> Markdown -> Summarization Chain (DeepSeek R1) -> Set Email -> Write Email Agent (OpenAI + Qdrant + Embeddings) -> Send Draft -> Approve? If -> Send Email / Loop`).
+    - `public/assets/icons/` contains `30` entries including `n8n.svg`, `notion.svg`, `supabase.svg`, `openai.svg`, `postgres.svg`, `gmail.svg`, `hugging-face.svg`, `langchain.svg`, `github.svg`, `docker.svg`, `fastapi.svg`, `python.svg`, `react.svg`, `kotlin.svg`, `typescript.svg`.
+  - **Local Checks:** `PASS` (`npm run check`: `8/8` tests, `vite build` clean; `gitleaks detect --source . --redact`: `19 commits scanned`, `no leaks found`).
+  - **Target Acceptance:** `PASS` for Cloudflare Pages preview (`redesign-cycle-03.zesrab.pages.dev` HTTP `200`, security headers & `0` console errors); Cycle 03 UI code itself not yet built (`src/` untouched until Phase 3).
