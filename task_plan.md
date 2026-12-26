@@ -1,7 +1,7 @@
 # Task Plan — Cycle 03: Portfolio Full Redesign (`Track A + Subphase 1B Full Redesign`)
 
 ## Active Branch: `redesign/cycle-03` (`main` and `dev` untouched)
-## Active Status: **Phase 3 Convergence Slice C1 Complete — Ready for Targeted Convergence Re-Check -> Phase 3 Checkpoint**
+## Active Status: **Phase 3 Convergence Slices C1 & C2 Complete — Ready for Targeted Convergence Re-Check -> Phase 3 Checkpoint**
 
 ### Context Sync & Cycle 03 Rollover (Completed)
 - [x] Read `scope` protocol (`SKILL.md`, `skills-and-safety.md`, `config-templates.md`, `stack-matrix.md`, `spec-and-convergence.md`, `review-and-quality.md`)
@@ -194,6 +194,15 @@ Capture/stage 6 verified `1200x750` (`16:10`) WebP preview assets (`< 300 KB` ea
   - [x] **RED:** Add failing assertions in `tests/portfolio.test.mjs` (every `.impeccable/surfaces/index-html.md` `related_targets` path exists on disk; `skillsData[4].items` includes `Playwright/CDP`) and `tests/interactive.test.mjs` (`renderEngineeringCraft` and `renderWorkflowCanvas` throw on missing mount ID) and confirm failure
   - [x] **GREEN:** Update `.impeccable/surfaces/index-html.md` `related_targets` to live Cycle 03 CSS/JS paths, add `Playwright/CDP` to `skillsData[4].items` + `index.html` fallback, add plain-English glosses to the cited `scenarioBooks` phrases, and make `renderEngineeringCraft` & `renderWorkflowCanvas` throw `Error` on missing mount
   - [x] **Verify, Review & Commit:** Run `npm run check` (`PASS`) and `gitleaks detect --source . --redact`, run fresh read-only adversarial review, flush `task_plan.md` (`[x]`) + `progress.md`, commit named files, then run Targeted Convergence Re-Check before Phase 3 Checkpoint
+
+#### Convergence Slice C2 — Physical Shelf-Lift, Hardcover Open Flap & Double-Sided 3D Page-Turn Physics (`#stories`, `2/5` `src/` files)
+- **User Request:** Add realistic physical animation of pulling a book out of the shelf, swinging the cover open, turning pages naturally like a real book, and gliding the book back into its shelf slot on close.
+- **Target Code Files (`src/` — `2/5`):** `src/components/scenarioBookshelf.js`, `src/styles/bookshelf.css`
+- **Non-`src/` Files:** `architecture/frontend-motion.md` (§2 updated before code), `tests/bookshelf.test.mjs`
+- **TDD & Verification Steps:**
+  - [x] **SOP & RED:** Updated `architecture/frontend-motion.md` §2 and added 3 failing tests in `tests/bookshelf.test.mjs` covering hardcover open flap, double-sided desktop/mobile turning overlays, FLIP lift, rapid turns, reduced motion, and return-to-shelf ghost (`3/8` failing as expected)
+  - [x] **GREEN:** Implemented shelf recess (`data-book-out`), uniform FLIP lift (`--book-from-*` via CSSOM), 3D clothbound cover flap + inner endpaper, spine-hinged double-sided 3D turning leaves with paper shade/cast shadow/under-masks, mobile single-page turns, scroll/resize-cancelled return ghost + `180ms` dock pulse, and `prefers-reduced-motion: reduce` `110ms` crossfade
+  - [x] **Verify, Review & Commit:** Run `npm run check` (`44/44` PASS, `vite build` `500ms`), `gitleaks detect --source . --redact` (`no leaks found`), live desktop (`1440x900`) & mobile (`390x844`) browser verification, 2-round read-only adversarial review (closing mobile `prev` ghosting, reduced-motion `::after`/open fade, `translateZ` + `both` fill-mode separation, uniform FLIP scale, scroll/resize ghost cancel, un-dimmed `:focus-visible`, and `animationend` + `aria-hidden` test gaps), flush docs, and commit named files
 
 ### Phase 4: Polish — Real Visual Finish Gate & Accessibility (Placeholder — Plan at Phase 4 Entry)
 - [ ] Read `impeccable` finish references + `web-design-guidelines`, run rendered desktop/mobile finish gate & WCAG/keyboard verification via `/browser`, finalize token-bearing `DESIGN.md` + `.impeccable/design.json`, and stop at Phase 4 Checkpoint

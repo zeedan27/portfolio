@@ -2,7 +2,12 @@ import { escapeHtml, safeHref, padTwo } from "../utils/html.js";
 import { SHELF_FILTERS, filterBooks, getOpenBookView, stepBookPage } from "./bookshelfModel.js";
 
 const MOBILE_MEDIA_QUERY = "(max-width: 767px)";
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const MOBILE_BREAKPOINT = 768;
+const OPEN_ANIM_FALLBACK_MS = 720;
+const TURN_ANIM_FALLBACK_MS = 580;
+const RETURN_GHOST_MS = 300;
+const DOCK_PULSE_MS = 180;
 const activeShelfTeardowns = new WeakMap();
 
 const EMBLEM_SHAPES = {
@@ -38,14 +43,20 @@ export function renderBookEmblem(kind) {
   return `<svg class="book-card__emblem" width="48" height="26" viewBox="0 0 48 26" fill="none" aria-hidden="true">${shape}</svg>`;
 }
 
-function renderBookCard(book) {
+function renderCoverFaceMarkup(book) {
   const slip = `${book.category || ""} · ${book.volumeCode || ""}`;
   return [
-    `<button type="button" class="book-card" data-book-id="${escapeHtml(book.id || "")}" data-book-tone="${escapeHtml(book.coverTone || "obsidian")}">`,
     `<span class="book-card__slip mono">${escapeHtml(slip)}</span>`,
     renderBookEmblem(book.emblem),
     `<span class="book-card__title">${escapeHtml(book.scenarioTitle || "")}</span>`,
-    `<span class="book-card__imprint mono">${escapeHtml(book.projectImprint || "")}</span>`,
+    `<span class="book-card__imprint mono">${escapeHtml(book.projectImprint || "")}</span>`
+  ].join("");
+}
+
+function renderBookCard(book) {
+  return [
+    `<button type="button" class="book-card" data-book-id="${escapeHtml(book.id || "")}" data-book-tone="${escapeHtml(book.coverTone || "obsidian")}">`,
+    renderCoverFaceMarkup(book),
     `</button>`
   ].join("");
 }
@@ -129,9 +140,13 @@ export function buildBookshelfMarkup(books = [], filterId = "all", query = "") {
   ].join("");
 }
 
-function renderBookLeaf(page, side) {
+function renderBookLeaf(page, side, { decorative = false } = {}) {
   if (!page) return "";
   const safeSide = side === "right" ? "right" : "left";
+  const wrapTag = decorative ? "div" : "article";
+  const headTag = decorative ? "div" : "header";
+  const titleTag = decorative ? "p" : "h3";
+  const footTag = decorative ? "div" : "footer";
   const calloutItems = Array.isArray(page.callout?.items)
     ? page.callout.items.filter((line) => typeof line === "string" && line.length > 0)
     : [];
@@ -146,18 +161,78 @@ function renderBookLeaf(page, side) {
       : "";
 
   return [
-    `<article class="book-leaf book-leaf--${safeSide}">`,
-    `<header class="book-leaf__head mono">`,
+    `<${wrapTag} class="book-leaf book-leaf--${safeSide}">`,
+    `<${headTag} class="book-leaf__head mono">`,
     `<span>${escapeHtml(page.chapterLabel || "")}</span>`,
     `<span>${escapeHtml(padTwo(page.pageNumber))}</span>`,
-    `</header>`,
-    `<h3 class="book-leaf__heading">${escapeHtml(page.heading || "")}</h3>`,
+    `</${headTag}>`,
+    `<${titleTag} class="book-leaf__heading">${escapeHtml(page.heading || "")}</${titleTag}>`,
     `<p class="book-leaf__body">${escapeHtml(page.body || "")}</p>`,
     calloutHtml,
-    `<footer class="book-leaf__foot mono">`,
+    `<${footTag} class="book-leaf__foot mono">`,
     `<p>${escapeHtml(page.footnote || "")}</p>`,
-    `</footer>`,
-    `</article>`
+    `</${footTag}>`,
+    `</${wrapTag}>`
+  ].join("");
+}
+
+function renderCoverFlap(book, isSpread) {
+  const veilHtml = isSpread
+    ? `<div class="book-open-veil" data-book-transient="veil" aria-hidden="true"></div>`
+    : "";
+  return [
+    veilHtml,
+    `<div class="book-cover-flap" data-book-tone="${escapeHtml(book.coverTone || "obsidian")}" data-book-transient="cover" aria-hidden="true">`,
+    `<div class="book-cover-flap__front">${renderCoverFaceMarkup(book)}</div>`,
+    `<div class="book-cover-flap__back">`,
+    `<span class="book-endpaper__rule" aria-hidden="true"></span>`,
+    `<span class="book-endpaper__code mono">${escapeHtml(book.volumeCode || "")}</span>`,
+    `<span class="book-endpaper__imprint mono">${escapeHtml(book.projectImprint || "")}</span>`,
+    `</div>`,
+    `</div>`
+  ].join("");
+}
+
+function renderTurnOverlay(view, transition) {
+  const prevView = transition?.prevView;
+  const dir = transition?.dir;
+  if (!prevView || (dir !== "next" && dir !== "prev")) return "";
+
+  if (view.mode === "spread" && view.rightPage && prevView.rightPage) {
+    if (dir === "next") {
+      return [
+        `<div class="book-under-mask book-under-mask--left" data-book-transient="mask" aria-hidden="true">${renderBookLeaf(prevView.leftPage, "left", { decorative: true })}</div>`,
+        `<div class="book-turn-shadow book-turn-shadow--next" data-book-transient="shadow" aria-hidden="true"></div>`,
+        `<div class="book-turn-leaf book-turn-leaf--next" data-book-transient="leaf" aria-hidden="true">`,
+        `<div class="book-turn-leaf__face book-turn-leaf__face--front">${renderBookLeaf(prevView.rightPage, "right", { decorative: true })}</div>`,
+        `<div class="book-turn-leaf__face book-turn-leaf__face--back">${renderBookLeaf(view.leftPage, "left", { decorative: true })}</div>`,
+        `</div>`
+      ].join("");
+    }
+    return [
+      `<div class="book-under-mask book-under-mask--right" data-book-transient="mask" aria-hidden="true">${renderBookLeaf(prevView.rightPage, "right", { decorative: true })}</div>`,
+      `<div class="book-turn-shadow book-turn-shadow--prev" data-book-transient="shadow" aria-hidden="true"></div>`,
+      `<div class="book-turn-leaf book-turn-leaf--prev" data-book-transient="leaf" aria-hidden="true">`,
+      `<div class="book-turn-leaf__face book-turn-leaf__face--front">${renderBookLeaf(prevView.leftPage, "left", { decorative: true })}</div>`,
+      `<div class="book-turn-leaf__face book-turn-leaf__face--back">${renderBookLeaf(view.rightPage, "right", { decorative: true })}</div>`,
+      `</div>`
+    ].join("");
+  }
+
+  if (dir === "next") {
+    return [
+      `<div class="book-turn-shadow book-turn-shadow--mobile-next" data-book-transient="shadow" aria-hidden="true"></div>`,
+      `<div class="book-turn-leaf book-turn-leaf--mobile-next" data-book-transient="leaf" aria-hidden="true">`,
+      `<div class="book-turn-leaf__face book-turn-leaf__face--front">${renderBookLeaf(prevView.leftPage, "left", { decorative: true })}</div>`,
+      `</div>`
+    ].join("");
+  }
+  return [
+    `<div class="book-under-mask book-under-mask--mobile" data-book-transient="mask" aria-hidden="true">${renderBookLeaf(prevView.leftPage, "left", { decorative: true })}</div>`,
+    `<div class="book-turn-shadow book-turn-shadow--mobile-prev" data-book-transient="shadow" aria-hidden="true"></div>`,
+    `<div class="book-turn-leaf book-turn-leaf--mobile-prev" data-book-transient="leaf" aria-hidden="true">`,
+    `<div class="book-turn-leaf__face book-turn-leaf__face--front">${renderBookLeaf(view.leftPage, "left", { decorative: true })}</div>`,
+    `</div>`
   ].join("");
 }
 
@@ -183,24 +258,31 @@ function buildBookMetaLinks(book) {
   return parts.join("");
 }
 
-export function buildOpenBookMarkup(book, view, flipDir = "none") {
+export function buildOpenBookMarkup(book, view, flipDir = "none", transition = null) {
   if (!book || !view) return "";
   const isSpread = view.mode === "spread" && Boolean(view.rightPage);
   const stackHtml = (Array.isArray(book.stack) ? book.stack : [])
     .map((item) => `<li class="book-stack__chip mono">${escapeHtml(item)}</li>`)
     .join("");
   const metaSub = [book.volumeCode, book.attribution].filter(Boolean).join(" · ");
+  const isOpenAnim = transition?.type === "open" && view.totalPages > 0;
+  const overlayHtml = isOpenAnim
+    ? renderCoverFlap(book, isSpread)
+    : transition?.type === "turn" && view.totalPages > 0
+      ? renderTurnOverlay(view, transition)
+      : "";
 
   const spreadBody =
     view.totalPages === 0
       ? `<div class="book-spread__empty"><p>No pages are available for this volume yet.</p></div>`
       : [
           renderBookLeaf(view.leftPage, "left"),
-          isSpread ? `<div class="book-gutter" aria-hidden="true"></div>${renderBookLeaf(view.rightPage, "right")}` : ""
+          isSpread ? `<div class="book-gutter" aria-hidden="true"></div>${renderBookLeaf(view.rightPage, "right")}` : "",
+          overlayHtml
         ].join("");
 
   return [
-    `<div class="book-dialog__frame" data-book-tone="${escapeHtml(book.coverTone || "obsidian")}">`,
+    `<div class="book-dialog__frame" data-book-tone="${escapeHtml(book.coverTone || "obsidian")}"${isOpenAnim ? ' data-book-anim="open"' : ""}>`,
     `<div class="book-dialog__bar">`,
     `<div class="book-dialog__title-group">`,
     `<h2 id="book-dialog-title" class="book-dialog__title">${escapeHtml(book.scenarioTitle || "")}</h2>`,
@@ -246,7 +328,11 @@ function setBackgroundInert(elements, isInert) {
   }
 }
 
-export function renderScenarioBookshelf(mountId, books, { doc = document, win = window } = {}) {
+export function renderScenarioBookshelf(
+  mountId,
+  books,
+  { doc = document, win = window, setTimeoutFn, clearTimeoutFn } = {}
+) {
   const mount = doc.getElementById(mountId);
   if (!mount) {
     throw new Error(`[scenarioBookshelf] Missing mount element #${mountId}`);
@@ -259,6 +345,13 @@ export function renderScenarioBookshelf(mountId, books, { doc = document, win = 
 
   const catalog = Array.isArray(books) ? books.filter((b) => b && typeof b === "object") : [];
   mount.innerHTML = buildBookshelfMarkup(catalog, "all", "");
+
+  const startTimeout =
+    setTimeoutFn ||
+    ((fn, ms) => (win?.setTimeout ? win.setTimeout(fn, ms) : globalThis.setTimeout(fn, ms)));
+  const stopTimeout =
+    clearTimeoutFn ||
+    ((id) => (win?.clearTimeout ? win.clearTimeout(id) : globalThis.clearTimeout(id)));
 
   const sectionHead = mount.querySelector(".section-head");
   const shelfControls = mount.querySelector(".shelf-controls");
@@ -277,6 +370,14 @@ export function renderScenarioBookshelf(mountId, books, { doc = document, win = 
   let anchorPageIndex = 0;
   let triggerBookId = null;
   let triggerEl = null;
+  let outCardEl = null;
+  let activeAnimTimer = null;
+  let activeAnimNode = null;
+  let activeAnimHandler = null;
+  let activeReturnGhost = null;
+  let activeReturnTimer = null;
+  let activeDockTimer = null;
+  let dockingCardEl = null;
   let tornDown = false;
 
   const isMobileViewport = () => {
@@ -284,6 +385,93 @@ export function renderScenarioBookshelf(mountId, books, { doc = document, win = 
       return Boolean(win.matchMedia(MOBILE_MEDIA_QUERY).matches);
     }
     return (win?.innerWidth ?? 1440) < MOBILE_BREAKPOINT;
+  };
+
+  const prefersReducedMotion = () => {
+    if (typeof win?.matchMedia === "function") {
+      return Boolean(win.matchMedia(REDUCED_MOTION_QUERY).matches);
+    }
+    return false;
+  };
+
+  const hasValidRect = (rect) =>
+    Boolean(
+      rect &&
+        Number.isFinite(rect.left) &&
+        Number.isFinite(rect.top) &&
+        Number.isFinite(rect.width) &&
+        Number.isFinite(rect.height) &&
+        rect.width > 0 &&
+        rect.height > 0
+    );
+
+  const safeRect = (el) => {
+    if (typeof el?.getBoundingClientRect !== "function") return null;
+    const rect = el.getBoundingClientRect();
+    return hasValidRect(rect) ? rect : null;
+  };
+
+  const clearDialogAnimOverlays = () => {
+    if (activeAnimTimer !== null) {
+      stopTimeout(activeAnimTimer);
+      activeAnimTimer = null;
+    }
+    if (activeAnimNode && activeAnimHandler) {
+      activeAnimNode.removeEventListener?.("animationend", activeAnimHandler);
+    }
+    activeAnimNode = null;
+    activeAnimHandler = null;
+
+    for (const node of dialogHost?.querySelectorAll?.("[data-book-transient]") || []) {
+      node.remove?.();
+    }
+    dialogHost?.querySelector?.(".book-dialog__frame")?.removeAttribute?.("data-book-anim");
+    const spread = dialogHost?.querySelector?.(".book-spread");
+    if (spread && spread.getAttribute?.("data-flip") !== "none") {
+      spread.setAttribute?.("data-flip", "none");
+    }
+  };
+
+  const clearReturnGhost = () => {
+    if (activeReturnTimer !== null) {
+      stopTimeout(activeReturnTimer);
+      activeReturnTimer = null;
+    }
+    if (activeDockTimer !== null) {
+      stopTimeout(activeDockTimer);
+      activeDockTimer = null;
+    }
+    if (activeReturnGhost) {
+      activeReturnGhost.remove?.();
+      activeReturnGhost = null;
+    }
+    if (outCardEl) {
+      outCardEl.removeAttribute?.("data-book-out");
+      outCardEl = null;
+    }
+    if (dockingCardEl) {
+      dockingCardEl.removeAttribute?.("data-book-docking");
+      dockingCardEl = null;
+    }
+  };
+
+  const armAnimCleanup = (transitionType) => {
+    const fallbackMs = transitionType === "open" ? OPEN_ANIM_FALLBACK_MS : TURN_ANIM_FALLBACK_MS;
+    const targetSelector = transitionType === "open" ? ".book-cover-flap" : ".book-turn-leaf";
+    const animNode = dialogHost?.querySelector?.(targetSelector) || null;
+    if (animNode) {
+      const onEnd = (ev) => {
+        if (ev?.target && ev.target !== animNode) return;
+        clearDialogAnimOverlays();
+      };
+      activeAnimNode = animNode;
+      activeAnimHandler = onEnd;
+      animNode.addEventListener?.("animationend", onEnd);
+    }
+    activeAnimTimer = startTimeout(() => {
+      activeAnimTimer = null;
+      clearDialogAnimOverlays();
+    }, fallbackMs);
   };
 
   let lastIsMobile = isMobileViewport();
@@ -339,12 +527,40 @@ export function renderScenarioBookshelf(mountId, books, { doc = document, win = 
     }
   };
 
-  const renderDialog = (flipDir = "none", focusTarget = null, { resetScroll = false } = {}) => {
+  const applyFlipVars = (sourceRect) => {
+    const frame = dialogHost?.querySelector?.(".book-dialog__frame");
+    const frameRect = safeRect(frame);
+    if (!frame?.style?.setProperty || !hasValidRect(sourceRect) || !frameRect) return;
+    const dx = Math.round(sourceRect.left + sourceRect.width / 2 - (frameRect.left + frameRect.width / 2));
+    const dy = Math.round(sourceRect.top + sourceRect.height / 2 - (frameRect.top + frameRect.height / 2));
+    const uniformScale = Math.min(
+      0.85,
+      Math.max(0.28, Math.min(sourceRect.width / frameRect.width, sourceRect.height / frameRect.height))
+    );
+    const scaleVal = String(Number(uniformScale.toFixed(3)));
+    frame.style.setProperty("--book-from-x", `${dx}px`);
+    frame.style.setProperty("--book-from-y", `${dy}px`);
+    frame.style.setProperty("--book-from-sx", scaleVal);
+    frame.style.setProperty("--book-from-sy", scaleVal);
+  };
+
+  const renderDialog = (
+    flipDir = "none",
+    focusTarget = null,
+    { resetScroll = false, transition = null, sourceRect = null } = {}
+  ) => {
     if (!activeBook || !dialogHost) return;
+    clearDialogAnimOverlays();
     const isMobile = isMobileViewport();
     const view = getOpenBookView(activeBook, anchorPageIndex, isMobile);
     lastIsMobile = isMobile;
-    dialogHost.innerHTML = buildOpenBookMarkup(activeBook, view, flipDir);
+    dialogHost.innerHTML = buildOpenBookMarkup(activeBook, view, flipDir, transition);
+    if (transition?.type === "open" && sourceRect) {
+      applyFlipVars(sourceRect);
+    }
+    if (transition && view.totalPages > 0) {
+      armAnimCleanup(transition.type);
+    }
     if (resetScroll) {
       dialogHost.scrollTop = 0;
     }
@@ -364,23 +580,38 @@ export function renderScenarioBookshelf(mountId, books, { doc = document, win = 
   const openBook = (bookId, clickedEl = null) => {
     const book = catalog.find((item) => item.id === bookId);
     if (!book || !overlay) return;
+    clearReturnGhost();
+    const sourceCard = clickedEl || findBookButton(book.id);
+    const cardRect = safeRect(sourceCard);
+
     activeBook = book;
     anchorPageIndex = 0;
     triggerBookId = book.id;
-    triggerEl = clickedEl;
+    triggerEl = sourceCard;
+    if (sourceCard) {
+      sourceCard.setAttribute?.("data-book-out", "true");
+      outCardEl = sourceCard;
+    }
 
     bookcase?.setAttribute("data-book-open", "true");
     setBackgroundInert(bgNodes, true);
     overlay.hidden = false;
     doc.body?.classList?.add("is-book-open");
     doc.documentElement?.classList?.add("is-book-open");
-    renderDialog("none", "close", { resetScroll: true });
+    const transition = prefersReducedMotion() ? null : { type: "open" };
+    renderDialog("none", "close", { resetScroll: true, transition, sourceRect: cardRect });
   };
 
-  const closeBook = ({ restoreFocus = true } = {}) => {
+  const closeBook = ({ restoreFocus = true, animateReturn = true } = {}) => {
     if (!activeBook) return;
     const savedTriggerEl = triggerEl;
     const savedTriggerId = triggerBookId;
+    const bookToReturn = activeBook;
+    const frameRect = safeRect(dialogHost?.querySelector?.(".book-dialog__frame"));
+    const restoreTarget = savedTriggerEl?.isConnected ? savedTriggerEl : findBookButton(savedTriggerId);
+    const targetRect = safeRect(restoreTarget);
+
+    clearDialogAnimOverlays();
     activeBook = null;
     anchorPageIndex = 0;
     triggerEl = null;
@@ -394,8 +625,75 @@ export function renderScenarioBookshelf(mountId, books, { doc = document, win = 
     doc.documentElement?.classList?.remove("is-book-open");
 
     if (restoreFocus) {
-      const restoreTarget = savedTriggerEl?.isConnected ? savedTriggerEl : findBookButton(savedTriggerId);
       restoreTarget?.focus?.();
+    }
+
+    const postFocusTargetRect = safeRect(restoreTarget) || targetRect;
+    const canReturnGhost =
+      animateReturn &&
+      !prefersReducedMotion() &&
+      bookToReturn &&
+      frameRect &&
+      postFocusTargetRect &&
+      typeof doc.createElement === "function" &&
+      typeof doc.body?.appendChild === "function";
+
+    if (canReturnGhost) {
+      const ghost = doc.createElement("div");
+      ghost.className = "book-return-ghost";
+      ghost.setAttribute("aria-hidden", "true");
+      ghost.setAttribute("data-book-tone", bookToReturn.coverTone || "obsidian");
+      ghost.innerHTML = renderCoverFaceMarkup(bookToReturn);
+      const fromX = Math.round(
+        frameRect.left + frameRect.width / 2 - (postFocusTargetRect.left + postFocusTargetRect.width / 2)
+      );
+      const fromY = Math.round(
+        frameRect.top + frameRect.height / 2 - (postFocusTargetRect.top + postFocusTargetRect.height / 2)
+      );
+      const uniformReturnScale = Math.min(
+        4.2,
+        Math.max(1.2, Math.min(frameRect.width / postFocusTargetRect.width, frameRect.height / postFocusTargetRect.height))
+      );
+      const scaleVal = String(Number(uniformReturnScale.toFixed(3)));
+      if (ghost.style?.setProperty) {
+        ghost.style.setProperty("--ghost-left", `${Math.round(postFocusTargetRect.left)}px`);
+        ghost.style.setProperty("--ghost-top", `${Math.round(postFocusTargetRect.top)}px`);
+        ghost.style.setProperty("--ghost-w", `${Math.round(postFocusTargetRect.width)}px`);
+        ghost.style.setProperty("--ghost-h", `${Math.round(postFocusTargetRect.height)}px`);
+        ghost.style.setProperty("--ghost-from-x", `${fromX}px`);
+        ghost.style.setProperty("--ghost-from-y", `${fromY}px`);
+        ghost.style.setProperty("--ghost-from-sx", scaleVal);
+        ghost.style.setProperty("--ghost-from-sy", scaleVal);
+      }
+      doc.body.appendChild(ghost);
+      activeReturnGhost = ghost;
+      outCardEl = restoreTarget;
+      restoreTarget?.setAttribute?.("data-book-out", "true");
+
+      activeReturnTimer = startTimeout(() => {
+        activeReturnTimer = null;
+        if (activeReturnGhost) {
+          activeReturnGhost.remove?.();
+          activeReturnGhost = null;
+        }
+        if (outCardEl) {
+          const settledCard = outCardEl;
+          outCardEl.removeAttribute?.("data-book-out");
+          outCardEl = null;
+          settledCard.setAttribute?.("data-book-docking", "true");
+          dockingCardEl = settledCard;
+          activeDockTimer = startTimeout(() => {
+            activeDockTimer = null;
+            if (dockingCardEl) {
+              dockingCardEl.removeAttribute?.("data-book-docking");
+              dockingCardEl = null;
+            }
+          }, DOCK_PULSE_MS);
+        }
+      }, RETURN_GHOST_MS);
+    } else if (outCardEl) {
+      outCardEl.removeAttribute?.("data-book-out");
+      outCardEl = null;
     }
   };
 
@@ -405,8 +703,10 @@ export function renderScenarioBookshelf(mountId, books, { doc = document, win = 
     const currentView = getOpenBookView(activeBook, anchorPageIndex, isMobile);
     const nextIndex = stepBookPage(activeBook, currentView.pageIndex, delta, isMobile);
     if (nextIndex === currentView.pageIndex) return false;
+    const dir = delta > 0 ? "next" : "prev";
+    const transition = prefersReducedMotion() ? null : { type: "turn", dir, prevView: currentView };
     anchorPageIndex = nextIndex;
-    renderDialog(delta > 0 ? "next" : "prev", focusTarget, { resetScroll: true });
+    renderDialog(dir, focusTarget, { resetScroll: true, transition });
     return true;
   };
 
@@ -508,7 +808,16 @@ export function renderScenarioBookshelf(mountId, books, { doc = document, win = 
     }
   };
 
+  const onScroll = () => {
+    if (activeReturnGhost) {
+      clearReturnGhost();
+    }
+  };
+
   const onResize = () => {
+    if (activeReturnGhost) {
+      clearReturnGhost();
+    }
     if (!activeBook) return;
     const nextIsMobile = isMobileViewport();
     if (nextIsMobile !== lastIsMobile) {
@@ -525,11 +834,14 @@ export function renderScenarioBookshelf(mountId, books, { doc = document, win = 
   overlay?.addEventListener("click", onOverlayClick);
   doc.addEventListener?.("keydown", onKeyDown);
   win?.addEventListener?.("resize", onResize);
+  win?.addEventListener?.("scroll", onScroll, { passive: true });
 
   const teardown = () => {
     if (tornDown) return;
     tornDown = true;
-    closeBook({ restoreFocus: false });
+    closeBook({ restoreFocus: false, animateReturn: false });
+    clearDialogAnimOverlays();
+    clearReturnGhost();
     for (const btn of filterButtons) {
       btn.removeEventListener("click", onFilterClick);
     }
@@ -539,6 +851,7 @@ export function renderScenarioBookshelf(mountId, books, { doc = document, win = 
     overlay?.removeEventListener("click", onOverlayClick);
     doc.removeEventListener?.("keydown", onKeyDown);
     win?.removeEventListener?.("resize", onResize);
+    win?.removeEventListener?.("scroll", onScroll);
     doc.body?.classList?.remove("is-book-open");
     doc.documentElement?.classList?.remove("is-book-open");
     if (activeShelfTeardowns.get(mount) === teardown) {

@@ -11,13 +11,16 @@ Single motion contract for Cycle 03 (`redesign/cycle-03`). Every interactive sur
   - Under `prefers-reduced-motion: reduce`, disables the continuous animation loop and renders crisp instant updates only on direct pointer input.
 - **Cleanup:** Exposes a teardown function that cancels `requestAnimationFrame` and detaches pointer, touch, load, and resize listeners.
 
-## 2. Tactile Scenario Bookshelf & 2-Page Open Book (`#stories`, Slice 3)
+## 2. Tactile Scenario Bookshelf & 2-Page Open Book (`#stories`, Slice 3 + Convergence Slice C2)
 - **Physical Shelf:** Two ledges (`5 x 2` desktop, `3`-col tablet, `2`-col mobile) holding 10 front-facing clothbound volumes with crisp hover elevation (`translateY(-4px)`) and instant `:focus-visible` outlines.
-- **Open 2-Page Spread Transition:**
-  - Opening a book sets `data-book-open="true"` on the shelf container to blur/dim the background bookcase softly.
-  - Hardware-accelerated CSS `transform: rotateY(...)` page-flip animation runs `<= 480ms` using an exponential ease-out curve.
-  - Under `prefers-reduced-motion: reduce`, 3D rotation is disabled in favor of a `<= 120ms` opacity crossfade.
-  - `< 768px` viewports collapse cleanly to single-page mode (`1` leaf per turn, `1..N`) with zero horizontal overflow.
+- **Shelf-Lift & Hardcover Open:**
+  - Clicking a `.book-card` sets `data-book-open="true"` on the bookcase (blur/dim backdrop), marks its shelf slot as pulled (`data-book-out="true"`), lifts the open-book frame via FLIP geometry from the clicked card's viewport rect into center stage (`~420ms` ease-out), and swings a 3D clothbound front cover flap (`rotateY(0deg) -> rotateY(-180deg)`, `<= 520ms`, hinged at the exact central spine) over the spread to reveal Pages 1-2.
+  - Closing restores focus synchronously and glides a non-interactive closed-book ghost back into the shelf slot (`~300ms`), clearing `data-book-out` with a subtle `180ms` settle pulse.
+- **Real Double-Sided 3D Page Turn:**
+  - Desktop (`>= 768px`, 2-page spread): Turning `Next` lifts a double-sided 3D leaf hinged at the central spine (`front` = leaving right page, `back` = arriving left page) rotating `0deg -> -180deg` (`480ms` ease-out) with dynamic paper lighting and cast shadow over the underlying spread while an under-mask holds the old left page until the leaf lands flush. Turning `Previous` mirrors this (`front` = leaving left page, `back` = arriving right page, `0deg -> 180deg`).
+  - Mobile (`< 768px`, 1-page sheet): Forward turns swing the leaving leaf left (`0deg -> -122deg`, `440ms`) revealing the next page beneath; backward turns swing the returning page down (`-118deg -> 0deg`, `440ms`) over the leaving page.
+  - All decorative turning, cover-flap, veil, shadow, and return-ghost overlays carry `aria-hidden="true"`, `pointer-events: none`, and non-heading/non-article tags, unmounting cleanly on `animationend` (with timeout fallback) or immediately on rapid next-turn, close, re-open, or teardown.
+- **Reduced Motion (`prefers-reduced-motion: reduce`):** Disables FLIP flight, 3D cover flap, 3D turning leaf, and return ghost in favor of a `<= 120ms` opacity crossfade.
 - **Keyboard & Focus Trap:** `role="dialog"` + `aria-modal="true"`, `Tab` stays inside the open book, `ArrowLeft` / `ArrowRight` flip pages within bounds, and `Escape` or backdrop/close click restores focus to the triggering `.book-card`.
 
 ## 3. Interactive Engineering Craft (`#craft`, Slice 4b)

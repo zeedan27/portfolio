@@ -16,6 +16,7 @@ import {
   buildOpenBookMarkup,
   renderScenarioBookshelf
 } from "../src/components/scenarioBookshelf.js";
+import { escapeHtml } from "../src/utils/html.js";
 import { scenarioBooks } from "../src/data/portfolioData.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -517,4 +518,409 @@ test("Slice 3 source files pass hygiene, SVG, and CSP inline-handler scans", () 
     assert.ok(!/\sonclick\s*=|\sonerror\s*=/i.test(content), `${rel} must not contain inline event handlers`);
     assert.ok(!content.includes("feTurbulence"), `${rel} must not use feTurbulence filters`);
   }
+});
+
+test("buildOpenBookMarkup renders hardcover open flap with XSS escaping and zero inline styles", () => {
+  const book = scenarioBooks[0];
+  const spreadView = getOpenBookView(book, 0, false);
+  const openHtml = buildOpenBookMarkup(book, spreadView, "none", { type: "open" });
+
+  assert.ok(openHtml.includes('data-book-anim="open"'));
+  assert.ok(openHtml.includes('class="book-open-veil" data-book-transient="veil" aria-hidden="true"'));
+  assert.ok(
+    openHtml.includes(
+      `class="book-cover-flap" data-book-tone="${book.coverTone}" data-book-transient="cover" aria-hidden="true"`
+    )
+  );
+  assert.ok(openHtml.includes('class="book-cover-flap__front"'));
+  assert.ok(openHtml.includes('class="book-cover-flap__back"'));
+  assert.ok(!/\sstyle\s*=/i.test(openHtml), "Open transition markup must contain zero inline style attributes");
+
+  // Exactly 2 semantic <article> leaves and 2 <h3> headings (none duplicated in decorative cover flap)
+  assert.equal((openHtml.match(/<article\b/g) || []).length, 2);
+  assert.equal((openHtml.match(/<h3\b/g) || []).length, 2);
+
+  // Mobile open transition omits desktop left-leaf veil
+  const mobileOpenHtml = buildOpenBookMarkup(book, getOpenBookView(book, 0, true), "none", { type: "open" });
+  assert.ok(mobileOpenHtml.includes('class="book-cover-flap"'));
+  assert.ok(!mobileOpenHtml.includes('class="book-open-veil"'));
+
+  // XSS escaping inside cover flap
+  const xssBook = {
+    ...book,
+    category: "<script>cat()</script>",
+    volumeCode: 'VOL "<b>1</b>"',
+    scenarioTitle: "<img src=x onerror=alert(1)>",
+    projectImprint: "Imprint & 'safe'"
+  };
+  const xssHtml = buildOpenBookMarkup(xssBook, getOpenBookView(xssBook, 0, false), "none", { type: "open" });
+  assert.ok(!xssHtml.includes("<script>"));
+  assert.ok(!/<img[^>]*onerror/i.test(xssHtml));
+  assert.ok(xssHtml.includes("&lt;script&gt;cat()&lt;/script&gt;"));
+  assert.ok(xssHtml.includes("&lt;img src=x onerror=alert(1)&gt;"));
+});
+
+test("buildOpenBookMarkup renders double-sided 3D page-turn overlays for desktop and mobile turns", () => {
+  const book = scenarioBooks[0];
+  const v0 = getOpenBookView(book, 0, false); // Pages 1-2
+  const v1 = getOpenBookView(book, 2, false); // Pages 3-4
+
+  // Desktop Next: Pages 1-2 -> 3-4
+  const nextHtml = buildOpenBookMarkup(book, v1, "next", { type: "turn", dir: "next", prevView: v0 });
+  assert.ok(nextHtml.includes('class="book-under-mask book-under-mask--left" data-book-transient="mask" aria-hidden="true"'));
+  assert.ok(nextHtml.includes('class="book-turn-shadow book-turn-shadow--next" data-book-transient="shadow" aria-hidden="true"'));
+  assert.ok(nextHtml.includes('class="book-turn-leaf book-turn-leaf--next" data-book-transient="leaf" aria-hidden="true"'));
+  assert.ok(nextHtml.includes("book-turn-leaf__face--front"));
+  assert.ok(nextHtml.includes("book-turn-leaf__face--back"));
+  assert.ok(!/\sstyle\s*=/i.test(nextHtml), "Turn markup must contain zero inline style attributes");
+
+  const maskStart = nextHtml.indexOf("book-under-mask--left");
+  const leafStart = nextHtml.indexOf("book-turn-leaf--next");
+  const frontStart = nextHtml.indexOf("book-turn-leaf__face--front");
+  const backStart = nextHtml.indexOf("book-turn-leaf__face--back");
+  assert.ok(maskStart > -1 && leafStart > -1 && frontStart > -1 && backStart > -1);
+  assert.ok(nextHtml.slice(maskStart, leafStart).includes(escapeHtml(book.pages[0].heading)), "Left under-mask must hold Page 1");
+  assert.ok(nextHtml.slice(frontStart, backStart).includes(escapeHtml(book.pages[1].heading)), "Turning leaf front must hold Page 2");
+  assert.ok(nextHtml.slice(backStart).includes(escapeHtml(book.pages[2].heading)), "Turning leaf back must hold Page 3");
+  assert.ok(nextHtml.includes(escapeHtml(book.pages[3].heading)), "Real spread must render Page 4");
+  assert.equal((nextHtml.match(/<article\b/g) || []).length, 2, "Decorative turn leaves must not add <article>");
+  assert.equal((nextHtml.match(/<h3\b/g) || []).length, 2, "Decorative turn leaves must not add <h3>");
+
+  // Desktop Prev: Pages 3-4 -> 1-2
+  const prevHtml = buildOpenBookMarkup(book, v0, "prev", { type: "turn", dir: "prev", prevView: v1 });
+  assert.ok(prevHtml.includes('class="book-under-mask book-under-mask--right" data-book-transient="mask" aria-hidden="true"'));
+  assert.ok(prevHtml.includes('class="book-turn-shadow book-turn-shadow--prev" data-book-transient="shadow" aria-hidden="true"'));
+  assert.ok(prevHtml.includes('class="book-turn-leaf book-turn-leaf--prev" data-book-transient="leaf" aria-hidden="true"'));
+  const pMaskStart = prevHtml.indexOf("book-under-mask--right");
+  const pLeafStart = prevHtml.indexOf("book-turn-leaf--prev");
+  const pFrontStart = prevHtml.indexOf("book-turn-leaf__face--front");
+  const pBackStart = prevHtml.indexOf("book-turn-leaf__face--back");
+  assert.ok(prevHtml.slice(pMaskStart, pLeafStart).includes(escapeHtml(book.pages[3].heading)), "Right under-mask must hold Page 4");
+  assert.ok(prevHtml.slice(pFrontStart, pBackStart).includes(escapeHtml(book.pages[2].heading)), "Prev leaf front must hold Page 3");
+  assert.ok(prevHtml.slice(pBackStart).includes(escapeHtml(book.pages[1].heading)), "Prev leaf back must hold Page 2");
+
+  // Mobile single-page Next: Page 1 -> Page 2 (exact placement inside turning leaf)
+  const m0 = getOpenBookView(book, 0, true);
+  const m1 = getOpenBookView(book, 1, true);
+  const mNextHtml = buildOpenBookMarkup(book, m1, "next", { type: "turn", dir: "next", prevView: m0 });
+  assert.ok(mNextHtml.includes('class="book-turn-shadow book-turn-shadow--mobile-next" data-book-transient="shadow" aria-hidden="true"'));
+  assert.ok(mNextHtml.includes('class="book-turn-leaf book-turn-leaf--mobile-next" data-book-transient="leaf" aria-hidden="true"'));
+  const mNextLeafStart = mNextHtml.indexOf("book-turn-leaf--mobile-next");
+  assert.ok(mNextHtml.slice(0, mNextLeafStart).includes(escapeHtml(book.pages[1].heading)), "Mobile next base must hold Page 2");
+  assert.ok(mNextHtml.slice(mNextLeafStart).includes(escapeHtml(book.pages[0].heading)), "Mobile next leaf must hold Page 1");
+  assert.equal((mNextHtml.match(/<article\b/g) || []).length, 1);
+  assert.equal((mNextHtml.match(/<h3\b/g) || []).length, 1);
+
+  // Mobile single-page Prev: Page 2 -> Page 1 (exact placement in mask vs turning leaf)
+  const mPrevHtml = buildOpenBookMarkup(book, m0, "prev", { type: "turn", dir: "prev", prevView: m1 });
+  assert.ok(mPrevHtml.includes('class="book-under-mask book-under-mask--mobile" data-book-transient="mask" aria-hidden="true"'));
+  assert.ok(mPrevHtml.includes('class="book-turn-shadow book-turn-shadow--mobile-prev" data-book-transient="shadow" aria-hidden="true"'));
+  assert.ok(mPrevHtml.includes('class="book-turn-leaf book-turn-leaf--mobile-prev" data-book-transient="leaf" aria-hidden="true"'));
+  const mPrevMaskStart = mPrevHtml.indexOf("book-under-mask--mobile");
+  const mPrevLeafStart = mPrevHtml.indexOf("book-turn-leaf--mobile-prev");
+  assert.ok(mPrevHtml.slice(0, mPrevMaskStart).includes(escapeHtml(book.pages[0].heading)), "Mobile prev base must hold Page 1");
+  assert.ok(mPrevHtml.slice(mPrevMaskStart, mPrevLeafStart).includes(escapeHtml(book.pages[1].heading)), "Mobile prev mask must hold Page 2");
+  assert.ok(mPrevHtml.slice(mPrevLeafStart).includes(escapeHtml(book.pages[0].heading)), "Mobile prev leaf must hold Page 1");
+  assert.equal((mPrevHtml.match(/<article\b/g) || []).length, 1);
+  assert.equal((mPrevHtml.match(/<h3\b/g) || []).length, 1);
+});
+
+test("renderScenarioBookshelf manages shelf-lift, cover/turn overlay cleanup, rapid turns, reduced motion, and return ghost", () => {
+  function setupAnimEnv({ reducedMotion = false } = {}) {
+    const docListeners = new Map();
+    const winListeners = new Map();
+    const timers = new Map();
+    let nextTimerId = 1;
+    let activeEl = null;
+
+    const makeStyle = () => {
+      const props = new Map();
+      return {
+        setProperty(k, v) { props.set(k, String(v)); },
+        getPropertyValue(k) { return props.get(k) || ""; },
+        _props: props
+      };
+    };
+
+    const body = createFakeEl("body");
+    body.appendChild = (node) => { body.children.push(node); return node; };
+
+    const bookCard0 = createFakeEl("button", { "data-book-id": "koto-baki" });
+    bookCard0.getBoundingClientRect = () => ({ left: 100, top: 200, width: 180, height: 220 });
+    const closeBtn = createFakeEl("button", { "data-book-close": "true" });
+    const prevBtn = createFakeEl("button", { "data-book-prev": "true" });
+    const nextBtn = createFakeEl("button", { "data-book-next": "true" });
+    const sectionHead = createFakeEl("div", { class: "section-head" });
+    const shelfControls = createFakeEl("div", { class: "shelf-controls" });
+    const bookcase = createFakeEl("div", { class: "bookcase", "data-book-open": "false" });
+    const overlay = createFakeEl("div", { class: "book-overlay" });
+    overlay.hidden = true;
+    const dialogHost = createFakeEl("div", { "data-book-dialog-host": "true" });
+    const frameEl = createFakeEl("div", { class: "book-dialog__frame" });
+    frameEl.style = makeStyle();
+    frameEl.getBoundingClientRect = () => ({ left: 200, top: 100, width: 1000, height: 600 });
+    const spreadEl = createFakeEl("div", { class: "book-spread" });
+    let transientNodes = [];
+
+    for (const el of [bookCard0, closeBtn, prevBtn, nextBtn]) {
+      el._onFocus = (t) => { activeEl = t; };
+    }
+
+    let _html = "";
+    Object.defineProperty(dialogHost, "innerHTML", {
+      get() { return _html; },
+      set(v) {
+        _html = v;
+        transientNodes = [];
+        if (v.includes("data-book-transient")) {
+          const matches = v.match(/data-book-transient="([^"]+)"/g) || [];
+          transientNodes = matches.map((m) => {
+            const kind = m.slice(21, -1);
+            const node = createFakeEl("div", { "data-book-transient": kind });
+            node.remove = () => {
+              transientNodes = transientNodes.filter((n) => n !== node);
+            };
+            return node;
+          });
+        }
+        frameEl.setAttribute("data-book-anim", v.includes('data-book-anim="open"') ? "open" : "");
+        if (!v.includes('data-book-anim="open"')) frameEl.removeAttribute("data-book-anim");
+        spreadEl.setAttribute("data-flip", v.includes('data-flip="next"') ? "next" : v.includes('data-flip="prev"') ? "prev" : "none");
+      },
+      configurable: true
+    });
+
+    dialogHost.querySelector = (sel) => {
+      if (sel === ".book-dialog__frame") return _html ? frameEl : null;
+      if (sel === ".book-spread") return _html ? spreadEl : null;
+      if (sel === ".book-cover-flap") return transientNodes.find((n) => n.getAttribute("data-book-transient") === "cover") || null;
+      if (sel === ".book-turn-leaf") return transientNodes.find((n) => n.getAttribute("data-book-transient") === "leaf") || null;
+      return null;
+    };
+    dialogHost.querySelectorAll = (sel) => {
+      if (sel === "[data-book-transient]") return [...transientNodes];
+      return [closeBtn, prevBtn, nextBtn];
+    };
+    bookcase.querySelectorAll = (sel) => (sel === "[data-book-id]" ? [bookCard0] : []);
+    overlay.querySelector = (sel) => {
+      if (sel === "[data-book-dialog-host]") return dialogHost;
+      if (sel === "[data-book-close]") return closeBtn;
+      if (sel === "[data-book-prev]") return prevBtn;
+      if (sel === "[data-book-next]") return nextBtn;
+      return null;
+    };
+
+    const mount = createFakeEl("div", { id: "stories-mount" });
+    mount.querySelector = (sel) => {
+      if (sel === ".section-head") return sectionHead;
+      if (sel === ".shelf-controls") return shelfControls;
+      if (sel === ".bookcase") return bookcase;
+      if (sel === ".book-overlay") return overlay;
+      if (sel === "[data-book-dialog-host]") return dialogHost;
+      return null;
+    };
+    mount.querySelectorAll = () => [];
+
+    const fakeDoc = {
+      body,
+      documentElement: createFakeEl("html"),
+      get activeElement() { return activeEl; },
+      getElementById: (id) => (id === "stories-mount" ? mount : null),
+      createElement: (tag) => {
+        const el = createFakeEl(tag);
+        el.style = makeStyle();
+        el.remove = () => {
+          body.children = body.children.filter((c) => c !== el);
+        };
+        return el;
+      },
+      addEventListener(type, fn) {
+        if (!docListeners.has(type)) docListeners.set(type, new Set());
+        docListeners.get(type).add(fn);
+      },
+      removeEventListener(type, fn) { docListeners.get(type)?.delete(fn); },
+      dispatch(type, ev = {}) {
+        const e = { type, target: activeEl || body, preventDefault() { e.defaultPrevented = true; }, defaultPrevented: false, ...ev };
+        for (const fn of [...(docListeners.get(type) || [])]) fn(e);
+        return e;
+      }
+    };
+    const fakeWin = {
+      innerWidth: 1440,
+      matchMedia: (q) => ({
+        matches: q.includes("prefers-reduced-motion") ? reducedMotion : false
+      }),
+      addEventListener(type, fn) {
+        if (!winListeners.has(type)) winListeners.set(type, new Set());
+        winListeners.get(type).add(fn);
+      },
+      removeEventListener(type, fn) { winListeners.get(type)?.delete(fn); },
+      dispatch(type, ev = {}) {
+        for (const fn of [...(winListeners.get(type) || [])]) fn(ev);
+      }
+    };
+    const setTimeoutFn = (fn, ms) => {
+      const id = nextTimerId++;
+      timers.set(id, { fn, ms });
+      return id;
+    };
+    const clearTimeoutFn = (id) => { timers.delete(id); };
+    const flushAllTimers = () => {
+      for (const [id, entry] of [...timers.entries()]) {
+        timers.delete(id);
+        entry.fn();
+      }
+    };
+
+    return {
+      body, bookcase, overlay, dialogHost, frameEl, spreadEl, bookCard0, closeBtn,
+      timers, flushAllTimers, getTransients: () => transientNodes,
+      fakeDoc, fakeWin, setTimeoutFn, clearTimeoutFn
+    };
+  }
+
+  // Normal motion flow
+  const env = setupAnimEnv({ reducedMotion: false });
+  const teardown = renderScenarioBookshelf("stories-mount", scenarioBooks, {
+    doc: env.fakeDoc,
+    win: env.fakeWin,
+    setTimeoutFn: env.setTimeoutFn,
+    clearTimeoutFn: env.clearTimeoutFn
+  });
+
+  // Open book -> pulls card out, applies uniform FLIP vars, mounts cover flap
+  env.bookcase.dispatch("click", {
+    target: { closest: (sel) => (sel === "[data-book-id]" ? env.bookCard0 : null) }
+  });
+  assert.equal(env.bookCard0.getAttribute("data-book-out"), "true");
+  assert.ok(env.dialogHost.innerHTML.includes("book-cover-flap"));
+  assert.equal(env.frameEl.style.getPropertyValue("--book-from-x"), "-510px");
+  assert.equal(env.frameEl.style.getPropertyValue("--book-from-y"), "-90px");
+  assert.equal(
+    env.frameEl.style.getPropertyValue("--book-from-sx"),
+    env.frameEl.style.getPropertyValue("--book-from-sy"),
+    "FLIP lift scale must be uniform to prevent text distortion"
+  );
+  assert.equal(env.timers.size, 1);
+
+  // animationend ignores bubbling child targets, cleans up on cover flap itself, and detaches listener
+  const coverNode = env.dialogHost.querySelector(".book-cover-flap");
+  assert.equal(coverNode.listenerCount("animationend"), 1);
+  coverNode.dispatch("animationend", { target: createFakeEl("span") });
+  assert.ok(env.getTransients().length > 0, "Bubbling child animationend must not prematurely clear overlays");
+  coverNode.dispatch("animationend", { target: coverNode });
+  assert.equal(env.getTransients().length, 0);
+  assert.equal(coverNode.listenerCount("animationend"), 0);
+  assert.equal(env.frameEl.getAttribute("data-book-anim"), null);
+  assert.equal(env.timers.size, 0);
+
+  // Rapid consecutive turns replace previous timer cleanly (never stacking timers)
+  env.fakeDoc.dispatch("keydown", { key: "ArrowRight", target: env.closeBtn });
+  assert.ok(env.dialogHost.innerHTML.includes("book-turn-leaf--next"));
+  assert.ok(env.dialogHost.innerHTML.includes("Pages 3-4 of 6"));
+  assert.equal(env.timers.size, 1);
+
+  env.fakeDoc.dispatch("keydown", { key: "ArrowRight", target: env.closeBtn });
+  assert.ok(env.dialogHost.innerHTML.includes("Pages 5-6 of 6"));
+  assert.ok(env.dialogHost.innerHTML.includes(escapeHtml(scenarioBooks[0].pages[3].heading)));
+  assert.equal(env.timers.size, 1, "Rapid turn must cancel previous turn timer");
+
+  env.flushAllTimers();
+  assert.equal(env.getTransients().length, 0);
+  assert.equal(env.spreadEl.getAttribute("data-flip"), "none");
+
+  // Close restores focus synchronously, spawns accessible return ghost with uniform scale, then docks
+  env.bookCard0.resetFocus();
+  env.fakeDoc.dispatch("keydown", { key: "Escape", target: env.closeBtn });
+  assert.equal(env.overlay.hidden, true);
+  assert.equal(env.fakeDoc.activeElement, env.bookCard0);
+  assert.equal(env.body.children.length, 1);
+  const ghost = env.body.children[0];
+  assert.equal(ghost.className, "book-return-ghost");
+  assert.equal(ghost.getAttribute("aria-hidden"), "true");
+  assert.equal(ghost.getAttribute("data-book-tone"), scenarioBooks[0].coverTone);
+  assert.equal(ghost.style.getPropertyValue("--ghost-left"), "100px");
+  assert.equal(ghost.style.getPropertyValue("--ghost-top"), "200px");
+  assert.equal(
+    ghost.style.getPropertyValue("--ghost-from-sx"),
+    ghost.style.getPropertyValue("--ghost-from-sy"),
+    "Return ghost scale must be uniform"
+  );
+  assert.equal(env.bookCard0.getAttribute("data-book-out"), "true");
+
+  // Finish return flight -> ghost removed, data-book-out cleared, docking pulse starts
+  const retEntry = [...env.timers.entries()][0];
+  env.timers.delete(retEntry[0]);
+  retEntry[1].fn();
+  assert.equal(env.body.children.length, 0);
+  assert.equal(env.bookCard0.getAttribute("data-book-out"), null);
+  assert.equal(env.bookCard0.getAttribute("data-book-docking"), "true");
+
+  // Finish docking pulse
+  env.flushAllTimers();
+  assert.equal(env.bookCard0.getAttribute("data-book-docking"), null);
+
+  // Scroll cancels an in-flight return ghost cleanly
+  env.bookcase.dispatch("click", {
+    target: { closest: (sel) => (sel === "[data-book-id]" ? env.bookCard0 : null) }
+  });
+  env.fakeDoc.dispatch("keydown", { key: "Escape", target: env.closeBtn });
+  assert.equal(env.body.children.length, 1);
+  env.fakeWin.dispatch("scroll");
+  assert.equal(env.body.children.length, 0);
+  assert.equal(env.timers.size, 0);
+  assert.equal(env.bookCard0.getAttribute("data-book-out"), null);
+
+  // Resize cancels an in-flight return ghost cleanly
+  env.bookcase.dispatch("click", {
+    target: { closest: (sel) => (sel === "[data-book-id]" ? env.bookCard0 : null) }
+  });
+  env.fakeDoc.dispatch("keydown", { key: "Escape", target: env.closeBtn });
+  assert.equal(env.body.children.length, 1);
+  env.fakeWin.dispatch("resize");
+  assert.equal(env.body.children.length, 0);
+  assert.equal(env.timers.size, 0);
+  assert.equal(env.bookCard0.getAttribute("data-book-out"), null);
+
+  // Reopening mid-return-ghost clears old ghost and timer before lifting again
+  env.bookcase.dispatch("click", {
+    target: { closest: (sel) => (sel === "[data-book-id]" ? env.bookCard0 : null) }
+  });
+  env.fakeDoc.dispatch("keydown", { key: "Escape", target: env.closeBtn });
+  assert.equal(env.body.children.length, 1);
+  env.bookcase.dispatch("click", {
+    target: { closest: (sel) => (sel === "[data-book-id]" ? env.bookCard0 : null) }
+  });
+  assert.equal(env.body.children.length, 0);
+  assert.equal(env.timers.size, 1, "Reopening mid-return must replace prior return timer");
+  assert.ok(env.dialogHost.innerHTML.includes("book-cover-flap"));
+
+  // Close mid-open + immediate teardown removes active return ghost & timers cleanly
+  env.fakeDoc.dispatch("keydown", { key: "Escape", target: env.closeBtn });
+  assert.equal(env.body.children.length, 1);
+  teardown();
+  assert.equal(env.body.children.length, 0);
+  assert.equal(env.timers.size, 0);
+  assert.equal(env.bookCard0.getAttribute("data-book-out"), null);
+
+  // Reduced motion disables cover flap, turn leaf, and return ghost completely
+  const rmEnv = setupAnimEnv({ reducedMotion: true });
+  const rmTd = renderScenarioBookshelf("stories-mount", scenarioBooks, {
+    doc: rmEnv.fakeDoc,
+    win: rmEnv.fakeWin,
+    setTimeoutFn: rmEnv.setTimeoutFn,
+    clearTimeoutFn: rmEnv.clearTimeoutFn
+  });
+  rmEnv.bookcase.dispatch("click", {
+    target: { closest: (sel) => (sel === "[data-book-id]" ? rmEnv.bookCard0 : null) }
+  });
+  assert.ok(!rmEnv.dialogHost.innerHTML.includes("book-cover-flap"));
+  assert.equal(rmEnv.timers.size, 0);
+  rmEnv.fakeDoc.dispatch("keydown", { key: "ArrowRight", target: rmEnv.closeBtn });
+  assert.ok(!rmEnv.dialogHost.innerHTML.includes("book-turn-leaf"));
+  assert.equal(rmEnv.timers.size, 0);
+  rmEnv.fakeDoc.dispatch("keydown", { key: "Escape", target: rmEnv.closeBtn });
+  assert.equal(rmEnv.body.children.length, 0);
+  assert.equal(rmEnv.bookCard0.getAttribute("data-book-out"), null);
+  rmTd();
 });
