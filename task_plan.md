@@ -1,7 +1,7 @@
 # Task Plan — Cycle 03: Portfolio Full Redesign (`Track A + Subphase 1B Full Redesign`)
 
 ## Active Branch: `redesign/cycle-03` (`main` and `dev` untouched)
-## Active Status: **Phase 3 Plan Expanded & Pre-Build Consistency Audit Complete — Awaiting Confirmation on 3 Schema/Visibility Alignments Before Batch 1 (Slice 1)**
+## Active Status: **Phase 3 Batch 1 Complete (Slice 1 Committed) — Ready for Batch 2 (Slice 2)**
 
 ### Context Sync & Cycle 03 Rollover (Completed)
 - [x] Read `scope` protocol (`SKILL.md`, `skills-and-safety.md`, `config-templates.md`, `stack-matrix.md`, `spec-and-convergence.md`, `review-and-quality.md`)
@@ -93,10 +93,10 @@ Capture/stage 6 verified `1200x750` (`16:10`) WebP preview assets (`< 300 KB` ea
   - **Batch 5:** **Slice 6** (`#stack`, `#contact`, hardened `public/_headers`, `robots.txt`/`sitemap.xml`, Cycle 02 file cleanup) -> **Pre-Checkpoint Convergence Audit** (fresh read-only chat)
 
 #### Pre-Slice-1 Consistency Audit Resolution Gate (Confirm With User Before Slice 1 Code)
-- [ ] **Resolve `HIGH-1` (`BookCoverTone` drift):** Confirm updating `architecture/schemas.md` §3 `"olive"` -> `"ochre"` to match locked `DESIGN.md` (`#8a611f`) and approved sketch `.impeccable/mocks/decision/assigned.html`
-- [ ] **Resolve `HIGH-2` (Private repo 404 safety):** Confirm aligning `architecture/schemas.md` §2/§7 & `PRODUCT.md` with live `gh repo view` findings: `zeedan27/perf-llm-label-audit` (`PRIVATE` -> `aboutData.research.repoUrl: null` + `Private FYDP Repo` badge; Vol. 10 links public `zeedan27/scope-skill`), `zeedan27/skillverify` canonical URL (replaces redirecting `skillverify-platform`), and omitting private `clientgraft` & `android-pilot-mcp` from public `archiveRepos` (replaced with verified public `n8n-automations` & `rea-web-skill`)
-- [ ] **Resolve `HIGH-3` (`zeedan27/nudge-win` visibility intent):** Confirm whether to **(A — Recommended)** keep `nudge-win` rendered as `visibility: "private"` (`repoUrl: null`, matching `findings.md`, `PRODUCT.md`, and staged Phase 2 plate `nudge.webp`), OR **(B)** expose `https://github.com/zeedan27/nudge-win` (`PUBLIC` on GitHub) and re-render `nudge.webp` badge
-- [ ] **Pre-Code SOP Updates (Layer 1 before Layer 3):** Update `architecture/frontend-motion.md` (Cycle 03 Spotlight `#080d0e`, 3D `rotateY` 2-page book flip `<= 480ms` / reduced-motion `<= 120ms`, `#craft` single auto-loop, `#workflows` n8n pulse) and record `ADR-007` in `architecture/decisions.md` (`impeccable` `Tactile Bookbinder's Press` replacing `taste-skill`)
+- [x] **Resolve `HIGH-1` (`BookCoverTone` drift):** Confirm updating `architecture/schemas.md` §3 `"olive"` -> `"ochre"` to match locked `DESIGN.md` (`#8a611f`) and approved sketch `.impeccable/mocks/decision/assigned.html`
+- [x] **Resolve `HIGH-2` (Private repo 404 safety):** Confirm aligning `architecture/schemas.md` §2/§7 & `PRODUCT.md` with live `gh repo view` findings: `zeedan27/perf-llm-label-audit` (`PRIVATE` -> `aboutData.research.repoUrl: null` + `Private FYDP Repo` badge; Vol. 10 links public `zeedan27/scope-skill`), `zeedan27/skillverify` canonical URL (replaces redirecting `skillverify-platform`), and omitting private `clientgraft` & `android-pilot-mcp` from public `archiveRepos` (replaced with verified public `n8n-automations` & `rea-web-skill`)
+- [x] **Resolve `HIGH-3` (`zeedan27/nudge-win` visibility intent):** Confirm whether to **(A — Recommended)** keep `nudge-win` rendered as `visibility: "private"` (`repoUrl: null`, matching `findings.md`, `PRODUCT.md`, and staged Phase 2 plate `nudge.webp`), OR **(B)** expose `https://github.com/zeedan27/nudge-win` (`PUBLIC` on GitHub) and re-render `nudge.webp` badge
+- [x] **Pre-Code SOP Updates (Layer 1 before Layer 3):** Update `architecture/frontend-motion.md` (Cycle 03 Spotlight `#080d0e`, 3D `rotateY` 2-page book flip `<= 480ms` / reduced-motion `<= 120ms`, `#craft` single auto-loop, `#workflows` n8n pulse) and record `ADR-007` in `architecture/decisions.md` (`impeccable` `Tactile Bookbinder's Press` replacing `taste-skill`)
 
 ---
 
@@ -110,10 +110,10 @@ Capture/stage 6 verified `1200x750` (`16:10`) WebP preview assets (`< 300 KB` ea
   - `src/styles/tokens.css`: All `DESIGN.md` surface/ink/accent/book-tone tokens (`--ground-void` `#080d0e`, `--ground-press` `#111714`, `--ground-paper` `#f3efe6`, `--book-ivory` `#f7f4ec`, `--accent-vermilion` `#c84b31`, `--accent-cyan` `#38b6c9`, `--accent-cobalt` `#1d4ed8`, 10 `[data-book-tone]` tokens), typography, `.wrap` gutters (`72px`/`40px`/`20px`), `:focus-visible`, reduced-motion base
   - `index.html`: Stable mount hooks `#hero-spotlight-canvas`, `#about-mount`, `#stories-mount`, `#projects-mount`, `#craft-mount`, `#workflows-mount`, `#stack-mount`, `#contact-mount`
 - **TDD & Verification Steps:**
-  - [ ] Read `impeccable/reference/craft-floor.md` before UI edits; apply confirmed Pre-Slice-1 `schemas.md` + SOP updates
-  - [ ] **RED:** Rewrite `tests/portfolio.test.mjs` with Cycle 03 literal-expected tests (governance, `html.js` XSS & `safeHref` blocking `javascript:`/`data:`, 10 `scenarioBooks` `5+5` `shelfRow` & even `pages.length >= 6` & sequential `1..N`, Simple English / zero `\u2014` / zero placeholder / zero local path `C:\`/`D:\`/`/Users/` scan, 6 `flagshipProjectsData` WebP plates `> 50B` on disk, private-repo `repoUrl === null`, 4 `engineeringCraftData` with `<= 1` `loop: true`, 4 `workflowsSection.items` with `>= 5` nodes & valid icon/edge refs, 5 `skillsData` rows, public-only `archiveRepos` excluding private/deprecated repos) and watch tests fail
-  - [ ] **GREEN:** Implement `src/utils/html.js`, `src/data/portfolioData.js` (plain-English 6–8 page stories for all 10 volumes), `src/styles/tokens.css`, `src/components/heroSpotlight.js` (`#080d0e` void blend), `index.html`, `public/favicon.svg`, and `src/main.js`
-  - [ ] **Verify & Review:** Run `npm run check` (`PASS`), inspect Hero + Nav in `/browser` (`1440x900` & `390x844`), enforce Guard the Bar, run fresh read-only adversarial `requesting-code-review`, flush `task_plan.md`/`progress.md`, commit named files
+  - [x] Read `impeccable/reference/craft-floor.md` before UI edits; apply confirmed Pre-Slice-1 `schemas.md` + SOP updates
+  - [x] **RED:** Rewrite `tests/portfolio.test.mjs` with Cycle 03 literal-expected tests (governance, `html.js` XSS & `safeHref` blocking `javascript:`/`data:`, 10 `scenarioBooks` `5+5` `shelfRow` & even `pages.length >= 6` & sequential `1..N`, Simple English / zero `\u2014` / zero placeholder / zero local path `C:\`/`D:\`/`/Users/` scan, 6 `flagshipProjectsData` WebP plates `> 50B` on disk, private-repo `repoUrl === null`, 4 `engineeringCraftData` with `<= 1` `loop: true`, 4 `workflowsSection.items` with `>= 5` nodes & valid icon/edge refs, 5 `skillsData` rows, public-only `archiveRepos` excluding private/deprecated repos) and watch tests fail
+  - [x] **GREEN:** Implement `src/utils/html.js`, `src/data/portfolioData.js` (plain-English 6-page stories for all 10 volumes), `src/styles/tokens.css`, `src/components/heroSpotlight.js` (`#080d0e` void blend), `index.html`, `public/favicon.svg`, and `src/main.js`
+  - [x] **Verify & Review:** Run `npm run check` (`PASS`), inspect Hero + Nav in `/browser` (`1440x900` & `390x844`), enforce Guard the Bar, run fresh read-only adversarial `requesting-code-review`, flush `task_plan.md`/`progress.md`, commit named files
 
 #### Slice 2 — Press Nav Drawer, Hero Layout, `#about` 2-Col Split & `#projects` 6 Studio Exhibition Plates (`4` `src/` files)
 - **Target Code Files (`src/` — `4/5`):** `src/components/navController.js` (new), `src/components/flagshipProjects.js` (new), `src/styles/sections.css` (new), `src/main.js` (edit)

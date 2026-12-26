@@ -51,7 +51,7 @@ interface AboutData {
   research: {
     title: "Are NLP Gold Standards Truly Golden?";
     status: string;       // "In progress (FYDP)"
-    repoUrl: "https://github.com/zeedan27/perf-llm-label-audit";
+    repoUrl: string | null; // null when private (Private FYDP Repo badge)
     supervisor: "Asst. Prof. Md. Tarek Hasan, UIU";
     pipeline: string;     // "PERF (Frozen 5-LLM Zero-Shot Ensemble on Kaggle 2xT4)"
     datasets: string[];   // 9 audited NLP benchmarks (sst5, goemotions, hatexplain, liar2, reuters21578, clinc150, isarcasm, mnli, p_stance)
@@ -83,7 +83,7 @@ type BookCoverTone =
   | "teal"
   | "plum"
   | "slate"
-  | "olive"
+  | "ochre"
   | "oxblood"
   | "cobalt"
   | "sage"
@@ -222,7 +222,7 @@ interface WorkflowsSection {
 
 ## 7. Capabilities, Curated Public Archive & Contact (`skillsData`, `archiveRepos`, `contactData`)
 - **`skillsData` (`CapabilityCategory[]`):** 5 structured rows covering *Languages*, *Systems, Desktop & Mobile* (`Rust`, `Tauri v2`, `Kotlin`, `Expo`, `WXT MV3`), *Full-Stack & Databases* (`Next.js 16`, `NestJS 10`, `FastAPI`, `PostgreSQL/PostGIS/pgvector`, `MongoDB`), *AI, RAG & LLM Evaluation* (`PERF 5-LLM Ensemble`, `FAISS + BM25`, `Manim`, `MCP SDK`), and *Tooling & Verification* (`Git`, `Docker`, `n8n`, `Cloudflare`, `Playwright/CDP`, `Gitleaks`).
-- **`archiveRepos` (`ArchiveRepo[]`):** Curated high-signal public `@zeedan27` repositories not already primary cards in `#projects` (e.g., `papyr`, `shotgraft`, `clientgraft`, `android-pilot-mcp`, `ml-essentials-pdf-rag`, `reverse-learn`, `emailnator-extension`, `ShishuCare`, `scope-skill`, `baton-pass-skill`), strictly omitting deprecated (`SkillVerify-Deprecated`, `Daak`), empty (`Lakkhya`, `Aftersound`), practice (`neetcode-submissions`), and profile-utility (`zeedan27`) repos.
+- **`archiveRepos` (`ArchiveRepo[]`):** Curated high-signal public `@zeedan27` repositories not already primary cards in `#projects` (e.g., `papyr`, `shotgraft`, `ml-essentials-pdf-rag`, `reverse-learn`, `emailnator-extension`, `ShishuCare`, `scope-skill`, `baton-pass-skill`, `n8n-automations`, `rea-web-skill`), strictly omitting private (`perf-llm-label-audit`, `clientgraft`, `android-pilot-mcp`, `nudge-win`), redirecting (`skillverify-platform`), deprecated (`SkillVerify-Deprecated`, `Daak`), empty (`Lakkhya`, `Aftersound`), practice (`neetcode-submissions`), and profile-utility (`zeedan27`) repos.
 - **`contactData` (`ContactData`):** Closing CTA, `email: "ztkhan000@gmail.com"`, `phone: "+880 1738-262554"`, `location: "Mohammadpur, Dhaka"`, `githubUrl`, `linkedinUrl`, and `cvPdfUrl: "/cv/Zesrab-Tanjeel-Khan_CV.pdf"`.
 
 ---
