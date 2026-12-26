@@ -1,7 +1,7 @@
 # Task Plan — Cycle 03: Portfolio Full Redesign (`Track A + Subphase 1B Full Redesign`)
 
 ## Active Branch: `redesign/cycle-03` (`main` and `dev` untouched)
-## Active Status: **Phase 2 Checkpoint — Awaiting User Confirmation Before Phase 3 Plan Expansion**
+## Active Status: **Phase 3 Plan Expanded & Pre-Build Consistency Audit Complete — Awaiting Confirmation on 3 Schema/Visibility Alignments Before Batch 1 (Slice 1)**
 
 ### Context Sync & Cycle 03 Rollover (Completed)
 - [x] Read `scope` protocol (`SKILL.md`, `skills-and-safety.md`, `config-templates.md`, `stack-matrix.md`, `spec-and-convergence.md`, `review-and-quality.md`)
@@ -73,8 +73,111 @@ Capture/stage 6 verified `1200x750` (`16:10`) WebP preview assets (`< 300 KB` ea
 - [x] Stage named Phase 2 files only (`.agents/rules/ui-components.md`, `.impeccable/surfaces/index-html.md`, `public/images/projects/*`, `task_plan.md`, `progress.md`, `AGENTS.md`), inspect `git diff --staged`, commit cleanly on `redesign/cycle-03`
 - [x] Record all handshake outcomes (`PASS` / `N/A`), staged asset inventory (dimensions & byte sizes), and verified n8n node topologies in `progress.md` and **STOP** for user confirmation before reading Phase 3 skills and expanding Phase 3
 
-### Phase 3: Organization — 3-Layer Build (Placeholder — Plan at Phase 3 Entry)
-- [ ] Read Phase 3 skills, expand `<= 5`-file TDD Vertical Feature Slices + `Consumes / Produces` seam contracts, run Pre-Build Consistency Audit, execute in `1–2`-slice batches, run Pre-Checkpoint Convergence Audit, and stop at Phase 3 Checkpoint
+### Phase 3: Organization — 3-Layer Build (`Tactile Bookbinder's Press` · 6 Vertical Slices)
+
+#### 3.0 Phase 3 Entry Skills, Target File Map, Seam Contracts & Merge/Deploy Edges
+- **Loaded Phase 3 Skills & References (verified in full via `read_file`):** `scope/SKILL.md`, `stack-matrix.md`, `spec-and-convergence.md`, `review-and-quality.md`, `caching-and-scaling.md`, `skills-and-safety.md`, `test-driven-development/SKILL.md`, `requesting-code-review/SKILL.md`, `verification-before-completion/SKILL.md`, `systematic-debugging/SKILL.md`, `impeccable/SKILL.md` *(note: load `impeccable/reference/craft-floor.md` immediately before first UI edit in Slice 1/2)*, `wrangler/SKILL.md`.
+- **Runtime Toolchain Verified (Lockfile/Installed):** Node `v26.13.0` (`node:test` + `node:assert/strict`), Vite `6.4.6` (`devDependencies` only; zero runtime dependencies).
+- **Single Canonical Artifacts (No Duplicate Seams):**
+  - Data contract: `src/data/portfolioData.js` (matches `architecture/schemas.md`)
+  - Escaping & safe URLs: `src/utils/html.js` (`escapeHtml`, `safeHref`, `padTwo`)
+  - Design tokens: `src/styles/tokens.css` (matches `DESIGN.md` `seed:739556f286bf8e9c`)
+  - Bookshelf pure logic: `src/components/bookshelfModel.js`
+  - Shared section CSS: `src/styles/sections.css` + `src/styles/bookshelf.css`
+- **Merge vs. Deploy Edges:** All Cycle 03 code is isolated on branch `redesign/cycle-03` (`main` and `dev` untouched; no runtime feature flags required). Every slice keeps `npm run check` (`npm test && npm run build`) green on its own; Cloudflare Pages branch preview (`redesign-cycle-03.zesrab.pages.dev`) updates only on explicit push, and merging to `main` remains blocked until Phase 5 Gate 2 passes.
+- **Slice-Batch Cadence (`1–2` slices per session, mandatory doc flush + commit after every slice):**
+  - **Batch 1:** Pre-Slice-1 Alignment Gate + **Slice 1** (Foundation: data contract, safe HTML utils, tokens, Spotlight Hero, Cycle 03 `index.html` shell)
+  - **Batch 2:** **Slice 2** (Press Nav drawer, `#about` 2-col split, `#projects` 6 Studio Exhibition Plates)
+  - **Batch 3:** **Slice 3** (Tactile 10-Book Scenario Bookshelf & 2-Page 3D Open-Book Spread `#stories`)
+  - **Batch 4:** **Slice 4** (`#craft` 4 interactive skill proofs) + **Slice 5** (`#workflows` interactive n8n canvas)
+  - **Batch 5:** **Slice 6** (`#stack`, `#contact`, hardened `public/_headers`, `robots.txt`/`sitemap.xml`, Cycle 02 file cleanup) -> **Pre-Checkpoint Convergence Audit** (fresh read-only chat)
+
+#### Pre-Slice-1 Consistency Audit Resolution Gate (Confirm With User Before Slice 1 Code)
+- [ ] **Resolve `HIGH-1` (`BookCoverTone` drift):** Confirm updating `architecture/schemas.md` §3 `"olive"` -> `"ochre"` to match locked `DESIGN.md` (`#8a611f`) and approved sketch `.impeccable/mocks/decision/assigned.html`
+- [ ] **Resolve `HIGH-2` (Private repo 404 safety):** Confirm aligning `architecture/schemas.md` §2/§7 & `PRODUCT.md` with live `gh repo view` findings: `zeedan27/perf-llm-label-audit` (`PRIVATE` -> `aboutData.research.repoUrl: null` + `Private FYDP Repo` badge; Vol. 10 links public `zeedan27/scope-skill`), `zeedan27/skillverify` canonical URL (replaces redirecting `skillverify-platform`), and omitting private `clientgraft` & `android-pilot-mcp` from public `archiveRepos` (replaced with verified public `n8n-automations` & `rea-web-skill`)
+- [ ] **Resolve `HIGH-3` (`zeedan27/nudge-win` visibility intent):** Confirm whether to **(A — Recommended)** keep `nudge-win` rendered as `visibility: "private"` (`repoUrl: null`, matching `findings.md`, `PRODUCT.md`, and staged Phase 2 plate `nudge.webp`), OR **(B)** expose `https://github.com/zeedan27/nudge-win` (`PUBLIC` on GitHub) and re-render `nudge.webp` badge
+- [ ] **Pre-Code SOP Updates (Layer 1 before Layer 3):** Update `architecture/frontend-motion.md` (Cycle 03 Spotlight `#080d0e`, 3D `rotateY` 2-page book flip `<= 480ms` / reduced-motion `<= 120ms`, `#craft` single auto-loop, `#workflows` n8n pulse) and record `ADR-007` in `architecture/decisions.md` (`impeccable` `Tactile Bookbinder's Press` replacing `taste-skill`)
+
+---
+
+#### Slice 1 — Foundation: Canonical Cycle 03 Data Contract, Safe HTML Utils & Press Shell (`5` `src/` files)
+- **Target Code Files (`src/` — `5/5`):** `src/utils/html.js` (new), `src/data/portfolioData.js` (rewrite), `src/styles/tokens.css` (new), `src/components/heroSpotlight.js` (update), `src/main.js` (rewrite)
+- **Non-`src/` Files:** Confirmed `architecture/schemas.md` sync, `architecture/frontend-motion.md`, `architecture/decisions.md` (`ADR-007`), `index.html` (Cycle 03 semantic shell, Google Fonts `Bricolage Grotesque` / `Schibsted Grotesk` / `JetBrains Mono`, zero inline `<script>`, full State-5 no-JS fallback across all 8 sections), `public/favicon.svg` (`ZK` press mark), `tests/portfolio.test.mjs`
+- **Consumes:** `architecture/schemas.md`, `DESIGN.md`, `PRODUCT.md`, `public/images/front.jpg`, `back.jpg`, `share.jpg`, `public/images/projects/*.webp`, `public/cv/Zesrab-Tanjeel-Khan_CV.pdf`, `public/assets/icons/*.svg`
+- **Produces (Seam Contract):**
+  - `src/utils/html.js`: `{ escapeHtml(str), safeHref(url), padTwo(num) }`
+  - `src/data/portfolioData.js`: `{ navLinks, heroData, aboutData, scenarioBooks, flagshipProjectsData, engineeringCraftData, workflowsSection, skillsData, archiveRepos, contactData }`
+  - `src/styles/tokens.css`: All `DESIGN.md` surface/ink/accent/book-tone tokens (`--ground-void` `#080d0e`, `--ground-press` `#111714`, `--ground-paper` `#f3efe6`, `--book-ivory` `#f7f4ec`, `--accent-vermilion` `#c84b31`, `--accent-cyan` `#38b6c9`, `--accent-cobalt` `#1d4ed8`, 10 `[data-book-tone]` tokens), typography, `.wrap` gutters (`72px`/`40px`/`20px`), `:focus-visible`, reduced-motion base
+  - `index.html`: Stable mount hooks `#hero-spotlight-canvas`, `#about-mount`, `#stories-mount`, `#projects-mount`, `#craft-mount`, `#workflows-mount`, `#stack-mount`, `#contact-mount`
+- **TDD & Verification Steps:**
+  - [ ] Read `impeccable/reference/craft-floor.md` before UI edits; apply confirmed Pre-Slice-1 `schemas.md` + SOP updates
+  - [ ] **RED:** Rewrite `tests/portfolio.test.mjs` with Cycle 03 literal-expected tests (governance, `html.js` XSS & `safeHref` blocking `javascript:`/`data:`, 10 `scenarioBooks` `5+5` `shelfRow` & even `pages.length >= 6` & sequential `1..N`, Simple English / zero `\u2014` / zero placeholder / zero local path `C:\`/`D:\`/`/Users/` scan, 6 `flagshipProjectsData` WebP plates `> 50B` on disk, private-repo `repoUrl === null`, 4 `engineeringCraftData` with `<= 1` `loop: true`, 4 `workflowsSection.items` with `>= 5` nodes & valid icon/edge refs, 5 `skillsData` rows, public-only `archiveRepos` excluding private/deprecated repos) and watch tests fail
+  - [ ] **GREEN:** Implement `src/utils/html.js`, `src/data/portfolioData.js` (plain-English 6–8 page stories for all 10 volumes), `src/styles/tokens.css`, `src/components/heroSpotlight.js` (`#080d0e` void blend), `index.html`, `public/favicon.svg`, and `src/main.js`
+  - [ ] **Verify & Review:** Run `npm run check` (`PASS`), inspect Hero + Nav in `/browser` (`1440x900` & `390x844`), enforce Guard the Bar, run fresh read-only adversarial `requesting-code-review`, flush `task_plan.md`/`progress.md`, commit named files
+
+#### Slice 2 — Press Nav Drawer, Hero Layout, `#about` 2-Col Split & `#projects` 6 Studio Exhibition Plates (`4` `src/` files)
+- **Target Code Files (`src/` — `4/5`):** `src/components/navController.js` (new), `src/components/flagshipProjects.js` (new), `src/styles/sections.css` (new), `src/main.js` (edit)
+- **Non-`src/` Files:** `tests/interactive.test.mjs` (new)
+- **Consumes:** `src/utils/html.js`, `src/data/portfolioData.js` (`navLinks`, `aboutData`, `flagshipProjectsData`), `src/styles/tokens.css`, `public/images/projects/*.webp`
+- **Produces (Seam Contract):**
+  - `src/components/navController.js`: `initNav(): () => void` (mobile menu drawer `aria-expanded`, `Escape`, link-close, focus restore)
+  - `src/components/flagshipProjects.js`: `{ renderAbout(mountId, aboutData), renderFlagshipProjects(mountId, projects), formatProjectLinks(project), buildFallbackMarkup(project) }`
+  - `src/styles/sections.css`: Slim `68px`/`56px` `.press-nav`, full-bleed Spotlight Hero copy/CTAs/stats, `#about` Archival Paper 2-column split + PERF 5-LLM Research Card, `#projects` 6 Studio Exhibition Plates (`aspect-ratio: 16/10`, `data-img-fallback="active"` styled architecture card)
+- **TDD & Verification Steps:**
+  - [ ] **RED:** Write failing seam tests in `tests/interactive.test.mjs` for `formatProjectLinks` (private repo renders badge & zero dead anchor; public repo/live/companion links carry `rel="noopener noreferrer"` and pass `safeHref`), `buildFallbackMarkup` (XSS-escaped title/caption/stack + `data-img-fallback="active"`), and `aboutData` 9-dataset / 5-model private-repo badge handling
+  - [ ] **GREEN:** Implement `navController.js`, `flagshipProjects.js`, `sections.css`, and wire in `main.js`
+  - [ ] **Verify & Review:** Run `npm run check` (`PASS`), verify `/browser` at `1440x900`, `768x1024`, `390x844` (zero horizontal overflow, mobile menu keyboard close, 6 real WebP plates loading + simulated broken-image `onerror` fallback check), run fresh read-only adversarial `requesting-code-review`, flush & commit
+
+#### Slice 3 — Tactile Scenario Bookshelf & 2-Page 3D Open-Book Spread (`#stories`) (`4` `src/` files)
+- **Target Code Files (`src/` — `4/5`):** `src/components/bookshelfModel.js` (new), `src/components/scenarioBookshelf.js` (new), `src/styles/bookshelf.css` (new), `src/main.js` (edit)
+- **Non-`src/` Files:** `tests/bookshelf.test.mjs` (new)
+- **Consumes:** `src/utils/html.js`, `src/data/portfolioData.js` (`scenarioBooks`), `src/styles/tokens.css`
+- **Produces (Seam Contract):**
+  - `src/components/bookshelfModel.js`: `{ SHELF_FILTERS, filterBooks(books, filterId, query), getOpenBookView(book, pageIndex, isMobile), stepBookPage(book, pageIndex, delta, isMobile) }`
+    - Filter partition: `all` (10), `hackathons` (`Hackathon` + `Contest Prelim` = 3), `v1-v2` (`v1 -> v2 Rebuild` = 3), `systems-ai` (`Systems Build` + `Agent Infra` + `AI Learning` = 3), `research` (`FYDP Research` = 1)
+  - `src/components/scenarioBookshelf.js`: `{ renderScenarioBookshelf(mountId, books), renderBookEmblem(kind) }` (10 geometric SVG cover emblems, 2-row physical ledges, filter chips + quick catalog search + Empty-Shelf reset `Show all 10 volumes`, backdrop blur `data-book-open="true"`, `role="dialog"` `aria-modal="true"` archival ivory 2-page spread, 3D `rotateY` flip `<= 480ms` / `prefers-reduced-motion` `<= 120ms`, `< 768px` 1-page mode, focus trap, `ArrowLeft`/`ArrowRight`/`Escape`, focus restore to triggering `.book-card`)
+- **TDD & Verification Steps:**
+  - [ ] **RED:** Write failing tests in `tests/bookshelf.test.mjs` covering disjoint filter chip counts (`3+3+3+1=10`), keyword filter, `0`-match empty state + reset, desktop 2-page pairing (`Pages 1-2`, `3-4`, `5-6`, `7-8`) & bounds clamping, mobile 1-page mode (`1..N`), and desktop <-> mobile resize page-index continuity
+  - [ ] **GREEN:** Implement `bookshelfModel.js`, `scenarioBookshelf.js`, `bookshelf.css`, and wire in `main.js`
+  - [ ] **Verify & Review:** Run `npm run check` (`PASS`), verify `/browser` click-paths at `1440x900` (open book blurs shelf, 2-page flip, `ArrowRight`/`ArrowLeft`, `Tab` focus trap, `Escape` returns focus to clicked `.book-card`, empty filter query shows reset button, zero Sequential Undo resets) and `390x844` (1-page mode, `0px` horizontal overflow), run fresh read-only adversarial `requesting-code-review` + blind pass on dialog/focus-trap seam, flush & commit
+
+#### Slice 4 — Repurposed Interactive Skill Proofs ("How I Engineer" `#craft`) (`3` `src/` files)
+- **Target Code Files (`src/` — `3/5`):** `src/components/engineeringCraft.js` (new), `src/styles/sections.css` (append `#craft`), `src/main.js` (edit)
+- **Non-`src/` Files:** `tests/interactive.test.mjs` (extend)
+- **Consumes:** `src/utils/html.js`, `src/data/portfolioData.js` (`engineeringCraftData`), `src/styles/tokens.css`, `src/styles/sections.css`
+- **Produces (Seam Contract):**
+  - `src/components/engineeringCraft.js`: `{ renderEngineeringCraft(mountId, cards), reduceCraftState(kind, state, action) }` implementing 4 live micro-demos (`diff-review`, `terminal-run`, `state-board`, `ship-gates`), at most 1 auto-looping demo paired with an accessible `Pause animation` / `Resume animation` control and `prefers-reduced-motion` stillness
+- **TDD & Verification Steps:**
+  - [ ] **RED:** Extend `tests/interactive.test.mjs` with failing tests for `reduceCraftState` across all 4 demo kinds (diff fix toggle, terminal step/re-run progression, allowed vs blocked state transitions, ship-gate checklist readiness math) and `<= 1` auto-loop enforcement
+  - [ ] **GREEN:** Implement `engineeringCraft.js`, append `#craft` Press-Room styles to `sections.css`, and wire in `main.js`
+  - [ ] **Verify & Review:** Run `npm run check` (`PASS`), verify all 4 interactive demos + pause control in `/browser` (`1440x900`, `768x1024`, `390x844`, keyboard & mouse, zero Sequential Undo), run fresh read-only adversarial `requesting-code-review`, flush & commit
+
+#### Slice 5 — Authentic Interactive n8n Workflow Canvas (`#workflows`) (`3` `src/` files)
+- **Target Code Files (`src/` — `3/5`):** `src/components/workflowCanvas.js` (new), `src/styles/sections.css` (append `#workflows` canvas plus `#stack` & `#contact` band rules), `src/main.js` (edit)
+- **Non-`src/` Files:** `tests/interactive.test.mjs` (extend)
+- **Consumes:** `src/utils/html.js`, `src/data/portfolioData.js` (`workflowsSection`), `public/assets/icons/*.svg`, `src/styles/tokens.css`, `src/styles/sections.css`
+- **Produces (Seam Contract):**
+  - `src/components/workflowCanvas.js`: `{ renderWorkflowCanvas(mountId, workflowsSection), computeWorkflowLayout(blueprint) }` rendering dotted drafting-grid canvas, typed n8n node cards (`trigger`/`ai`/`tool`/`memory`/`data`/`action`) with local SVG icons, smooth cubic-bezier SVG wires + branch labels, execution pulse with pause toggle, click/keyboard node inspector drawer, optional `previewImage` toggle, and roving-tabindex workflow selector
+- **TDD & Verification Steps:**
+  - [ ] **RED:** Extend `tests/interactive.test.mjs` with failing tests for `computeWorkflowLayout` across all 4 workflows (`>= 5` positioned nodes, zero coordinate collisions, valid `M ... C ...` cubic-bezier paths for every edge, zero dangling edge IDs, node inspector lookup)
+  - [ ] **GREEN:** Implement `workflowCanvas.js`, append `#workflows` Archival Drafting canvas styles to `sections.css`, and wire in `main.js`
+  - [ ] **Verify & Review:** Run `npm run check` (`PASS`), verify all 4 workflow tabs, SVG wires, node click/keyboard inspection, and pulse pause in `/browser` (`1440x900`, `768x1024`, `390x844`, `0px` horizontal overflow), run fresh read-only adversarial `requesting-code-review`, flush & commit
+
+#### Slice 6 — `#stack`, `#contact`, Edge Perimeter Hardening & Legacy Cycle 02 Cleanup (`5` `src/` files)
+- **Target Code Files (`src/` — `5/5`, 2 written + 3 retired):** `src/components/stackAndContact.js` (new), `src/main.js` (final wiring + fail-loud per-section bootstrap guard), delete unused legacy `src/components/caseStudyBookshelf.js`, `src/components/sections.js`, `src/styles/page.css` (Chesterton's Fence verified: fully superseded by Slices 1–6)
+- **Non-`src/` Files:** `public/_headers` (add strict `Content-Security-Policy` with `script-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, `Strict-Transport-Security: max-age=2592000`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()`), `public/robots.txt`, `public/sitemap.xml`, delete unused Cycle 02 `taste-skill` demo dirs in `public/assets/` (`backgrounds/`, `diagrams/`, `layout/`, `moments/`, `motion/`, `ui/`, `system.css`, `system.js`, `icons/demo/`, `icons/demo.html` — preserving `public/assets/icons/*.svg` & `public/icons-credits.json`), `architecture/maintenance.md`, `tests/portfolio.test.mjs`
+- **Consumes:** `src/utils/html.js`, `src/data/portfolioData.js` (`skillsData`, `archiveRepos`, `contactData`), `public/assets/icons/*.svg`, `src/styles/tokens.css`, `src/styles/sections.css`
+- **Produces (Seam Contract):**
+  - `src/components/stackAndContact.js`: `{ renderStack(mountId, skills, repos), renderClosing(mountId, contact) }`
+  - Hardened edge files (`public/_headers`, `public/robots.txt`, `public/sitemap.xml`) and clean `dist/` bundle with zero leaked Cycle 02 demo HTML pages
+- **TDD & Verification Steps:**
+  - [ ] **RED:** Extend `tests/portfolio.test.mjs` with failing assertions for hardened `public/_headers` (CSP `script-src 'self'`, no `'unsafe-eval'`, `frame-ancestors 'none'`, HSTS, `payment=()`), `public/robots.txt` + `public/sitemap.xml` presence, zero legacy Cycle 02 `<link>`/`<script>` refs in `index.html`, and zero dead demo HTML files under `public/assets/`
+  - [ ] **GREEN:** Implement `stackAndContact.js`, finalize fail-loud `main.js`, retire the 3 legacy `src/` files and unused `public/assets/` `taste-skill` kits, harden `public/_headers`, add `robots.txt` + `sitemap.xml`, update `architecture/maintenance.md`
+  - [ ] **Verify & Review:** Run `npm run check` (`PASS`), `gitleaks detect --source . --redact` (`no leaks found`), full 5-viewport `/browser` walkthrough (`1440x900`, `1024x768`, `820x1180`, `768x1024`, `390x844`) verifying CSP permits fonts/images/scripts with `0` console errors, run fresh read-only adversarial `requesting-code-review` + blind pass on `_headers` & deletions, flush & commit
+
+#### Pre-Checkpoint Convergence Audit (Append-Only — Fresh Read-Only Session After Slice 6)
+- [ ] Run read-only **Convergence Audit** (`references/spec-and-convergence.md` §5) comparing live `src/`, `index.html`, `public/`, and `tests/` against `AGENTS.md`, `findings.md`, `architecture/schemas.md`, `PRODUCT.md`, `DESIGN.md`, and `task_plan.md` (`missing`, `partial`, `contradicts`, `unrequested`)
+- [ ] If gaps exist, append `### Phase 3 Convergence Slices` and execute via Vertical Slice Workflow; if zero actionable `CRITICAL`/`HIGH` gaps, record `Converged` in `progress.md` and **STOP** at Phase 3 Checkpoint before Phase 4 Plan Expansion
 
 ### Phase 4: Polish — Real Visual Finish Gate & Accessibility (Placeholder — Plan at Phase 4 Entry)
 - [ ] Read `impeccable` finish references + `web-design-guidelines`, run rendered desktop/mobile finish gate & WCAG/keyboard verification via `/browser`, finalize token-bearing `DESIGN.md` + `.impeccable/design.json`, and stop at Phase 4 Checkpoint
