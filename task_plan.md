@@ -1,7 +1,7 @@
 # Task Plan — Cycle 03: Portfolio Full Redesign (`Track A + Subphase 1B Full Redesign`)
 
 ## Active Branch: `redesign/cycle-03` (`main` and `dev` untouched)
-## Active Status: **Phase 3 Batch 5 Complete (Slice 6 Committed) — Ready for Pre-Checkpoint Convergence Audit (Fresh Read-Only Session)**
+## Active Status: **Phase 3 Convergence Audit Complete (1 `HIGH`, 2 `MEDIUM`, 1 `LOW` Gaps) — Ready for Convergence Slice C1 Execution**
 
 ### Context Sync & Cycle 03 Rollover (Completed)
 - [x] Read `scope` protocol (`SKILL.md`, `skills-and-safety.md`, `config-templates.md`, `stack-matrix.md`, `spec-and-convergence.md`, `review-and-quality.md`)
@@ -177,8 +177,23 @@ Capture/stage 6 verified `1200x750` (`16:10`) WebP preview assets (`< 300 KB` ea
   - [x] **Verify & Review:** Run `npm run check` (`PASS`), `gitleaks detect --source . --redact` (`no leaks found`), full 5-viewport `/browser` walkthrough (`1440x900`, `1024x768`, `820x1180`, `768x1024`, `390x844`) verifying CSP permits fonts/images/scripts with `0` console errors *(note: Vite preview omits Cloudflare Pages `_headers`; live edge header enforcement verifies in Phase 5 Gate 2)*, run fresh read-only adversarial `requesting-code-review` + blind pass on `_headers` & deletions, flush & commit
 
 #### Pre-Checkpoint Convergence Audit (Append-Only — Fresh Read-Only Session After Slice 6)
-- [ ] Run read-only **Convergence Audit** (`references/spec-and-convergence.md` §5) comparing live `src/`, `index.html`, `public/`, and `tests/` against `AGENTS.md`, `findings.md`, `architecture/schemas.md`, `PRODUCT.md`, `DESIGN.md`, and `task_plan.md` (`missing`, `partial`, `contradicts`, `unrequested`)
-- [ ] If gaps exist, append `### Phase 3 Convergence Slices` and execute via Vertical Slice Workflow; if zero actionable `CRITICAL`/`HIGH` gaps, record `Converged` in `progress.md` and **STOP** at Phase 3 Checkpoint before Phase 4 Plan Expansion
+- [x] Run read-only **Convergence Audit** (`references/spec-and-convergence.md` §5) comparing live `src/`, `index.html`, `public/`, and `tests/` against `AGENTS.md`, `findings.md`, `architecture/schemas.md`, `PRODUCT.md`, `DESIGN.md`, and `task_plan.md` (`missing`, `partial`, `contradicts`, `unrequested`)
+- [ ] Execute appended `### Phase 3 Convergence Slices` (`C1`) via Vertical Slice Workflow and run targeted convergence re-check to record `Converged` in `progress.md` and **STOP** at Phase 3 Checkpoint before Phase 4 Plan Expansion
+
+### Phase 3 Convergence Slices (Appended by Read-Only Convergence Audit — 2026-12-27)
+
+#### Convergence Slice C1 — Surface Brief Target Sync, Schema `Playwright/CDP` Parity & Fail-Loud Mount Guards (`3/5` `src/` files)
+- **Gaps Resolved (ordered by severity, citing authoritative source docs):**
+  1. **`C-1` (`HIGH` · `contradicts`):** `.impeccable/surfaces/index-html.md:5` `related_targets` lists 3 deleted Cycle 02 files (`src/styles/page.css`, `src/components/sections.js`, `src/components/caseStudyBookshelf.js`), contradicting live Slice 6 structure and breaking Phase 4 `impeccable` finish-reviewer/documenter targeting (`PRODUCT.md`, `DESIGN.md`, `.impeccable/surfaces/index-html.md` `FINISH` clause).
+  2. **`C-2` (`MEDIUM` · `missing`):** `src/data/portfolioData.js:1686` (`skillsData[4]` *Tooling & Verification*) and `index.html:142` (`#stack` static fallback) omit `Playwright/CDP`, required by `architecture/schemas.md` §7 and `PRODUCT.md` §2 item 8.
+  3. **`C-3` (`MEDIUM` · `partial`):** `src/components/engineeringCraft.js:893` (`renderEngineeringCraft`) and `src/components/workflowCanvas.js:507` (`renderWorkflowCanvas`) silently `return () => {}` on missing mount elements instead of throwing `Error`, bypassing `src/main.js` `runSafe` / `data-bootstrap-errors` and diverging from `AGENTS.md` Standing Rule 6 (*Fail Loudly*) and sibling renderers (`flagshipProjects.js`, `scenarioBookshelf.js`, `stackAndContact.js`).
+  4. **`C-4` (`LOW` · `partial`):** `src/data/portfolioData.js` (`scenarioBooks` Vol. 04 `L471,480`, Vol. 06 `L686`, Vol. 07 `L794`, Vol. 08 `L895`, Vol. 09 `L1002,1007,1008,1017`) uses brief technical shorthands (`Block > Allow`, `/verify/:slug`, `SLA`, `OKLCH`, `AST`, `IndexedDB`) without a 2–4 word plain-English gloss per `findings.md` §3.3 & `architecture/schemas.md` §8 Invariant 5.
+- **Target Code Files (`src/` — `3/5`):** `src/data/portfolioData.js`, `src/components/engineeringCraft.js`, `src/components/workflowCanvas.js`
+- **Non-`src/` Files:** `.impeccable/surfaces/index-html.md` (update `related_targets` frontmatter only; preserve locked `## Direction contract`), `index.html` (`#stack` fallback sync), `tests/portfolio.test.mjs`, `tests/interactive.test.mjs`
+- **TDD & Verification Steps:**
+  - [ ] **RED:** Add failing assertions in `tests/portfolio.test.mjs` (every `.impeccable/surfaces/index-html.md` `related_targets` path exists on disk; `skillsData[4].items` includes `Playwright/CDP`) and `tests/interactive.test.mjs` (`renderEngineeringCraft` and `renderWorkflowCanvas` throw on missing mount ID) and confirm failure
+  - [ ] **GREEN:** Update `.impeccable/surfaces/index-html.md` `related_targets` to live Cycle 03 CSS/JS paths, add `Playwright/CDP` to `skillsData[4].items` + `index.html` fallback, add plain-English glosses to the cited `scenarioBooks` phrases, and make `renderEngineeringCraft` & `renderWorkflowCanvas` throw `Error` on missing mount
+  - [ ] **Verify, Review & Commit:** Run `npm run check` (`PASS`) and `gitleaks detect --source . --redact`, run fresh read-only adversarial review, flush `task_plan.md` (`[x]`) + `progress.md`, commit named files, then run Targeted Convergence Re-Check before Phase 3 Checkpoint
 
 ### Phase 4: Polish — Real Visual Finish Gate & Accessibility (Placeholder — Plan at Phase 4 Entry)
 - [ ] Read `impeccable` finish references + `web-design-guidelines`, run rendered desktop/mobile finish gate & WCAG/keyboard verification via `/browser`, finalize token-bearing `DESIGN.md` + `.impeccable/design.json`, and stop at Phase 4 Checkpoint
