@@ -498,89 +498,161 @@ test("enforceSingleAutoLoop permits at most one auto-looping craft card", () => 
   );
 });
 
-test("reduceCraftState handles diff-review auto-loop, manual toggle, and pause", () => {
+test("reduceCraftState handles diff-review phased auto-loop, manual toggle, and pause", () => {
   const diffCard = engineeringCraftData.find((c) => c.fragmentKind === "diff-review");
   const initial = createInitialCraftState(diffCard, { reducedMotion: false });
+  assert.equal(initial.phase, "idle");
   assert.equal(initial.showFix, false);
   assert.equal(initial.paused, false);
+  assert.equal(initial.reducedMotion, false);
 
   const reduced = createInitialCraftState(diffCard, { reducedMotion: true });
+  assert.equal(reduced.phase, "idle");
   assert.equal(reduced.showFix, false);
   assert.equal(reduced.paused, true);
+  assert.equal(reduced.reducedMotion, true);
 
   // Reduced motion ignores toggle-pause reducer action
   const rmToggle = reduceCraftState("diff-review", reduced, { type: "toggle-pause" });
   assert.equal(rmToggle.paused, true);
   assert.equal(rmToggle.reducedMotion, true);
 
-  const ticked = reduceCraftState("diff-review", initial, { type: "tick" });
-  assert.equal(ticked.showFix, true);
-  assert.equal(ticked.paused, false);
+  // Auto-loop ticks cycle idle -> applying -> applied -> idle
+  const applying = reduceCraftState("diff-review", initial, { type: "tick" });
+  assert.equal(applying.phase, "applying");
+  assert.equal(applying.showFix, false);
+  assert.equal(applying.paused, false);
 
-  const paused = reduceCraftState("diff-review", ticked, { type: "toggle-pause" });
+  const applied = reduceCraftState("diff-review", applying, { type: "tick" });
+  assert.equal(applied.phase, "applied");
+  assert.equal(applied.showFix, true);
+  assert.equal(applied.paused, false);
+
+  const backToIdle = reduceCraftState("diff-review", applied, { type: "tick" });
+  assert.equal(backToIdle.phase, "idle");
+  assert.equal(backToIdle.showFix, false);
+  assert.equal(backToIdle.paused, false);
+
+  const paused = reduceCraftState("diff-review", applied, { type: "toggle-pause" });
   assert.equal(paused.paused, true);
 
   const tickedWhilePaused = reduceCraftState("diff-review", paused, { type: "tick" });
+  assert.equal(tickedWhilePaused.phase, "applied");
   assert.equal(tickedWhilePaused.showFix, true);
   assert.equal(tickedWhilePaused.paused, true);
 
-  // Manual toggle flips showFix AND pauses auto-loop so timer never undoes user choice
-  const manual = reduceCraftState("diff-review", initial, { type: "toggle-fix" });
-  assert.equal(manual.showFix, true);
-  assert.equal(manual.paused, true);
-  const afterManualTick = reduceCraftState("diff-review", manual, { type: "tick" });
+  // Manual toggle flips idle <-> applied immediately AND pauses auto-loop so timer never undoes user choice
+  const manualOn = reduceCraftState("diff-review", initial, { type: "toggle-fix" });
+  assert.equal(manualOn.phase, "applied");
+  assert.equal(manualOn.showFix, true);
+  assert.equal(manualOn.paused, true);
+  const afterManualTick = reduceCraftState("diff-review", manualOn, { type: "tick" });
+  assert.equal(afterManualTick.phase, "applied");
   assert.equal(afterManualTick.showFix, true);
 
-  const resumed = reduceCraftState("diff-review", manual, { type: "toggle-pause" });
+  const manualOff = reduceCraftState("diff-review", manualOn, { type: "toggle-fix" });
+  assert.equal(manualOff.phase, "idle");
+  assert.equal(manualOff.showFix, false);
+  assert.equal(manualOff.paused, true);
+
+  const resumed = reduceCraftState("diff-review", manualOn, { type: "toggle-pause" });
   assert.equal(resumed.paused, false);
 });
 
-test("reduceCraftState handles terminal-run reset, step clamping, and run-all", () => {
+test("reduceCraftState handles terminal-run replay, step clamping, reset, and run-all", () => {
   const termCard = engineeringCraftData.find((c) => c.fragmentKind === "terminal-run");
   const initial = createInitialCraftState(termCard);
   assert.equal(initial.completedCount, 4);
+  assert.equal(initial.totalSteps, 4);
   assert.equal(initial.status, "passed");
+  assert.equal(initial.replaying, false);
   assert.equal(initial.runId, 1);
 
-  const reset = reduceCraftState("terminal-run", initial, { type: "reset" });
-  assert.equal(reset.completedCount, 0);
-  assert.equal(reset.status, "idle");
+  const replaying = reduceCraftState("terminal-run", initial, { type: "start-replay" });
+  assert.equal(replaying.completedCount, 0);
+  assert.equal(replaying.status, "running");
+  assert.equal(replaying.replaying, true);
+  assert.equal(replaying.runId, 2);
 
-  const s1 = reduceCraftState("terminal-run", reset, { type: "step" });
+  const s1 = reduceCraftState("terminal-run", replaying, { type: "step" });
   assert.equal(s1.completedCount, 1);
   assert.equal(s1.status, "running");
+  assert.equal(s1.replaying, true);
 
   const s2 = reduceCraftState("terminal-run", s1, { type: "step" });
   const s3 = reduceCraftState("terminal-run", s2, { type: "step" });
   const s4 = reduceCraftState("terminal-run", s3, { type: "step" });
   assert.equal(s4.completedCount, 4);
   assert.equal(s4.status, "passed");
+  assert.equal(s4.replaying, false);
 
   const s5 = reduceCraftState("terminal-run", s4, { type: "step" });
   assert.equal(s5.completedCount, 4);
   assert.equal(s5.status, "passed");
 
+  const reset = reduceCraftState("terminal-run", initial, { type: "reset" });
+  assert.equal(reset.completedCount, 0);
+  assert.equal(reset.status, "idle");
+  assert.equal(reset.replaying, false);
+
   const rerun = reduceCraftState("terminal-run", s1, { type: "run-all" });
   assert.equal(rerun.completedCount, 4);
   assert.equal(rerun.status, "passed");
-  assert.equal(rerun.runId, initial.runId + 1);
+  assert.equal(rerun.replaying, false);
+  assert.equal(rerun.runId, replaying.runId + 1);
 });
 
-test("reduceCraftState enforces state-board legal transitions and blocks invalid skips", () => {
+test("reduceCraftState enforces state-board filters, stage cycling, hover preview, and blocked skips", () => {
   const boardCard = engineeringCraftData.find((c) => c.fragmentKind === "state-board");
   const initial = createInitialCraftState(boardCard);
+  assert.equal(initial.activeFilter, "all");
   assert.equal(initial.blocked, false);
+  assert.equal(initial.guardNotice, null);
+  assert.equal(initial.userInteracted, false);
 
+  // Filter selection
+  const filtered = reduceCraftState("state-board", initial, { type: "set-filter", filter: "0" });
+  assert.equal(filtered.activeFilter, "0");
+  assert.equal(filtered.userInteracted, true);
+  const invalidFilter = reduceCraftState("state-board", filtered, { type: "set-filter", filter: "99" });
+  assert.equal(invalidFilter.activeFilter, "all");
+
+  // Hover preview advances first Locked item only while !userInteracted
+  const hovered = reduceCraftState("state-board", initial, { type: "hover-preview" });
+  assert.equal(hovered.items.find((i) => i.id === "sv-1").stage, 1);
+  assert.equal(hovered.userInteracted, false);
+  const hoverEnded = reduceCraftState("state-board", hovered, { type: "hover-end" });
+  assert.equal(hoverEnded.items.find((i) => i.id === "sv-1").stage, 0);
+
+  // Direct advance (0->1, 1->2, 2->2)
   const advanced = reduceCraftState("state-board", initial, { type: "advance", itemId: "sv-1" });
   assert.equal(advanced.blocked, false);
   assert.equal(advanced.items.find((i) => i.id === "sv-1").stage, 1);
-  assert.ok(advanced.lastEvent.includes("In Progress"));
+  assert.equal(advanced.userInteracted, true);
+  assert.ok(advanced.guardNotice.includes("In Progress"));
 
+  // Hover preview & hover-end are no-ops once user interacted
+  const hoveredAfterClick = reduceCraftState("state-board", advanced, { type: "hover-preview" });
+  assert.equal(hoveredAfterClick, advanced);
+  const hoverEndAfterClick = reduceCraftState("state-board", advanced, { type: "hover-end" });
+  assert.equal(hoverEndAfterClick, advanced);
+
+  // Direct cycle-stage (0->1->2->0)
+  const c1 = reduceCraftState("state-board", initial, { type: "cycle-stage", itemId: "sv-1" });
+  assert.equal(c1.items.find((i) => i.id === "sv-1").stage, 1);
+  assert.equal(c1.blocked, false);
+  assert.equal(c1.userInteracted, true);
+  const c2 = reduceCraftState("state-board", c1, { type: "cycle-stage", itemId: "sv-1" });
+  assert.equal(c2.items.find((i) => i.id === "sv-1").stage, 2);
+  const c3 = reduceCraftState("state-board", c2, { type: "cycle-stage", itemId: "sv-1" });
+  assert.equal(c3.items.find((i) => i.id === "sv-1").stage, 0);
+
+  // Blocked skip from stage 0 flashes guard notice
   const blockedSkip = reduceCraftState("state-board", advanced, { type: "attempt-skip", itemId: "bd-1" });
   assert.equal(blockedSkip.blocked, true);
   assert.equal(blockedSkip.items.find((i) => i.id === "bd-1").stage, 0);
-  assert.ok(blockedSkip.lastEvent.includes("Blocked"));
-  assert.ok(blockedSkip.lastEvent.includes("Block > Allow RLS"));
+  assert.ok(blockedSkip.guardNotice.includes("Blocked"));
+  assert.ok(blockedSkip.guardNotice.includes("Block > Allow RLS"));
 
   const allowedSkip = reduceCraftState("state-board", blockedSkip, { type: "attempt-skip", itemId: "sv-2" });
   assert.equal(allowedSkip.blocked, false);
@@ -588,6 +660,8 @@ test("reduceCraftState enforces state-board legal transitions and blocks invalid
 
   const reset = reduceCraftState("state-board", allowedSkip, { type: "reset" });
   assert.equal(reset.blocked, false);
+  assert.equal(reset.guardNotice, null);
+  assert.equal(reset.activeFilter, "all");
   assert.equal(reset.items.find((i) => i.id === "sv-1").stage, 0);
   assert.equal(reset.items.find((i) => i.id === "sv-2").stage, 1);
   assert.equal(reset.items.find((i) => i.id === "sv-3").stage, 2);
@@ -614,18 +688,33 @@ test("reduceCraftState enforces state-board legal transitions and blocks invalid
   assert.equal(manualReset.blocked, false);
 });
 
-test("reduceCraftState computes ship-gates readiness accurately", () => {
+test("reduceCraftState computes ship-gates readiness and hover preview accurately", () => {
   const gateCard = engineeringCraftData.find((c) => c.fragmentKind === "ship-gates");
   const initial = createInitialCraftState(gateCard);
   assert.equal(initial.readyCount, 3);
   assert.equal(initial.totalCount, 5);
   assert.equal(initial.readyPercent, 60);
   assert.equal(initial.shippable, false);
+  assert.equal(initial.userInteracted, false);
+
+  // Hover preview marks next undone gate done without setting userInteracted
+  const p1 = reduceCraftState("ship-gates", initial, { type: "preview-step" });
+  assert.equal(p1.readyCount, 4);
+  assert.equal(p1.readyPercent, 80);
+  assert.equal(p1.userInteracted, false);
+  const pEnd = reduceCraftState("ship-gates", p1, { type: "hover-end" });
+  assert.equal(pEnd.readyCount, 3);
+  assert.equal(pEnd.readyPercent, 60);
 
   const afterG4 = reduceCraftState("ship-gates", initial, { type: "toggle-gate", gateId: "g4" });
   assert.equal(afterG4.readyCount, 4);
   assert.equal(afterG4.readyPercent, 80);
   assert.equal(afterG4.shippable, false);
+  assert.equal(afterG4.userInteracted, true);
+
+  // Hover preview & hover-end are locked out after user click
+  assert.equal(reduceCraftState("ship-gates", afterG4, { type: "preview-step" }), afterG4);
+  assert.equal(reduceCraftState("ship-gates", afterG4, { type: "hover-end" }), afterG4);
 
   const afterG5 = reduceCraftState("ship-gates", afterG4, { type: "toggle-gate", gateId: "g5" });
   assert.equal(afterG5.readyCount, 5);
@@ -647,27 +736,58 @@ test("reduceCraftState computes ship-gates readiness accurately", () => {
   assert.equal(noInitialReset.readyCount, 5);
 });
 
-test("buildEngineeringCraftMarkup escapes XSS, leads with h3 headings, and limits pause toggle to one card", () => {
+test("buildEngineeringCraftMarkup renders luminous studio plates, zero toolbar clutter, zero preaching copy, and escapes XSS", () => {
   const html = buildEngineeringCraftMarkup(engineeringCraftData);
   assert.ok(html.includes('id="craft-h"'));
   assert.ok(!/\sonclick\s*=/i.test(html));
   assert.ok(!/\sonerror\s*=/i.test(html));
+  assert.ok(!/\sstyle\s*=/i.test(html), "#craft markup must contain zero inline style attributes");
 
-  // Pause animation button must appear ONLY on the single auto-looping card
-  const pauseButtons = html.match(/data-craft-action="toggle-pause"/g) || [];
-  assert.equal(pauseButtons.length, 1);
-
-  for (const card of engineeringCraftData) {
-    const escapedHeadline = card.headline.replaceAll("&", "&amp;");
-    const escapedLabel = card.skillLabel.replaceAll("&", "&amp;");
-    const idxHeadline = html.indexOf(`<h3 class="craft-card__headline">${escapedHeadline}</h3>`);
-    const idxLabel = html.indexOf(escapedLabel);
-    assert.ok(idxHeadline > -1 && idxLabel > -1, `Missing headline or label for ${card.id}`);
-    assert.ok(idxHeadline < idxLabel, `Card ${card.id} must lead with h3 before skillLabel (no kicker above heading)`);
+  // All 4 studio plate backdrop wrappers exist
+  for (const kind of ["diff-review", "terminal-run", "state-board", "ship-gates"]) {
+    assert.ok(html.includes(`craft-plate--${kind}`), `Missing studio plate wrapper for ${kind}`);
   }
 
-  const xssCard = {
-    id: "xss-card",
+  // Zero CV buzzword meta copy and zero uppercase skill sub-labels rendered
+  for (const card of engineeringCraftData) {
+    assert.ok(!html.includes(card.cvBuzzwordReplaced), `Must not render cvBuzzwordReplaced for ${card.id}`);
+    assert.ok(!html.includes(card.skillLabel), `Must not render skillLabel sub-label for ${card.id}`);
+    const escapedHeadline = card.headline.replaceAll("&", "&amp;");
+    assert.ok(html.includes(`<h3 class="craft-card__headline">${escapedHeadline}</h3>`), `Missing h3 for ${card.id}`);
+  }
+
+  // Zero legacy external toolbar buttons
+  for (const bannedBtnText of [
+    ">Show fix<",
+    ">Reset gates<",
+    ">Step next<",
+    ">Re-run all<",
+    ">Advance<",
+    ">Try skip<",
+    ">Reset board<",
+    ">Reset checklist<"
+  ]) {
+    assert.ok(!html.includes(bannedBtnText), `Legacy toolbar button must be removed: ${bannedBtnText}`);
+  }
+
+  // Auto-looping button must NOT spam aria-live; hidden suggestion & done rows carry aria-hidden="true"
+  assert.ok(!html.includes('class="craft-diff__apply-content" aria-live="polite"'));
+  assert.ok(html.includes('data-diff-sug="closed" aria-hidden="true"'));
+  assert.ok(html.includes('data-done-visible="true" aria-hidden="false"'));
+  assert.ok(html.includes("SkillVerify &amp; Bedlam Transition Board"));
+
+  // Exactly one circular pause toggle (Card 1 header only)
+  const pauseButtons = html.match(/data-craft-action="toggle-pause"/g) || [];
+  assert.equal(pauseButtons.length, 1);
+  assert.ok(html.includes('aria-label="Pause animation"'));
+
+  // Native <progress> elements on both terminal-run and ship-gates
+  const progressEls = html.match(/<progress\b/g) || [];
+  assert.equal(progressEls.length, 2, "Expected native <progress> on terminal-run and ship-gates");
+
+  // XSS escaping across every card kind
+  const xssDiffCard = {
+    id: "xss-diff",
     skillLabel: '<script>alert("label")</script>',
     cvBuzzwordReplaced: 'Replaces "<b>buzz</b>" & junk',
     headline: '<img src=x onerror=alert(1)>',
@@ -676,30 +796,76 @@ test("buildEngineeringCraftMarkup escapes XSS, leads with h3 headings, and limit
     loop: true,
     interactiveSpec: {
       repo: "evil/<repo>",
-      file: "a&b.js",
-      hunk: "@@ <hunk> @@",
+      file: "dir/<xss>/a&b.js",
+      hunk: "@@ <hunk> @@ sig(<x>)",
       beforeLine: "<script>bad()</script>",
       afterLine: '"good" & safe',
       note: "Note <b onclick=x>here</b>"
     }
   };
-  const xssHtml = buildCraftCardMarkup(xssCard, createInitialCraftState(xssCard));
-  assert.ok(!xssHtml.includes("<script>"));
-  assert.ok(!xssHtml.includes("<img"));
-  assert.ok(!/<[^>]*\sonclick\s*=/i.test(xssHtml));
-  assert.ok(xssHtml.includes("&lt;b onclick=x&gt;here&lt;/b&gt;"));
-  assert.ok(xssHtml.includes("&lt;img src=x onerror=alert(1)&gt;"));
-  assert.ok(xssHtml.includes("&lt;script&gt;alert(&quot;label&quot;)&lt;/script&gt;"));
-  assert.ok(xssHtml.includes("&lt;script&gt;bad()&lt;/script&gt;"));
+  const xssDiffHtml = buildCraftCardMarkup(xssDiffCard, createInitialCraftState(xssDiffCard));
+  assert.ok(!xssDiffHtml.includes("<script>"));
+  assert.ok(!/<img[^>]*onerror/i.test(xssDiffHtml));
+  assert.ok(!/<[^>]*\sonclick\s*=/i.test(xssDiffHtml));
+  assert.ok(xssDiffHtml.includes("&lt;b onclick=x&gt;here&lt;/b&gt;"));
+  assert.ok(xssDiffHtml.includes("&lt;img src=x onerror=alert(1)&gt;"));
+  assert.ok(xssDiffHtml.includes("&lt;script&gt;bad()&lt;/script&gt;"));
+  assert.ok(!xssDiffHtml.includes("buzz"), "Must omit cvBuzzwordReplaced even on XSS cards");
+
+  const xssTermCard = {
+    id: "xss-term",
+    headline: "Term",
+    description: "Desc",
+    fragmentKind: "terminal-run",
+    interactiveSpec: {
+      cwd: "~/<b>dir</b>",
+      command: "echo <script>1</script>",
+      steps: [{ cmd: "a&b", detail: "<img src=x>" }]
+    }
+  };
+  const xssTermHtml = buildCraftCardMarkup(xssTermCard, createInitialCraftState(xssTermCard));
+  assert.ok(!xssTermHtml.includes("<script>"));
+  assert.ok(!xssTermHtml.includes("<img src=x>"));
+  assert.ok(xssTermHtml.includes("~/&lt;b&gt;dir&lt;/b&gt;"));
+  assert.ok(xssTermHtml.includes("echo &lt;script&gt;1&lt;/script&gt;"));
+
+  const xssBoardCard = {
+    id: "xss-board",
+    headline: "Board",
+    description: "Desc",
+    fragmentKind: "state-board",
+    interactiveSpec: {
+      items: [{ id: "x1", label: "<b>Item</b>", stage: 0, guard: "Guard <x>" }]
+    }
+  };
+  const xssBoardHtml = buildCraftCardMarkup(xssBoardCard, createInitialCraftState(xssBoardCard));
+  assert.ok(!xssBoardHtml.includes("<b>Item</b>"));
+  assert.ok(xssBoardHtml.includes("&lt;b&gt;Item&lt;/b&gt;"));
+  assert.ok(xssBoardHtml.includes("Guard &lt;x&gt;"));
+
+  const xssGatesCard = {
+    id: "xss-gates",
+    headline: "Gates",
+    description: "Desc",
+    fragmentKind: "ship-gates",
+    interactiveSpec: {
+      title: "Gate <b>title</b>",
+      gates: [{ id: "xg", label: "<script>g()</script>", done: false }]
+    }
+  };
+  const xssGatesHtml = buildCraftCardMarkup(xssGatesCard, createInitialCraftState(xssGatesCard));
+  assert.ok(!xssGatesHtml.includes("<script>"));
+  assert.ok(xssGatesHtml.includes("Gate &lt;b&gt;title&lt;/b&gt;"));
+  assert.ok(xssGatesHtml.includes("&lt;script&gt;g()&lt;/script&gt;"));
 });
 
-test("renderEngineeringCraft manages auto-loop timer, prevents manual-toggle undo, avoids nested cards, and tears down cleanly", () => {
+test("renderEngineeringCraft manages phased auto-loop, terminal replay, board filters/guards, gate toggles, and teardown cleanly", () => {
   function setupCraftEnv({ reducedMotion = false, withIO = false } = {}) {
     let nextTimerId = 1;
-    let mediaListeners = new Set();
+    const mediaListeners = new Set();
     let ioCallback = null;
     let ioDisconnected = false;
-    const intervals = new Map();
+    const timeouts = new Map();
     const docListeners = new Map();
     const mount = createFakeElement("div", { id: "craft-mount" });
     const cardEls = new Map();
@@ -707,7 +873,6 @@ test("renderEngineeringCraft manages auto-loop timer, prevents manual-toggle und
       "data-craft-id": "craft-diff-review",
       "data-craft-control": "diff-toggle-pause"
     });
-    const fakeResetBtn = createFakeElement("button", { "data-craft-control": "board-reset" });
 
     function syncCardEl(cardId) {
       if (!cardEls.has(cardId)) {
@@ -718,11 +883,6 @@ test("renderEngineeringCraft manages auto-loop timer, prevents manual-toggle und
         });
         cardEl.querySelectorAll = (sel) => {
           if (sel === "[data-craft-control]") {
-            if (cardId === "craft-state-board") {
-              const disabledBtn = createFakeElement("button", { "data-craft-control": "board-adv-sv-2" });
-              disabledBtn.disabled = true;
-              return [disabledBtn, fakeResetBtn];
-            }
             const specialBtn = createFakeElement("button", { "data-craft-control": 'special"id]' });
             return [specialBtn, innerButtonSharedId];
           }
@@ -786,27 +946,35 @@ test("renderEngineeringCraft manages auto-loop timer, prevents manual-toggle und
       };
     }
 
-    const setIntervalFn = (fn) => {
+    const setTimeoutFn = (fn, ms) => {
       const id = nextTimerId++;
-      intervals.set(id, fn);
+      timeouts.set(id, { fn, ms });
       return id;
     };
-    const clearIntervalFn = (id) => {
-      intervals.delete(id);
+    const clearTimeoutFn = (id) => {
+      timeouts.delete(id);
+    };
+    const flushOneTimeout = () => {
+      const first = timeouts.entries().next();
+      if (first.done) return false;
+      const [id, entry] = first.value;
+      timeouts.delete(id);
+      entry.fn();
+      return true;
     };
 
     return {
       mount,
       cardEls,
       innerButtonSharedId,
-      fakeResetBtn,
-      intervals,
+      timeouts,
+      flushOneTimeout,
       docListeners,
       mediaListeners,
       fakeDoc,
       fakeWin,
-      setIntervalFn,
-      clearIntervalFn,
+      setTimeoutFn,
+      clearTimeoutFn,
       triggerIO: (isIntersecting) => ioCallback?.([{ isIntersecting: !isIntersecting }, { isIntersecting }]),
       triggerReducedMotionChange: (matches) => {
         reducedMotion = matches;
@@ -816,6 +984,14 @@ test("renderEngineeringCraft manages auto-loop timer, prevents manual-toggle und
     };
   }
 
+  const makeClickTarget = (cardEl, attrs) => ({
+    closest(sel) {
+      if (sel === "[data-craft-action]") return createFakeElement("button", attrs);
+      if (sel === "[data-craft-card]") return cardEl;
+      return null;
+    }
+  });
+
   // Empty gates and empty steps never claim shippable/passed
   const emptyGates = createInitialCraftState({ fragmentKind: "ship-gates", interactiveSpec: { gates: [] } });
   assert.equal(emptyGates.shippable, false);
@@ -824,75 +1000,73 @@ test("renderEngineeringCraft manages auto-loop timer, prevents manual-toggle und
   assert.equal(emptySteps.status, "idle");
   assert.equal(emptySteps.completedCount, 0);
 
-  // Reduced motion renders disabled honest label and starts zero intervals even if clicked
+  // Reduced motion renders disabled circular pause button and starts zero timers
   const rmEnv = setupCraftEnv({ reducedMotion: true });
   const rmTeardown = renderEngineeringCraft("craft-mount", engineeringCraftData, {
     doc: rmEnv.fakeDoc,
     win: rmEnv.fakeWin,
-    setIntervalFn: rmEnv.setIntervalFn,
-    clearIntervalFn: rmEnv.clearIntervalFn
+    setTimeoutFn: rmEnv.setTimeoutFn,
+    clearTimeoutFn: rmEnv.clearTimeoutFn
   });
-  assert.equal(rmEnv.intervals.size, 0);
-  assert.ok(rmEnv.mount.innerHTML.includes("Auto-loop off (reduced motion)"));
+  assert.equal(rmEnv.timeouts.size, 0);
+  assert.ok(rmEnv.mount.innerHTML.includes('aria-label="Auto-loop off (reduced motion)"'));
   assert.ok(rmEnv.mount.innerHTML.includes('aria-pressed="true"'));
   assert.ok(/data-craft-control="diff-toggle-pause"[^>]*disabled/.test(rmEnv.mount.innerHTML));
-  // Clearing reduced-motion enables control cleanly without auto-unpausing
   rmEnv.triggerReducedMotionChange(false);
-  assert.ok(rmEnv.cardEls.get("craft-diff-review").innerHTML.includes("Resume animation"));
-  assert.equal(rmEnv.intervals.size, 0);
+  assert.ok(rmEnv.cardEls.get("craft-diff-review").innerHTML.includes('aria-label="Resume animation"'));
+  assert.equal(rmEnv.timeouts.size, 0);
   rmTeardown();
   assert.equal(rmEnv.mediaListeners.size, 0);
 
-  // Normal mode with IntersectionObserver starts paused until visible, then flips on tick
+  // Below-fold IO mount schedules zero timers until intersecting
   const ioEnv = setupCraftEnv({ reducedMotion: false, withIO: true });
   const ioTd = renderEngineeringCraft("craft-mount", engineeringCraftData, {
     doc: ioEnv.fakeDoc,
     win: ioEnv.fakeWin,
-    setIntervalFn: ioEnv.setIntervalFn,
-    clearIntervalFn: ioEnv.clearIntervalFn
+    setTimeoutFn: ioEnv.setTimeoutFn,
+    clearTimeoutFn: ioEnv.clearTimeoutFn
   });
-  assert.equal(ioEnv.intervals.size, 0, "Below-fold IO mount must not spin timer before intersecting");
+  assert.equal(ioEnv.timeouts.size, 0, "Below-fold IO mount must not spin timer before intersecting");
   ioEnv.triggerIO(true);
-  assert.equal(ioEnv.intervals.size, 1);
+  assert.equal(ioEnv.timeouts.size, 1);
 
-  // Tick flips diff state cleanly without overwriting inner button or stealing focus
+  // Phased auto-loop progresses idle -> applying -> applied -> idle without touching inner button or stealing focus
   ioEnv.fakeDoc.activeElement = null;
   ioEnv.innerButtonSharedId.resetFocus();
-  for (const fn of ioEnv.intervals.values()) fn();
+  ioEnv.flushOneTimeout();
   assert.equal(ioEnv.innerButtonSharedId.innerHTML, "", "Inner button must never receive nested card markup");
   assert.equal(ioEnv.innerButtonSharedId.isFocused, false, "Background tick must not steal focus when card unfocused");
+  assert.ok(ioEnv.cardEls.get("craft-diff-review").innerHTML.includes('data-diff-phase="applying"'));
+  ioEnv.flushOneTimeout();
+  assert.ok(ioEnv.cardEls.get("craft-diff-review").innerHTML.includes('data-diff-phase="applied"'));
   assert.ok(ioEnv.cardEls.get("craft-diff-review").innerHTML.includes('data-diff-state="fix"'));
+  assert.ok(ioEnv.cardEls.get("craft-diff-review").innerHTML.includes('data-diff-sug="open" aria-hidden="false"'));
+  ioEnv.flushOneTimeout();
+  assert.ok(ioEnv.cardEls.get("craft-diff-review").innerHTML.includes('data-diff-phase="idle"'));
+  assert.ok(ioEnv.cardEls.get("craft-diff-review").innerHTML.includes('data-diff-sug="closed" aria-hidden="true"'));
 
-  // Hidden document stops interval
+  // Hidden document cancels pending timer and resumes on visible
   ioEnv.fakeDoc.hidden = true;
   ioEnv.fakeDoc.dispatch("visibilitychange");
-  assert.equal(ioEnv.intervals.size, 0);
+  assert.equal(ioEnv.timeouts.size, 0);
   ioEnv.fakeDoc.hidden = false;
   ioEnv.fakeDoc.dispatch("visibilitychange");
-  assert.equal(ioEnv.intervals.size, 1);
+  assert.equal(ioEnv.timeouts.size, 1);
   ioTd();
   assert.equal(ioEnv.isIODisconnected(), true);
+  assert.equal(ioEnv.timeouts.size, 0);
 
-  // Manual toggle flips fix, stops timer (size === 0), and resume restarts ticking
+  // Manual toggle flips immediately to applied, pauses loop, and never reverts
   const env = setupCraftEnv({ reducedMotion: false });
   const td1 = renderEngineeringCraft("craft-mount", engineeringCraftData, {
     doc: env.fakeDoc,
     win: env.fakeWin,
-    setIntervalFn: env.setIntervalFn,
-    clearIntervalFn: env.clearIntervalFn
+    setTimeoutFn: env.setTimeoutFn,
+    clearTimeoutFn: env.clearTimeoutFn
   });
-  assert.equal(env.intervals.size, 1);
-
   const diffCardEl = env.cardEls.get("craft-diff-review");
-  const makeClickTarget = (cardEl, attrs) => ({
-    closest(sel) {
-      if (sel === "[data-craft-action]") return createFakeElement("button", attrs);
-      if (sel === "[data-craft-id]") return cardEl;
-      return null;
-    }
-  });
+  assert.equal(env.timeouts.size, 1);
 
-  // Manual toggle flips fix and stops interval completely
   env.mount.dispatch("click", {
     target: makeClickTarget(diffCardEl, {
       "data-craft-action": "toggle-fix",
@@ -900,11 +1074,11 @@ test("renderEngineeringCraft manages auto-loop timer, prevents manual-toggle und
       "data-craft-control": "diff-toggle-fix"
     })
   });
-  assert.equal(env.intervals.size, 0, "Manual toggle must stop background interval");
-  assert.ok(diffCardEl.innerHTML.includes('data-diff-state="fix"'));
-  assert.ok(diffCardEl.innerHTML.includes("Resume animation"));
+  assert.equal(env.timeouts.size, 0, "Manual toggle must cancel pending auto-loop timer");
+  assert.ok(diffCardEl.innerHTML.includes('data-diff-phase="applied"'));
+  assert.ok(diffCardEl.innerHTML.includes('aria-label="Resume animation"'));
 
-  // Clicking pause toggle resumes interval and tick flips fix -> bug
+  // Resume restarts phased auto-loop and subsequent tick advances applied -> idle
   env.mount.dispatch("click", {
     target: makeClickTarget(diffCardEl, {
       "data-craft-action": "toggle-pause",
@@ -912,53 +1086,81 @@ test("renderEngineeringCraft manages auto-loop timer, prevents manual-toggle und
       "data-craft-control": "diff-toggle-pause"
     })
   });
-  assert.equal(env.intervals.size, 1);
-  assert.ok(diffCardEl.innerHTML.includes("Pause animation"));
-  for (const fn of env.intervals.values()) fn();
-  assert.ok(diffCardEl.innerHTML.includes('data-diff-state="bug"'));
+  assert.equal(env.timeouts.size, 1);
+  assert.ok(diffCardEl.innerHTML.includes('aria-label="Pause animation"'));
+  env.flushOneTimeout();
+  assert.ok(diffCardEl.innerHTML.includes('data-diff-phase="idle"'));
 
-  // Advancing sv-2 (stage 1 -> 2) emits disabled markup and moves focus safely to board-reset
-  const boardCardEl = env.cardEls.get("craft-state-board");
-  env.fakeResetBtn.resetFocus();
-  env.mount.dispatch("click", {
-    target: makeClickTarget(boardCardEl, {
-      "data-craft-action": "advance",
-      "data-craft-id": "craft-state-board",
-      "data-item-id": "sv-2",
-      "data-craft-control": "board-adv-sv-2"
-    })
-  });
-  assert.ok(/data-craft-control="board-adv-sv-2"[^>]*disabled/.test(boardCardEl.innerHTML));
-  assert.ok(/data-craft-control="board-skip-sv-2"[^>]*disabled/.test(boardCardEl.innerHTML));
-  assert.equal(env.fakeResetBtn.isFocused, true, "Focus must fall back to Reset board when clicked button disables");
-
-  // Terminal-run DOM click transitions Reset gates <-> Step next truthfully
+  // Terminal-run click replays sequentially 0 -> 1 -> 2 -> 3 -> 4 -> Done
   const termCardEl = env.cardEls.get("craft-terminal-run");
-  assert.ok(env.mount.innerHTML.includes('data-craft-action="reset"'));
-  assert.ok(env.mount.innerHTML.includes(">Reset gates</button>"));
   env.mount.dispatch("click", {
     target: makeClickTarget(termCardEl, {
-      "data-craft-action": "reset",
+      "data-craft-action": "start-replay",
       "data-craft-id": "craft-terminal-run",
-      "data-craft-control": "term-step"
+      "data-craft-control": "term-replay"
     })
   });
-  assert.ok(termCardEl.innerHTML.includes("0 / 4 gates passed"));
-  assert.ok(termCardEl.innerHTML.includes('data-craft-action="step"'));
-  assert.ok(termCardEl.innerHTML.includes(">Step next</button>"));
+  assert.ok(termCardEl.innerHTML.includes("0 of 4 stages"));
+  assert.ok(termCardEl.innerHTML.includes('data-term-replaying="true"'));
+  // Drain replay timers (4 steps)
+  for (let step = 1; step <= 4; step++) {
+    const beforeCount = env.timeouts.size;
+    assert.ok(beforeCount >= 2, `Expected diff loop + terminal replay timers at step ${step}`);
+    // Pick the terminal timer (ms === 240)
+    const termEntry = [...env.timeouts.entries()].find(([, v]) => v.ms === 240);
+    assert.ok(termEntry, `Expected 240ms terminal replay timer at step ${step}`);
+    env.timeouts.delete(termEntry[0]);
+    termEntry[1].fn();
+    assert.ok(termCardEl.innerHTML.includes(`${step} of 4 stages`));
+  }
+  assert.ok(termCardEl.innerHTML.includes('data-term-status="passed"'));
+  assert.ok(termCardEl.innerHTML.includes('data-done-visible="true"'));
 
-  // Special selector characters in control key must never throw
-  assert.doesNotThrow(() => {
-    env.mount.dispatch("click", {
-      target: makeClickTarget(diffCardEl, {
-        "data-craft-action": "toggle-fix",
-        "data-craft-id": "craft-diff-review",
-        "data-craft-control": 'special"id]'
-      })
-    });
+  // State-board sidebar filter + row cycle + Shift+click blocked guard notice
+  const boardCardEl = env.cardEls.get("craft-state-board");
+  env.mount.dispatch("click", {
+    target: makeClickTarget(boardCardEl, {
+      "data-craft-action": "set-filter",
+      "data-craft-id": "craft-state-board",
+      "data-filter": "0",
+      "data-craft-control": "board-filter-0"
+    })
   });
+  assert.ok(boardCardEl.innerHTML.includes('data-filter="0" data-craft-control="board-filter-0" aria-pressed="true"'));
+  assert.ok(boardCardEl.innerHTML.includes("Proctored quiz"));
+  assert.ok(!boardCardEl.innerHTML.includes("Grooming track"));
 
-  // Ship-gates DOM click updates to 4/5 (80%) without inline style attribute
+  // Shift+click Locked row triggers attempt-skip inline guard badge
+  env.mount.dispatch("click", {
+    shiftKey: true,
+    target: makeClickTarget(boardCardEl, {
+      "data-craft-action": "cycle-stage",
+      "data-craft-id": "craft-state-board",
+      "data-item-id": "bd-1",
+      "data-craft-control": "board-stage-bd-1"
+    })
+  });
+  assert.ok(boardCardEl.innerHTML.includes('data-blocked="true"'));
+  assert.ok(boardCardEl.innerHTML.includes("Block &gt; Allow RLS"));
+
+  // Normal click cycles Locked -> In Progress, removing sv-1 from the active "0" filter view
+  env.mount.dispatch("click", {
+    target: makeClickTarget(boardCardEl, {
+      "data-craft-action": "cycle-stage",
+      "data-craft-id": "craft-state-board",
+      "data-item-id": "sv-1",
+      "data-craft-control": "board-stage-sv-1"
+    })
+  });
+  assert.ok(boardCardEl.innerHTML.includes('data-blocked="false"'));
+  assert.ok(
+    !boardCardEl.innerHTML.includes('data-craft-control="board-stage-sv-1"'),
+    "Cycled row must leave the active Locked filter list"
+  );
+  assert.ok(boardCardEl.innerHTML.includes("Proctored quiz -&gt; In Progress"));
+  assert.ok(boardCardEl.innerHTML.includes("Audio-blind voice clip"));
+
+  // Ship-gates row click updates 3 of 5 -> 4 of 5 and <progress value="80">
   const gatesCardEl = env.cardEls.get("craft-ship-gates");
   env.mount.dispatch("click", {
     target: makeClickTarget(gatesCardEl, {
@@ -968,28 +1170,233 @@ test("renderEngineeringCraft manages auto-loop timer, prevents manual-toggle und
       "data-craft-control": "gate-g4"
     })
   });
-  assert.ok(gatesCardEl.innerHTML.includes("4 / 5 gates · 80%"));
-  assert.ok(gatesCardEl.innerHTML.includes('class="craft-gates__head mono" aria-live="polite"'));
-  assert.ok(!gatesCardEl.innerHTML.includes('style="width:'));
+  assert.ok(gatesCardEl.innerHTML.includes("4 of 5"));
   assert.ok(gatesCardEl.innerHTML.includes('<progress class="craft-gates__progress" max="100" value="80"'));
+  assert.ok(!gatesCardEl.innerHTML.includes('style="width:'));
 
-  // Re-initializing cleans up old listeners and old timer
+  // Re-initializing cleans up old listeners and timers
   const td2 = renderEngineeringCraft("craft-mount", engineeringCraftData, {
     doc: env.fakeDoc,
     win: env.fakeWin,
-    setIntervalFn: env.setIntervalFn,
-    clearIntervalFn: env.clearIntervalFn
+    setTimeoutFn: env.setTimeoutFn,
+    clearTimeoutFn: env.clearTimeoutFn
   });
   assert.equal(env.mount.listenerCount("click"), 1);
-  assert.equal(env.intervals.size, 1);
+  assert.equal(env.timeouts.size, 1);
 
-  // Full teardown clears timer and listeners
   td2();
   assert.equal(env.mount.listenerCount("click"), 0);
-  assert.equal(env.intervals.size, 0);
+  assert.equal(env.timeouts.size, 0);
   assert.equal(env.docListeners.get("visibilitychange")?.size || 0, 0);
   assert.equal(env.mediaListeners.size, 0);
   td1();
+});
+
+test("renderEngineeringCraft in-place patchers, mouse/touch hover guards, focus fallback, and interrupted-state settling", () => {
+  const timeouts = new Map();
+  let nextId = 1;
+  const setTimeoutFn = (fn, ms) => {
+    const id = nextId++;
+    timeouts.set(id, { fn, ms });
+    return id;
+  };
+  const clearTimeoutFn = (id) => timeouts.delete(id);
+  const mediaListeners = new Set();
+  let reducedMotion = false;
+  const docListeners = new Map();
+
+  // In-place DOM node stubs exposing querySelector/querySelectorAll/textContent/value
+  const addStat = createFakeElement("span", { class: "craft-diff__stat--add" });
+  const delStat = createFakeElement("span", { class: "craft-diff__stat--del" });
+  const targetLn = createFakeElement("div", { class: "craft-diff__ln--target" });
+  const sugEl = createFakeElement("div", { class: "craft-diff__sug" });
+  const applyContent = createFakeElement("span", { class: "craft-diff__apply-content" });
+  const applyBtn = createFakeElement("button", { class: "craft-diff__apply-btn" });
+  applyBtn.querySelector = (sel) => (sel === ".craft-diff__apply-content" ? applyContent : null);
+  const diffWin = createFakeElement("div", { class: "craft-window--diff" });
+  diffWin.querySelector = (sel) => {
+    if (sel === ".craft-diff__stat--add") return addStat;
+    if (sel === ".craft-diff__stat--del") return delStat;
+    if (sel === ".craft-diff__ln--target") return targetLn;
+    if (sel === ".craft-diff__sug") return sugEl;
+    if (sel === ".craft-diff__apply-btn") return applyBtn;
+    return null;
+  };
+  const pauseDisc = createFakeElement("span", { class: "craft-pause__disc" });
+  const pauseBtn = createFakeElement("button", { class: "craft-pause" });
+  pauseBtn.querySelector = (sel) => (sel === ".craft-pause__disc" ? pauseDisc : null);
+  const diffCardEl = createFakeElement("article", { "data-craft-card": "craft-diff-review" });
+  diffCardEl.querySelector = (sel) => {
+    if (sel === ".craft-window--diff") return diffWin;
+    if (sel === ".craft-pause") return pauseBtn;
+    return null;
+  };
+
+  const termBar = createFakeElement("progress", { class: "craft-term__bar" });
+  const termCount = createFakeElement("span", { class: "craft-term__count" });
+  const termDone = createFakeElement("span", { class: "craft-term__done" });
+  const termRows = [0, 1, 2, 3].map(() => createFakeElement("span", { class: "craft-term__row" }));
+  const termWin = createFakeElement("button", { class: "craft-window--term" });
+  termWin.querySelector = (sel) => {
+    if (sel === ".craft-term__bar") return termBar;
+    if (sel === ".craft-term__count") return termCount;
+    if (sel === ".craft-term__done") return termDone;
+    return null;
+  };
+  termWin.querySelectorAll = (sel) => (sel === ".craft-term__row" ? termRows : []);
+  const termCardEl = createFakeElement("article", { "data-craft-card": "craft-terminal-run" });
+  termCardEl.querySelector = (sel) => (sel === ".craft-window--term" ? termWin : null);
+
+  const filter0Btn = createFakeElement("button", { "data-craft-control": "board-filter-0" });
+  const boardCardEl = createFakeElement("article", { "data-craft-card": "craft-state-board" });
+  boardCardEl.querySelectorAll = (sel) => (sel === "[data-craft-control]" ? [filter0Btn] : []);
+
+  const gateMeta = createFakeElement("span", { class: "craft-gates__meta" });
+  const gateBar = createFakeElement("progress", { class: "craft-gates__progress" });
+  const gateChecks = new Map();
+  const gateRows = ["g1", "g2", "g3", "g4", "g5"].map((id) => {
+    const chk = createFakeElement("span", { class: "craft-gate__check" });
+    gateChecks.set(id, chk);
+    const row = createFakeElement("button", { class: "craft-gate__row", "data-gate-id": id });
+    row.querySelector = (sel) => (sel === ".craft-gate__check" ? chk : null);
+    return row;
+  });
+  const gatesWin = createFakeElement("div", { class: "craft-window--gates" });
+  gatesWin.querySelector = (sel) => {
+    if (sel === ".craft-gates__meta") return gateMeta;
+    if (sel === ".craft-gates__progress") return gateBar;
+    return null;
+  };
+  gatesWin.querySelectorAll = (sel) => (sel === ".craft-gate__row" ? gateRows : []);
+  const gatesCardEl = createFakeElement("article", { "data-craft-card": "craft-ship-gates" });
+  gatesCardEl.querySelector = (sel) => (sel === ".craft-window--gates" ? gatesWin : null);
+
+  const mount = createFakeElement("div", { id: "craft-mount" });
+  mount.querySelectorAll = (sel) =>
+    sel === "[data-craft-card]" ? [diffCardEl, termCardEl, boardCardEl, gatesCardEl] : [];
+
+  const fakeDoc = {
+    hidden: false,
+    activeElement: null,
+    getElementById: (id) => (id === "craft-mount" ? mount : null),
+    addEventListener(type, fn) {
+      if (!docListeners.has(type)) docListeners.set(type, new Set());
+      docListeners.get(type).add(fn);
+    },
+    removeEventListener(type, fn) {
+      docListeners.get(type)?.delete(fn);
+    },
+    dispatch(type) {
+      for (const fn of [...(docListeners.get(type) || [])]) fn();
+    }
+  };
+  const fakeWin = {
+    matchMedia: () => ({
+      get matches() {
+        return reducedMotion;
+      },
+      addEventListener: (t, fn) => t === "change" && mediaListeners.add(fn),
+      removeEventListener: (t, fn) => t === "change" && mediaListeners.delete(fn)
+    })
+  };
+
+  const td = renderEngineeringCraft("craft-mount", engineeringCraftData, {
+    doc: fakeDoc,
+    win: fakeWin,
+    setTimeoutFn,
+    clearTimeoutFn
+  });
+
+  // 1. In-place diff-review sync & pause settling from "applying" -> "idle"
+  const diffTimer = [...timeouts.entries()][0];
+  timeouts.delete(diffTimer[0]);
+  diffTimer[1].fn(); // idle -> applying
+  assert.equal(diffWin.getAttribute("data-diff-phase"), "applying");
+  assert.ok(applyContent.innerHTML.includes("Applying"));
+  // Pausing while applying settles cleanly back to idle (no stuck spinner!)
+  mount.dispatch("click", {
+    target: { closest: (s) => (s === "[data-craft-action]" ? createFakeElement("button", { "data-craft-action": "toggle-pause", "data-craft-id": "craft-diff-review", "data-craft-control": "diff-toggle-pause" }) : null) }
+  });
+  assert.equal(diffWin.getAttribute("data-diff-phase"), "idle");
+  assert.equal(pauseBtn.getAttribute("aria-label"), "Resume animation");
+  // Manual toggle updates in-place stats, aria-hidden, and button state
+  mount.dispatch("click", {
+    target: { closest: (s) => (s === "[data-craft-action]" ? createFakeElement("button", { "data-craft-action": "toggle-fix", "data-craft-id": "craft-diff-review", "data-craft-control": "diff-toggle-fix" }) : null) }
+  });
+  assert.equal(addStat.textContent, "+6");
+  assert.equal(delStat.textContent, "-2");
+  assert.equal(sugEl.getAttribute("aria-hidden"), "false");
+  assert.equal(applyBtn.getAttribute("aria-pressed"), "true");
+
+  // 2. Touch pointerenter is ignored; mouse hover previews & reverts; click permanently locks out hover
+  termCardEl.dispatch("pointerenter", { pointerType: "touch" });
+  assert.equal(termWin.getAttribute("data-term-replaying"), null, "Touch pointerenter must be ignored");
+  termCardEl.dispatch("pointerenter", { pointerType: "mouse" });
+  assert.equal(termWin.getAttribute("data-term-replaying"), "true");
+  assert.equal(termBar.value, 0);
+  assert.equal(termDone.getAttribute("aria-hidden"), "true");
+  assert.equal(termRows[0].getAttribute("data-step-state"), "wait");
+  // Hiding tab settles interrupted terminal replay cleanly instead of hanging forever
+  fakeDoc.hidden = true;
+  fakeDoc.dispatch("visibilitychange");
+  assert.equal(termWin.getAttribute("data-term-replaying"), "false");
+  assert.equal(termWin.getAttribute("data-term-status"), "passed");
+  assert.equal(termBar.value, 100);
+  assert.equal(termDone.getAttribute("aria-hidden"), "false");
+  fakeDoc.hidden = false;
+  fakeDoc.dispatch("visibilitychange");
+
+  // 3. Mouse hover click lockout on terminal-run
+  mount.dispatch("click", {
+    target: { closest: (s) => (s === "[data-craft-action]" ? createFakeElement("button", { "data-craft-action": "start-replay", "data-craft-id": "craft-terminal-run", "data-craft-control": "term-replay" }) : null) }
+  });
+  // Settle via reduced-motion switch
+  reducedMotion = true;
+  for (const fn of [...mediaListeners]) fn({ matches: true });
+  assert.equal(termWin.getAttribute("data-term-status"), "passed");
+  reducedMotion = false;
+  for (const fn of [...mediaListeners]) fn({ matches: false });
+  // Hover after user click must be ignored
+  termCardEl.dispatch("pointerenter", { pointerType: "mouse" });
+  assert.equal(termWin.getAttribute("data-term-status"), "passed", "Mouse hover after click must not hijack terminal");
+
+  // 4. In-place ship-gates hover sweep reverts on reduced-motion change & updates on click
+  gatesCardEl.dispatch("pointerenter", { pointerType: "mouse" });
+  const gateTimer = [...timeouts.entries()].find(([, v]) => v.ms === 260);
+  assert.ok(gateTimer, "Mouse hover on ship-gates schedules preview step");
+  timeouts.delete(gateTimer[0]);
+  gateTimer[1].fn();
+  assert.equal(gateBar.value, 80);
+  assert.equal(gateRows[3].getAttribute("aria-pressed"), "true");
+  // Flipping reducedMotion while hovered reverts untouched preview cleanly
+  reducedMotion = true;
+  for (const fn of [...mediaListeners]) fn({ matches: true });
+  assert.equal(gateBar.value, 60);
+  assert.equal(gateRows[3].getAttribute("aria-pressed"), "false");
+  // Manual click updates in-place & shows Ready at 5/5
+  mount.dispatch("click", {
+    target: { closest: (s) => (s === "[data-craft-action]" ? createFakeElement("button", { "data-craft-action": "toggle-gate", "data-craft-id": "craft-ship-gates", "data-gate-id": "g4", "data-craft-control": "gate-g4" }) : null) }
+  });
+  mount.dispatch("click", {
+    target: { closest: (s) => (s === "[data-craft-action]" ? createFakeElement("button", { "data-craft-action": "toggle-gate", "data-craft-id": "craft-ship-gates", "data-gate-id": "g5", "data-craft-control": "gate-g5" }) : null) }
+  });
+  assert.equal(gatesWin.getAttribute("data-shippable"), "true");
+  assert.ok(gateMeta.innerHTML.includes("Ready"));
+  assert.equal(gateBar.value, 100);
+
+  // 5. Cycling a filtered state-board row falls back focus to active filter button (board-filter-0)
+  filter0Btn.resetFocus();
+  mount.dispatch("click", {
+    target: { closest: (s) => (s === "[data-craft-action]" ? createFakeElement("button", { "data-craft-action": "set-filter", "data-craft-id": "craft-state-board", "data-filter": "0", "data-craft-control": "board-filter-0" }) : null) }
+  });
+  filter0Btn.resetFocus();
+  mount.dispatch("click", {
+    target: { closest: (s) => (s === "[data-craft-action]" ? createFakeElement("button", { "data-craft-action": "cycle-stage", "data-craft-id": "craft-state-board", "data-item-id": "sv-1", "data-craft-control": "board-stage-sv-1" }) : null) }
+  });
+  assert.equal(filter0Btn.isFocused, true, "Focus must fall back to active filter button when row disappears from filter");
+
+  td();
+  assert.equal(timeouts.size, 0);
 });
 
 test("computeWorkflowLayout positions all 4 n8n workflows without overlaps and routes valid cubic beziers", () => {

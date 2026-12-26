@@ -20,9 +20,9 @@ Single motion contract for Cycle 03 (`redesign/cycle-03`). Every interactive sur
   - `< 768px` viewports collapse cleanly to single-page mode (`1` leaf per turn, `1..N`) with zero horizontal overflow.
 - **Keyboard & Focus Trap:** `role="dialog"` + `aria-modal="true"`, `Tab` stays inside the open book, `ArrowLeft` / `ArrowRight` flip pages within bounds, and `Escape` or backdrop/close click restores focus to the triggering `.book-card`.
 
-## 3. Interactive Engineering Craft (`#craft`, Slice 4)
-- **Loop Governance:** At most `1` card (`diff-review`) runs a subtle auto-loop, paired with an accessible `Pause animation` / `Resume animation` control.
-- **Sibling Stillness:** The other 3 cards (`terminal-run`, `state-board`, `ship-gates`) stay calm until direct click or keyboard interaction. Under `prefers-reduced-motion: reduce`, auto-looping starts paused.
+## 3. Interactive Engineering Craft (`#craft`, Slice 4b)
+- **Loop Governance:** At most `1` card (`diff-review`) auto-loops (`~3.8s` cycle: `idle -> applying -> applied -> idle`), paired with a single subtle circular `II`/`▶` pause button tucked beside the card's `<h3>` headline (minimum `44x44px` hit box wrapping a `32x32px` circle, disabled with honest `"Auto-loop off (reduced motion)"` label under `prefers-reduced-motion: reduce`). Direct clicks on `Apply fix` / `Applied` toggle immediately and pause the auto-loop until resumed.
+- **Sibling Stillness & Direct Interaction:** The 3 sibling cards (`terminal-run`, `state-board`, `ship-gates`) rest calmly in their finished or initial floating window pictures with zero background loops and zero external button toolbars. Hovering on desktop gently previews their micro-interaction (cancelled permanently once the user clicks inside that card, and disabled under `prefers-reduced-motion: reduce`), while clicking or activating via keyboard directly replays the terminal, filters or transitions contract rows (with a compact inline guard notice on blocked skips), or toggles release gates.
 
 ## 4. Authentic Interactive n8n Workflow Canvas (`#workflows`, Slice 5)
 - **Schematic Motion:** Smooth cubic-bezier SVG wires carry a subtle animated execution pulse indicating data flow from trigger to action nodes, paired with a native `Pause pulse` / `Resume pulse` toggle and reduced-motion stillness.
