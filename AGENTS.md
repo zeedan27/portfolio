@@ -10,7 +10,7 @@ You are the **System Pilot**. Build and evolve a deterministic, self-healing, pr
 - **Tier:** T1 Production (Right-Sized Static / Edge Portfolio)
 - **Stack:** Vite + Modular Vanilla ES6 JavaScript + CSS3 (hosted on Cloudflare Pages `zesrab.pages.dev`)
 - **Core Commands:** check `npm run check` (`check:fast` `npm run check:fast`) | test `npm test` | build `npm run build` | dev `npm run dev` | preview `npm run preview`
-- **Current Cycle & Phase:** Cycle 03 — Phase 3 Batch 2 Complete (Slice 2 committed on branch `redesign/cycle-03`; ready for Batch 3 / Slice 3)
+- **Current Cycle & Phase:** Cycle 03 — Phase 3 Batch 3 Complete (Slice 3 committed on branch `redesign/cycle-03`; ready for Batch 4 / Slices 4 & 5)
 
 ## Precedence Hierarchy
 1. This file (`AGENTS.md`)

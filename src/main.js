@@ -1,9 +1,11 @@
 import "./styles/tokens.css";
 import "./styles/sections.css";
-import { navLinks, heroData, aboutData, flagshipProjectsData } from "./data/portfolioData.js";
+import "./styles/bookshelf.css";
+import { navLinks, heroData, aboutData, scenarioBooks, flagshipProjectsData } from "./data/portfolioData.js";
 import { initNav } from "./components/navController.js";
 import { initHeroSpotlight } from "./components/heroSpotlight.js";
 import { renderAbout, renderFlagshipProjects } from "./components/flagshipProjects.js";
+import { renderScenarioBookshelf } from "./components/scenarioBookshelf.js";
 
 function runSafe(label, fn) {
   try {
@@ -18,6 +20,7 @@ export function bootstrap() {
   runSafe("navController", () => initNav({ links: navLinks }));
   runSafe("heroSpotlight", () => initHeroSpotlight(heroData));
   runSafe("about", () => renderAbout("about-mount", aboutData));
+  runSafe("scenarioBookshelf", () => renderScenarioBookshelf("stories-mount", scenarioBooks));
   runSafe("flagshipProjects", () => renderFlagshipProjects("projects-mount", flagshipProjectsData));
 }
 

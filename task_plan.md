@@ -1,7 +1,7 @@
 # Task Plan — Cycle 03: Portfolio Full Redesign (`Track A + Subphase 1B Full Redesign`)
 
 ## Active Branch: `redesign/cycle-03` (`main` and `dev` untouched)
-## Active Status: **Phase 3 Batch 2 Complete (Slice 2 Committed) — Ready for Batch 3 (Slice 3)**
+## Active Status: **Phase 3 Batch 3 Complete (Slice 3 Committed) — Ready for Batch 4 (Slices 4 & 5)**
 
 ### Context Sync & Cycle 03 Rollover (Completed)
 - [x] Read `scope` protocol (`SKILL.md`, `skills-and-safety.md`, `config-templates.md`, `stack-matrix.md`, `spec-and-convergence.md`, `review-and-quality.md`)
@@ -137,9 +137,9 @@ Capture/stage 6 verified `1200x750` (`16:10`) WebP preview assets (`< 300 KB` ea
     - Filter partition: `all` (10), `hackathons` (`Hackathon` + `Contest Prelim` = 3), `v1-v2` (`v1 -> v2 Rebuild` = 3), `systems-ai` (`Systems Build` + `Agent Infra` + `AI Learning` = 3), `research` (`FYDP Research` = 1)
   - `src/components/scenarioBookshelf.js`: `{ renderScenarioBookshelf(mountId, books), renderBookEmblem(kind) }` (10 geometric SVG cover emblems, 2-row physical ledges, filter chips + quick catalog search + Empty-Shelf reset `Show all 10 volumes`, backdrop blur `data-book-open="true"`, `role="dialog"` `aria-modal="true"` archival ivory 2-page spread, 3D `rotateY` flip `<= 480ms` / `prefers-reduced-motion` `<= 120ms`, `< 768px` 1-page mode, focus trap, `ArrowLeft`/`ArrowRight`/`Escape`, focus restore to triggering `.book-card`)
 - **TDD & Verification Steps:**
-  - [ ] **RED:** Write failing tests in `tests/bookshelf.test.mjs` covering disjoint filter chip counts (`3+3+3+1=10`), keyword filter, `0`-match empty state + reset, desktop 2-page pairing (`Pages 1-2`, `3-4`, `5-6`, `7-8`) & bounds clamping, mobile 1-page mode (`1..N`), and desktop <-> mobile resize page-index continuity
-  - [ ] **GREEN:** Implement `bookshelfModel.js`, `scenarioBookshelf.js`, `bookshelf.css`, and wire in `main.js`
-  - [ ] **Verify & Review:** Run `npm run check` (`PASS`), verify `/browser` click-paths at `1440x900` (open book blurs shelf, 2-page flip, `ArrowRight`/`ArrowLeft`, `Tab` focus trap, `Escape` returns focus to clicked `.book-card`, empty filter query shows reset button, zero Sequential Undo resets) and `390x844` (1-page mode, `0px` horizontal overflow), run fresh read-only adversarial `requesting-code-review` + blind pass on dialog/focus-trap seam, flush & commit
+  - [x] **RED:** Write failing tests in `tests/bookshelf.test.mjs` covering disjoint filter chip counts (`3+3+3+1=10`), keyword filter, `0`-match empty state + reset, desktop 2-page pairing (`Pages 1-2`, `3-4`, `5-6`, `7-8`) & bounds clamping, mobile 1-page mode (`1..N`), and desktop <-> mobile resize page-index continuity
+  - [x] **GREEN:** Implement `bookshelfModel.js`, `scenarioBookshelf.js`, `bookshelf.css`, and wire in `main.js`
+  - [x] **Verify & Review:** Run `npm run check` (`PASS`), verify `/browser` click-paths at `1440x900` (open book blurs shelf, 2-page flip, `ArrowRight`/`ArrowLeft`, `Tab` focus trap, `Escape` returns focus to clicked `.book-card`, empty filter query shows reset button, zero Sequential Undo resets) and `390x844` (1-page mode, `0px` horizontal overflow), run fresh read-only adversarial `requesting-code-review` + blind pass on dialog/focus-trap seam, flush & commit
 
 #### Slice 4 — Repurposed Interactive Skill Proofs ("How I Engineer" `#craft`) (`3` `src/` files)
 - **Target Code Files (`src/` — `3/5`):** `src/components/engineeringCraft.js` (new), `src/styles/sections.css` (append `#craft`), `src/main.js` (edit)
