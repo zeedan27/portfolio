@@ -881,7 +881,9 @@ export function renderEngineeringCraft(
   { doc = document, win = window, setTimeoutFn, clearTimeoutFn } = {}
 ) {
   const mount = doc?.getElementById?.(mountId);
-  if (!mount) return () => {};
+  if (!mount) {
+    throw new Error(`[engineeringCraft] Missing mount element #${mountId}`);
+  }
 
   const existing = activeCraftTeardowns.get(mount);
   if (existing) existing();

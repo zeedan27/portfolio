@@ -2070,3 +2070,15 @@ test("buildClosingMarkup renders contact shell, validates mailto/URLs, escapes X
   const missingDoc = { getElementById: () => null };
   assert.throws(() => renderClosing("contact-mount", contactData, { doc: missingDoc }), /contact-mount/);
 });
+
+test("renderEngineeringCraft and renderWorkflowCanvas throw loudly on missing mount elements", () => {
+  const missingDoc = { getElementById: () => null };
+  assert.throws(
+    () => renderEngineeringCraft("missing-craft", engineeringCraftData, { doc: missingDoc, win: {} }),
+    /\[engineeringCraft\].*missing-craft/
+  );
+  assert.throws(
+    () => renderWorkflowCanvas("missing-wf", workflowsSection, { doc: missingDoc, win: {} }),
+    /\[workflowCanvas\].*missing-wf/
+  );
+});

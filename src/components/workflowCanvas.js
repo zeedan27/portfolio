@@ -444,7 +444,9 @@ export function renderWorkflowCanvas(
   { doc = document, win = window } = {}
 ) {
   const mount = doc?.getElementById?.(mountId);
-  if (!mount) return () => {};
+  if (!mount) {
+    throw new Error(`[workflowCanvas] Missing mount element #${mountId}`);
+  }
 
   const existing = activeWorkflowTeardowns.get(mount);
   if (existing) existing();

@@ -296,6 +296,17 @@ test("workflowsSection defines 4 authentic sanitized n8n blueprints with valid i
 
 test("skillsData, archiveRepos, contactData, and hygiene scan pass Cycle 03 standards", () => {
   assert.equal(skillsData.length, 5);
+  assert.ok(
+    skillsData[4].items.includes("Playwright/CDP"),
+    "skillsData[4] Tooling & Verification must include Playwright/CDP per schemas.md §7"
+  );
+  const indexHtmlStack = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+  const stackSectionMatch = indexHtmlStack.match(/<section[^>]*id="stack"[\s\S]*?<\/section>/);
+  assert.ok(stackSectionMatch, "index.html missing #stack section");
+  assert.ok(
+    stackSectionMatch[0].includes("Playwright/CDP"),
+    "index.html #stack static fallback must include Playwright/CDP"
+  );
   for (const row of skillsData) {
     for (const item of row.icons) {
       assert.ok(fs.existsSync(path.join(rootDir, "public", item.icon.slice(1))), `Missing skill icon: ${item.icon}`);
@@ -525,4 +536,70 @@ test("Hardened edge headers, SEO files, final main wiring, and legacy Cycle 02 c
   };
   assert.deepEqual(walkHtml(assetsDir), [], "Zero .html demo files may remain under public/assets/");
   assert.ok(fs.existsSync(path.join(rootDir, "public/icons-credits.json")), "public/icons-credits.json must remain");
+});
+
+test("Surface brief related_targets match live Cycle 03 files and omit deleted Cycle 02 paths", () => {
+  const briefPath = path.join(rootDir, ".impeccable/surfaces/index-html.md");
+  const briefText = fs.readFileSync(briefPath, "utf8");
+  const match = briefText.match(/^related_targets:\s*(\[.*\])$/m);
+  assert.ok(match, ".impeccable/surfaces/index-html.md must declare related_targets JSON array");
+
+  const targets = JSON.parse(match[1]);
+  assert.ok(Array.isArray(targets) && targets.length > 0, "related_targets must be non-empty");
+
+  for (const rel of targets) {
+    assert.ok(fs.existsSync(path.join(rootDir, rel)), `related_targets path missing on disk: ${rel}`);
+  }
+
+  for (const deleted of ["src/styles/page.css", "src/components/sections.js", "src/components/caseStudyBookshelf.js"]) {
+    assert.ok(!targets.includes(deleted), `related_targets must not list deleted Cycle 02 path: ${deleted}`);
+  }
+
+  const requiredTargets = [
+    "src/styles/tokens.css",
+    "src/styles/sections.css",
+    "src/styles/bookshelf.css",
+    "src/main.js",
+    "src/components/navController.js",
+    "src/components/heroSpotlight.js",
+    "src/components/flagshipProjects.js",
+    "src/components/bookshelfModel.js",
+    "src/components/scenarioBookshelf.js",
+    "src/components/engineeringCraft.js",
+    "src/components/workflowCanvas.js",
+    "src/components/stackAndContact.js",
+    "src/data/portfolioData.js"
+  ];
+  for (const required of requiredTargets) {
+    assert.ok(targets.includes(required), `related_targets missing live Cycle 03 path: ${required}`);
+  }
+});
+
+test("scenarioBooks include plain-English glosses for cited technical shorthands", () => {
+  const byId = new Map(scenarioBooks.map((b) => [b.id, b]));
+  const pageText = (book, pageNumber) => {
+    const page = book?.pages.find((p) => p.pageNumber === pageNumber);
+    assert.ok(page, `${book?.id} missing pageNumber ${pageNumber}`);
+    return {
+      body: page.body,
+      callout: (page.callout?.items || []).join(" ")
+    };
+  };
+
+  const cases = [
+    ["bedlam", 4, "callout", /\b[a-z]+(?:-[a-z]+)*\s+\(Block > Allow\)/i, "Block > Allow"],
+    ["bedlam", 5, "body", /\b[a-z]+(?:-[a-z]+)*\s+\(Block > Allow\)/i, "Block > Allow"],
+    ["skillverify", 4, "callout", /\b[a-z]+(?:\s+[a-z]+)+\s+\(\/verify\/:slug\)/i, "/verify/:slug"],
+    ["daak-v2", 4, "callout", /\b[a-z]+(?:-[a-z]+)*\s+\(SLA\)/i, "SLA"],
+    ["graft-suite", 4, "body", /\b[a-z]+(?:\s+[a-z]+)+\s+\(OKLCH\)/i, "OKLCH"],
+    ["ai-learning-lab", 4, "body", /\b[a-z]+(?:-[a-z]+)*\s+\(AST\)/i, "AST"],
+    ["ai-learning-lab", 4, "callout", /\b[a-z]+(?:-[a-z]+)*\s+\(AST\)/i, "AST"],
+    ["ai-learning-lab", 4, "callout", /\b[a-z]+(?:-[a-z]+)*\s+[a-z]+\s+\(IndexedDB\)/i, "IndexedDB"],
+    ["ai-learning-lab", 5, "body", /\b[a-z]+\s+[a-z]+\s+\(IndexedDB\)/i, "IndexedDB"]
+  ];
+
+  for (const [bookId, pageNum, field, pattern, term] of cases) {
+    const text = pageText(byId.get(bookId), pageNum)[field];
+    assert.match(text, pattern, `${bookId} page ${pageNum} ${field} must pair ${term} with a plain-English gloss`);
+  }
 });

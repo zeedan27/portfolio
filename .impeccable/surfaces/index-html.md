@@ -2,7 +2,7 @@
 version: 1
 slug: "index-html"
 primary_target: "index.html"
-related_targets: ["src/styles/page.css","src/components/sections.js","src/components/caseStudyBookshelf.js"]
+related_targets: ["src/styles/tokens.css","src/styles/sections.css","src/styles/bookshelf.css","src/main.js","src/components/navController.js","src/components/heroSpotlight.js","src/components/flagshipProjects.js","src/components/bookshelfModel.js","src/components/scenarioBookshelf.js","src/components/engineeringCraft.js","src/components/workflowCanvas.js","src/components/stackAndContact.js","src/data/portfolioData.js"]
 ---
 
 # Surface Brief — `index.html` (Cycle 03: Tactile Bookbinder's Press)

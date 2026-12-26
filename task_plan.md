@@ -1,7 +1,7 @@
 # Task Plan — Cycle 03: Portfolio Full Redesign (`Track A + Subphase 1B Full Redesign`)
 
 ## Active Branch: `redesign/cycle-03` (`main` and `dev` untouched)
-## Active Status: **Phase 3 Convergence Audit Complete (1 `HIGH`, 2 `MEDIUM`, 1 `LOW` Gaps) — Ready for Convergence Slice C1 Execution**
+## Active Status: **Phase 3 Convergence Slice C1 Complete — Ready for Targeted Convergence Re-Check -> Phase 3 Checkpoint**
 
 ### Context Sync & Cycle 03 Rollover (Completed)
 - [x] Read `scope` protocol (`SKILL.md`, `skills-and-safety.md`, `config-templates.md`, `stack-matrix.md`, `spec-and-convergence.md`, `review-and-quality.md`)
@@ -191,9 +191,9 @@ Capture/stage 6 verified `1200x750` (`16:10`) WebP preview assets (`< 300 KB` ea
 - **Target Code Files (`src/` — `3/5`):** `src/data/portfolioData.js`, `src/components/engineeringCraft.js`, `src/components/workflowCanvas.js`
 - **Non-`src/` Files:** `.impeccable/surfaces/index-html.md` (update `related_targets` frontmatter only; preserve locked `## Direction contract`), `index.html` (`#stack` fallback sync), `tests/portfolio.test.mjs`, `tests/interactive.test.mjs`
 - **TDD & Verification Steps:**
-  - [ ] **RED:** Add failing assertions in `tests/portfolio.test.mjs` (every `.impeccable/surfaces/index-html.md` `related_targets` path exists on disk; `skillsData[4].items` includes `Playwright/CDP`) and `tests/interactive.test.mjs` (`renderEngineeringCraft` and `renderWorkflowCanvas` throw on missing mount ID) and confirm failure
-  - [ ] **GREEN:** Update `.impeccable/surfaces/index-html.md` `related_targets` to live Cycle 03 CSS/JS paths, add `Playwright/CDP` to `skillsData[4].items` + `index.html` fallback, add plain-English glosses to the cited `scenarioBooks` phrases, and make `renderEngineeringCraft` & `renderWorkflowCanvas` throw `Error` on missing mount
-  - [ ] **Verify, Review & Commit:** Run `npm run check` (`PASS`) and `gitleaks detect --source . --redact`, run fresh read-only adversarial review, flush `task_plan.md` (`[x]`) + `progress.md`, commit named files, then run Targeted Convergence Re-Check before Phase 3 Checkpoint
+  - [x] **RED:** Add failing assertions in `tests/portfolio.test.mjs` (every `.impeccable/surfaces/index-html.md` `related_targets` path exists on disk; `skillsData[4].items` includes `Playwright/CDP`) and `tests/interactive.test.mjs` (`renderEngineeringCraft` and `renderWorkflowCanvas` throw on missing mount ID) and confirm failure
+  - [x] **GREEN:** Update `.impeccable/surfaces/index-html.md` `related_targets` to live Cycle 03 CSS/JS paths, add `Playwright/CDP` to `skillsData[4].items` + `index.html` fallback, add plain-English glosses to the cited `scenarioBooks` phrases, and make `renderEngineeringCraft` & `renderWorkflowCanvas` throw `Error` on missing mount
+  - [x] **Verify, Review & Commit:** Run `npm run check` (`PASS`) and `gitleaks detect --source . --redact`, run fresh read-only adversarial review, flush `task_plan.md` (`[x]`) + `progress.md`, commit named files, then run Targeted Convergence Re-Check before Phase 3 Checkpoint
 
 ### Phase 4: Polish — Real Visual Finish Gate & Accessibility (Placeholder — Plan at Phase 4 Entry)
 - [ ] Read `impeccable` finish references + `web-design-guidelines`, run rendered desktop/mobile finish gate & WCAG/keyboard verification via `/browser`, finalize token-bearing `DESIGN.md` + `.impeccable/design.json`, and stop at Phase 4 Checkpoint

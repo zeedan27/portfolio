@@ -468,7 +468,7 @@ export const scenarioBooks = [
           items: [
             "Live web studio deployed at bedlam-blond.vercel.app.",
             "Android v0.1.0-beta.1 release with native Kotlin alarm timing.",
-            "Block > Allow database privacy rules protecting hidden audio."
+            "Deny-first (Block > Allow) database privacy rules protecting hidden audio."
           ]
         },
         footnote: "Stack: Next.js, Expo, Kotlin AlarmManager, and Supabase."
@@ -477,7 +477,7 @@ export const scenarioBooks = [
         pageNumber: 5,
         chapterLabel: "CHAPTER V · PRIVACY & SECURITY",
         heading: "Making sure curious friends cannot peek before 7:00 AM",
-        body: "Hiding a voice clip only in the button UI is weak because anyone can inspect a network request and grab the audio early. I locked access down inside Supabase row-level security using a strict Block > Allow policy so blocked or unready clips never leave the database.",
+        body: "Hiding a voice clip only in the button UI is weak because anyone can inspect a network request and grab the audio early. I locked access down inside Supabase row-level security using a strict deny-first (Block > Allow) policy so blocked or unready clips never leave the database.",
         callout: {
           label: "TRADE-OFF",
           items: [
@@ -683,7 +683,7 @@ export const scenarioBooks = [
           items: [
             "Shared TypeScript contracts keeping frontend and API in sync.",
             "Puppeteer verified CV generator producing crisp printable PDFs.",
-            "Public /verify/:slug links backed by 12-character badge codes."
+            "Public verification links (/verify/:slug) backed by 12-character badge codes."
           ]
         },
         footnote: "Live at skillverify-iota.vercel.app (canonical repo zeedan27/skillverify)."
@@ -791,7 +791,7 @@ export const scenarioBooks = [
           items: [
             "Live 3-zone simulated 999 police desk at daak-v2.vercel.app.",
             "FastAPI 5-factor triage service separating noise from urgency.",
-            "PostGIS 1 km corroboration checks and live SLA countdown timers."
+            "PostGIS 1 km corroboration checks and live response-deadline (SLA) countdown timers."
           ]
         },
         footnote: "Stack: Next.js 16, Expo, FastAPI, Supabase PostGIS."
@@ -892,7 +892,7 @@ export const scenarioBooks = [
         pageNumber: 4,
         chapterLabel: "CHAPTER IV · THE SUITE",
         heading: "ApiGraft for compilers, ShotGraft for clean showcase plates",
-        body: "Alongside ApiGraft, I built ShotGraft as an offline mockup engine that renders crisp, repeatable product showcase plates with balanced OKLCH colors. Together with my private client-seam prober ClientGraft, the suite covers probing, building, grading, and presenting integrations.",
+        body: "Alongside ApiGraft, I built ShotGraft as an offline mockup engine that renders crisp, repeatable product showcase plates with perceptually balanced (OKLCH) colors. Together with my private client-seam prober ClientGraft, the suite covers probing, building, grading, and presenting integrations.",
         callout: {
           label: "WHAT WE BUILT",
           items: [
@@ -999,13 +999,13 @@ export const scenarioBooks = [
         pageNumber: 4,
         chapterLabel: "CHAPTER IV · SAFETY & LAYOUT CRAFT",
         heading: "Sandboxing AI-written Manim code and taming graph spiderwebs",
-        body: "Running Python animation scripts written by a language model can easily stall or fail LaTeX compilation. In Papyr, I added an AST safety gate and clean fallback scenes so every paper finishes reliably. In MindWeave, ELK.js keeps boxes neatly separated with clickable citation pills.",
+        body: "Running Python animation scripts written by a language model can easily stall or fail LaTeX compilation. In Papyr, I added a code-structure (AST) safety gate and clean fallback scenes so every paper finishes reliably. In MindWeave, ELK.js keeps boxes neatly separated with clickable citation pills.",
         callout: {
           label: "WHAT WE BUILT",
           items: [
             "PyMuPDF band barriers preserve two-column reading order.",
-            "AST sandbox validates generated Manim code before rendering.",
-            "Local-first IndexedDB demo lets visitors explore MindWeave instantly."
+            "Code-structure (AST) sandbox validates generated Manim code before rendering.",
+            "Local-first in-browser database (IndexedDB) demo lets visitors explore MindWeave instantly."
           ]
         },
         footnote: "Public repos: mindweave, papyr, and ml-essentials-pdf-rag."
@@ -1014,7 +1014,7 @@ export const scenarioBooks = [
         pageNumber: 5,
         chapterLabel: "CHAPTER V · ZERO-FRICTION EXPLORING",
         heading: "Let curious learners click around before asking for an API key",
-        body: "Requiring sign-ups and paid keys on screen one makes people bounce immediately. MindWeave ships with a rich local demo workspace saved in IndexedDB plus optional bring-your-own-key settings, so anyone can feel the spatial graph workflow in seconds.",
+        body: "Requiring sign-ups and paid keys on screen one makes people bounce immediately. MindWeave ships with a rich local demo workspace saved in browser storage (IndexedDB) plus optional bring-your-own-key settings, so anyone can feel the spatial graph workflow in seconds.",
         callout: {
           label: "TRADE-OFF",
           items: [
@@ -1685,7 +1685,7 @@ export const skillsData = [
   },
   {
     category: "Tooling & Verification",
-    items: "Git, GitHub Actions, Docker, n8n, Cloudflare Pages, Vite, Gitleaks · IBM Data Science Foundations",
+    items: "Git, GitHub Actions, Docker, n8n, Cloudflare Pages, Vite, Playwright/CDP, Gitleaks · IBM Data Science Foundations",
     icons: [
       { name: "GitHub", icon: "/assets/icons/github.svg" },
       { name: "Docker", icon: "/assets/icons/docker.svg" },
