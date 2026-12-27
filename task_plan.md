@@ -1,7 +1,7 @@
 # Task Plan — Cycle 03: Portfolio Full Redesign (`Track A + Subphase 1B Full Redesign`)
 
 ## Active Branch: `redesign/cycle-03` (`main` and `dev` untouched)
-## Active Status: **Phase 5 Plan Expanded (Stop — Awaiting User Confirmation Before Phase 5 Gate 2 Execution)**
+## Active Status: **Phase 5 Pre-Push Gate 2 Complete (Awaiting User Approval for `git push origin redesign/cycle-03`)**
 
 ### Context Sync & Cycle 03 Rollover (Completed)
 - [x] Read `scope` protocol (`SKILL.md`, `skills-and-safety.md`, `config-templates.md`, `stack-matrix.md`, `spec-and-convergence.md`, `review-and-quality.md`)
@@ -254,16 +254,16 @@ Capture/stage 6 verified `1200x750` (`16:10`) WebP preview assets (`< 300 KB` ea
 - **Branch Isolation & CI Awareness:** `redesign/cycle-03` is currently `15` commits ahead of `origin/redesign/cycle-03`; `main` (`330c655` -> `https://zesrab.pages.dev`) and `dev` (`f4a2210` -> `https://dev.zesrab.pages.dev`) remain untouched until explicit user merge sign-off after Gate 2. Note that `.github/workflows/check.yml` (`Check & Secret Scan`) triggers on `pull_request` and `push: [main]` (not bare pushes to `redesign/cycle-03`) — keep `.github/workflows/check.yml` untouched (Guard the Bar) and verify green required CI on PR before any `main` merge.
 
 #### 5.1 Local Pre-Push Quality, Security, Dependency & Hygiene Gate (Before `git push`)
-- [ ] Run fresh canonical `npm run check` (`npm test && npm run build`) confirming all `45/45` tests pass and `vite build` produces a clean `dist/` bundle
-- [ ] Run **Guard the Bar** diff audit (`git diff f4a2210..HEAD -- package.json .agents/hooks.json .github/workflows/check.yml .gitignore` empty; zero `.skip`, zero silenced checkers, zero `TODO`/`FIXME`, zero empty `catch` blocks in `src/`)
-- [ ] Run dependency security audit (`npm audit`); verify zero runtime npm dependencies (`vite` dev-only) and resolve or document any High/Critical dev advisory before release
-- [ ] Run full-history secret scan (`gitleaks detect --source . --redact`) -> `0` leaks; verify zero `.env` files exist/tracked, `.env.example` is secret-free, `.gitignore` excludes `.env*` / `.tmp/` / `.taste-skill/` / `*.har` / `cookies.json` / `.worktrees/`, and `dist/` contains zero `.js.map` source maps, zero secrets, and zero local paths (`C:\`, `D:\`, `/Users/`)
-- [ ] Verify **public projection hygiene** (Layer 4/8 static equivalent of field projection): `nudge-win` and `perf-llm-label-audit` enforce `repoUrl: null` with private badges; zero n8n credentials, `instanceId`, or `webhookId` appear anywhere in `src/`, `public/`, or `dist/`
+- [x] Run fresh canonical `npm run check` (`npm test && npm run build`) confirming all `45/45` tests pass and `vite build` produces a clean `dist/` bundle
+- [x] Run **Guard the Bar** diff audit (`git diff f4a2210..HEAD -- package.json .agents/hooks.json .github/workflows/check.yml .gitignore` empty; zero `.skip`, zero silenced checkers, zero `TODO`/`FIXME`, zero empty `catch` blocks in `src/`)
+- [x] Run dependency security audit (`npm audit`); verify zero runtime npm dependencies (`vite` dev-only) and resolve or document any High/Critical dev advisory before release
+- [x] Run full-history secret scan (`gitleaks detect --source . --redact`) -> `0` leaks; verify zero `.env` files exist/tracked, `.env.example` is secret-free, `.gitignore` excludes `.env*` / `.tmp/` / `.taste-skill/` / `*.har` / `cookies.json` / `.worktrees/`, and `dist/` contains zero `.js.map` source maps, zero secrets, and zero local paths (`C:\`, `D:\`, `/Users/`)
+- [x] Verify **public projection hygiene** (Layer 4/8 static equivalent of field projection): `nudge-win` and `perf-llm-label-audit` enforce `repoUrl: null` with private badges; zero n8n credentials, `instanceId`, or `webhookId` appear anywhere in `src/`, `public/`, or `dist/`
 
 #### 5.2 Final Adversarial Read-Only Code Review + Blind Pass on One-Way Doors (`requesting-code-review` + `review-and-quality.md`)
-- [ ] Dispatch fresh-context, strictly read-only adversarial reviewer (`requesting-code-review` + `references/review-and-quality.md` §§3–4) on the full Cycle 03 diff (`f4a2210..HEAD`) against locked contracts (`AGENTS.md`, `architecture/schemas.md`, `DESIGN.md`, `PRODUCT.md`, `public/_headers`), reporting Spec vs. Standards findings separately with `file:line`, concrete-input trace, claim falsification, Impact Radius, and Guard the Bar check
-- [ ] Dispatch a separate **Blind Pass** (patch only, withholding plan and author framing) focused on one-way-door security & edge surfaces (`public/_headers`, `src/utils/html.js`, `src/main.js`, `index.html`, `.github/workflows/check.yml`)
-- [ ] Remediate any `CRITICAL` / `HIGH` / `Important` findings via TDD (`<= 3` interdiff rounds), re-run fresh `npm run check` + `gitleaks`, and commit named files cleanly on `redesign/cycle-03` before pushing
+- [x] Dispatch fresh-context, strictly read-only adversarial reviewer (`requesting-code-review` + `references/review-and-quality.md` §§3–4) on the full Cycle 03 diff (`f4a2210..HEAD`) against locked contracts (`AGENTS.md`, `architecture/schemas.md`, `DESIGN.md`, `PRODUCT.md`, `public/_headers`), reporting Spec vs. Standards findings separately with `file:line`, concrete-input trace, claim falsification, Impact Radius, and Guard the Bar check
+- [x] Dispatch a separate **Blind Pass** (patch only, withholding plan and author framing) focused on one-way-door security & edge surfaces (`public/_headers`, `src/utils/html.js`, `src/main.js`, `index.html`, `.github/workflows/check.yml`)
+- [x] Remediate any `CRITICAL` / `HIGH` / `Important` findings via TDD (`<= 3` interdiff rounds), re-run fresh `npm run check` + `gitleaks`, and commit named files cleanly on `redesign/cycle-03` before pushing
 
 #### 5.3 Staging Branch Preview Deployment (`redesign/cycle-03` -> Cloudflare Pages — Ask First)
 - [ ] Verify `git status` is clean, `.gitignore` excludes all local/secret artifacts, and obtain explicit user approval before running `git push origin redesign/cycle-03`
