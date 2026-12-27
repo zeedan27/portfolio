@@ -405,7 +405,7 @@ export const scenarioBooks = [
     coverTone: "ochre",
     emblem: "alarm-wave",
     scenarioTitle: "Why Nobody Wakes Up to a Polite Alarm",
-    projectImprint: "CrewClock -> Bedlam · Web + Android",
+    projectImprint: "CrewClock → Bedlam · Web + Android",
     year: "2026",
     attribution: "Solo rebuild (Bedlam) evolved from team prototype CrewClock",
     visibility: "public",
@@ -666,8 +666,8 @@ export const scenarioBooks = [
         callout: {
           label: "TURNING POINT",
           items: [
-            "Pass first time -> verified badge + direct application unlock.",
-            "Near miss -> structured grooming track + earned retry.",
+            "Pass first time → verified badge + direct application unlock.",
+            "Near miss → structured grooming track + earned retry.",
             "Employers see verified readiness, not just formatted PDFs."
           ]
         },
@@ -728,7 +728,7 @@ export const scenarioBooks = [
     coverTone: "plum",
     emblem: "spatial-radar",
     scenarioTitle: "Separating Real Street Emergencies From Panic Noise",
-    projectImprint: "Daak v1 -> Daak v2 · Civic Dispatch",
+    projectImprint: "Daak v1 → Daak v2 · Civic Dispatch",
     year: "2026",
     attribution: "Solo rebuild (Daak v2) evolved from Firestore prototype Daak v1",
     visibility: "public",
@@ -1192,7 +1192,7 @@ export const flagshipProjectsData = [
     previewAlt: "Daak v2 simulated 999 civic dispatch command desk showing alert triage zones",
     previewCaption: "Simulated 999 dispatch desk · 1 km PostGIS corroboration & live SLA timers",
     visibility: "public",
-    roleBadge: "Solo · v1 -> v2 Civic Rebuild",
+    roleBadge: "Solo · v1 → v2 Civic Rebuild",
     repoUrl: "https://github.com/zeedan27/daak-app",
     liveUrl: "https://daak-v2.vercel.app",
     stack: ["Next.js 16", "Expo", "FastAPI", "PostGIS"]
@@ -1478,6 +1478,7 @@ export const workflowsSection = {
       edges: [
         { from: "rag-trigger", to: "rag-retrieve" },
         { from: "rag-retrieve", to: "rag-split" },
+        { from: "rag-retrieve", to: "rag-embed" },
         { from: "rag-split", to: "rag-store", branchLabel: "Chunks" },
         { from: "rag-embed", to: "rag-store", branchLabel: "Vectors" },
         { from: "rag-store", to: "rag-index" }

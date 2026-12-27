@@ -1444,6 +1444,9 @@ footer[id] {
 }
 
 .craft-board__pill-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 4px 9px;
   border-radius: 999px;
   border: 1px solid rgba(247, 244, 236, 0.42);
@@ -1452,6 +1455,19 @@ footer[id] {
   font-size: 0.65rem;
   white-space: nowrap;
   transition: background-color 150ms var(--ease-press), border-color 150ms var(--ease-press), color 150ms var(--ease-press);
+}
+
+.craft-board__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+.craft-board__pill[data-stage="1"] .craft-board__dot {
+  background-color: transparent;
+  border: 1.5px solid currentColor;
 }
 
 .craft-board__pill[data-stage="1"] .craft-board__pill-chip {
@@ -1629,6 +1645,111 @@ footer[id] {
 }
 
 @media (max-width: 560px) {
+  .about-grid {
+    gap: 20px;
+  }
+
+  .about-col {
+    gap: 18px;
+  }
+
+  .about-block {
+    padding-top: 16px;
+  }
+
+  .research-sheet {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .projects-grid,
+  .craft-grid {
+    gap: 14px;
+  }
+
+  .project-plate__caption {
+    padding: 7px 14px;
+  }
+
+  .project-plate__body {
+    padding: 12px 14px 12px;
+    gap: 7px;
+  }
+
+  .project-plate__links {
+    padding-top: 8px;
+  }
+
+  .craft-card__head {
+    padding: 14px 14px 12px;
+  }
+
+  .craft-plate {
+    min-height: 248px;
+  }
+
+  .wf-panel__head {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .wf-inspector {
+    min-height: 92px;
+    padding: 12px 14px;
+  }
+
+  .archive-grid {
+    gap: 8px;
+  }
+
+  .archive-card {
+    padding: 10px 12px;
+    gap: 4px;
+  }
+
+  .stack-rows {
+    margin-bottom: 24px;
+  }
+
+  .stack-row {
+    padding-block: 10px;
+    gap: 6px;
+  }
+
+  .contact-links {
+    margin-top: 16px;
+    padding-top: 12px;
+  }
+
+  .research-chips,
+  .project-stack,
+  .about-courses,
+  .stack-row__icons {
+    gap: 5px;
+  }
+
+  .stack-icon-pill {
+    padding: 3px 7px;
+  }
+
+  .about-highlights {
+    gap: 6px;
+  }
+
+  .archive-card__link {
+    min-height: 44px;
+  }
+
+  .wf-tab {
+    min-height: 52px;
+    padding: 9px 12px;
+  }
+
+  .wf-tablist {
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
   .craft-plate--diff-review,
   .craft-plate--terminal-run {
     padding: 16px 0 0 14px;
@@ -1857,6 +1978,38 @@ footer[id] {
 }
 
 /* Dotted Archival Drafting Grid Canvas */
+.wf-canvas-shell {
+  position: relative;
+  border-bottom: 1px solid var(--hair-dark);
+}
+
+.wf-scroll-hint {
+  display: none;
+  padding: 8px 14px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted-dark);
+  background-color: var(--surface-paper);
+  border-bottom: 1px solid var(--hair-dark);
+}
+
+@media (max-width: 767px) {
+  .wf-canvas-shell::after {
+    content: "";
+    position: absolute;
+    top: 34px;
+    right: 0;
+    bottom: 0;
+    width: 36px;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(246, 242, 234, 0) 0%, rgba(246, 242, 234, 0.92) 100%);
+  }
+
+  .wf-scroll-hint {
+    display: block;
+  }
+}
+
 .wf-canvas-viewport {
   width: 100%;
   max-width: 100%;
@@ -1866,7 +2019,6 @@ footer[id] {
   background-color: #f6f2ea;
   background-image: radial-gradient(rgba(20, 25, 22, 0.18) 1px, transparent 1px);
   background-size: 20px 20px;
-  border-bottom: 1px solid var(--hair-dark);
 }
 
 .wf-canvas-viewport::-webkit-scrollbar {

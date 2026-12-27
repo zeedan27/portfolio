@@ -1164,7 +1164,7 @@ test("renderEngineeringCraft manages phased auto-loop, terminal replay, board fi
     !boardCardEl.innerHTML.includes('data-craft-control="board-stage-sv-1"'),
     "Cycled row must leave the active Locked filter list"
   );
-  assert.ok(boardCardEl.innerHTML.includes("Proctored quiz -&gt; In Progress"));
+  assert.ok(boardCardEl.innerHTML.includes("Proctored quiz → In Progress"));
   assert.ok(boardCardEl.innerHTML.includes("Audio-blind voice clip"));
 
   // Ship-gates row click updates 3 of 5 -> 4 of 5 and <progress value="80">

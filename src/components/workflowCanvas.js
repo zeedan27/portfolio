@@ -384,7 +384,7 @@ export function buildWorkflowCanvasMarkup(
     : "";
 
   const viewToggleHtml = safePreview
-    ? `<button type="button" class="wf-btn mono" data-wf-view-toggle="true" aria-pressed="${effectiveViewMode === "preview" ? "true" : "false"}">${effectiveViewMode === "preview" ? "View schematic" : "View screenshot"}</button>`
+    ? `<button type="button" class="wf-btn" data-wf-view-toggle="true" aria-pressed="${effectiveViewMode === "preview" ? "true" : "false"}">${effectiveViewMode === "preview" ? "View schematic" : "View screenshot"}</button>`
     : "";
 
   const nodesHtml = layout.nodes
@@ -407,11 +407,14 @@ export function buildWorkflowCanvasMarkup(
     effectiveViewMode === "preview" && safePreview
       ? `<div class="wf-preview-wrap" data-wf-preview-wrap="true"><img class="wf-preview__img" src="${escapeHtml(safePreview)}" alt="${escapeHtml(activeWf.name || "")} n8n workflow editor screenshot" loading="lazy"></div>`
       : [
+          `<div class="wf-canvas-shell">`,
+          `<p class="wf-scroll-hint" aria-hidden="true">Scroll right to inspect all ${layout.nodes.length} nodes →</p>`,
           `<div class="wf-canvas-viewport" data-wf-canvas-wrap="true" data-pulse-paused="${effectivePaused ? "true" : "false"}">`,
           `<div class="wf-stage" style="width:${layout.width}px;height:${layout.height}px;">`,
           renderEdgesSvg(layout),
           nodesHtml,
           renderEdgeLabelsSvg(layout),
+          `</div>`,
           `</div>`,
           `</div>`
         ].join("");
@@ -429,7 +432,7 @@ export function buildWorkflowCanvasMarkup(
     `<div class="wf-panel__actions">`,
     jsonLinkHtml,
     viewToggleHtml,
-    `<button type="button" class="wf-btn mono" data-wf-pulse-toggle="true" aria-pressed="${effectivePaused ? "true" : "false"}" ${pulseDisabled}>${pulseIcon}<span>${pulseLabel}</span></button>`,
+    `<button type="button" class="wf-btn" data-wf-pulse-toggle="true" aria-pressed="${effectivePaused ? "true" : "false"}" ${pulseDisabled}>${pulseIcon}<span>${pulseLabel}</span></button>`,
     `</div>`,
     `</div>`,
     stageContent,

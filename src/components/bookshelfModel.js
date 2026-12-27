@@ -1,7 +1,7 @@
 export const SHELF_FILTERS = [
   { id: "all", label: "All", categories: null },
   { id: "hackathons", label: "Hackathons", categories: ["Hackathon", "Contest Prelim"] },
-  { id: "v1-v2", label: "v1 -> v2", categories: ["v1 -> v2 Rebuild"] },
+  { id: "v1-v2", label: "v1 → v2", categories: ["v1 -> v2 Rebuild"] },
   { id: "systems-ai", label: "Systems & AI", categories: ["Systems Build", "Agent Infra", "AI Learning"] },
   { id: "research", label: "Research", categories: ["FYDP Research"] }
 ];

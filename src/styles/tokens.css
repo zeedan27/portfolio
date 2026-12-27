@@ -93,6 +93,12 @@ body {
   outline-color: var(--accent-cobalt);
 }
 
+a,
+button,
+[role="tab"] {
+  touch-action: manipulation;
+}
+
 a {
   color: inherit;
   text-underline-offset: 4px;
@@ -428,6 +434,31 @@ p {
   margin-bottom: 28px;
 }
 
+.hero-spot__cue {
+  display: none;
+  margin-top: 14px;
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  color: rgba(247, 244, 236, 0.72);
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .hero-spot__cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .hero-spot__cue::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background-color: var(--accent-cyan);
+    box-shadow: 0 0 8px rgba(56, 182, 201, 0.55);
+  }
+}
+
 .hero-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -553,13 +584,34 @@ p {
     --gut: 20px;
   }
 
+  .press-section {
+    padding-block: 34px;
+  }
+
+  .section-head {
+    margin-bottom: 16px;
+  }
+
+  .hero-spot__inner {
+    padding-block: 32px 26px;
+  }
+
+  .hero-lead {
+    margin-bottom: 20px;
+  }
+
+  .press-footer {
+    padding-block: 36px;
+  }
+
   .hero--spotlight {
-    background-position: 56% 18%;
+    min-height: 86svh;
+    background-position: 50% 8%;
   }
 
   .hero-spot__scrim {
     background:
-      linear-gradient(180deg, rgba(8, 13, 14, 0.7) 0%, rgba(8, 13, 14, 0.28) 34%, rgba(8, 13, 14, 0.88) 66%, rgba(8, 13, 14, 0.96) 100%);
+      linear-gradient(180deg, rgba(8, 13, 14, 0.76) 0%, rgba(8, 13, 14, 0.24) 22%, rgba(8, 13, 14, 0.92) 48%, rgba(8, 13, 14, 0.98) 100%);
   }
 
   .hero-stats {
@@ -568,15 +620,17 @@ p {
   }
 }
 
-/* Reduced Motion Guarantee */
+/* Reduced Motion Guarantee (component-scoped blocks preserve intentional 110ms crossfades) */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .btn,
+  .press-nav__link,
+  .book-card,
+  .bookcase,
+  .project-plate {
+    transition-duration: 110ms;
   }
 }

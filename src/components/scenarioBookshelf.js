@@ -44,7 +44,8 @@ export function renderBookEmblem(kind) {
 }
 
 function renderCoverFaceMarkup(book) {
-  const slip = `${book.category || ""} · ${book.volumeCode || ""}`;
+  const displayCategory = String(book.category || "").replaceAll("->", "→");
+  const slip = `${displayCategory} · ${book.volumeCode || ""}`;
   return [
     `<span class="book-card__slip mono">${escapeHtml(slip)}</span>`,
     renderBookEmblem(book.emblem),
@@ -115,7 +116,7 @@ export function buildBookshelfMarkup(books = [], filterId = "all", query = "") {
     const count = filterBooks(list, filter.id, "").length;
     const isActive = filter.id === filterId;
     const labelText = filter.id === "all" ? `${filter.label} ${count}` : `${filter.label} (${count})`;
-    return `<button type="button" class="shelf-chip mono" data-shelf-filter="${escapeHtml(filter.id)}" aria-pressed="${isActive ? "true" : "false"}">${escapeHtml(labelText)}</button>`;
+    return `<button type="button" class="shelf-chip" data-shelf-filter="${escapeHtml(filter.id)}" aria-pressed="${isActive ? "true" : "false"}">${escapeHtml(labelText)}</button>`;
   }).join("");
 
   return [
@@ -127,7 +128,7 @@ export function buildBookshelfMarkup(books = [], filterId = "all", query = "") {
     `<div class="shelf-filters" role="group" aria-label="Filter story volumes">${chipsHtml}</div>`,
     `<div class="shelf-search">`,
     `<label class="sr-only" for="shelf-search-input">Search story volumes</label>`,
-    `<input id="shelf-search-input" class="shelf-search__input" type="search" placeholder="Search topic, tool, or story" value="${escapeHtml(query)}" autocomplete="off">`,
+    `<input id="shelf-search-input" name="shelf-search" class="shelf-search__input" type="search" placeholder="Search topic, tool, or story…" value="${escapeHtml(query)}" autocomplete="off">`,
     `<button type="button" class="shelf-search__clear mono" data-shelf-clear="true" ${query ? "" : "hidden"}>Clear</button>`,
     `</div>`,
     `<p class="shelf-count mono" data-shelf-count="true" aria-live="polite">${escapeHtml(buildCountText(filtered.length, list.length))}</p>`,

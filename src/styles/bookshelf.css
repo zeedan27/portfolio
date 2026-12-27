@@ -134,9 +134,10 @@ body.is-book-open {
   border-radius: 3px 6px 2px 2px;
   background-color: var(--book-bg, #1e2329);
   background-image:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0.14) 5px, rgba(255, 255, 255, 0.13) 8px, rgba(255, 255, 255, 0.04) 13px, rgba(0, 0, 0, 0) 20px),
     linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.28) 100%),
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.09) 0 1px, transparent 1px 3px);
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0 1px, transparent 1px 3px);
   color: var(--ink-light);
   text-align: left;
   display: flex;
@@ -145,21 +146,30 @@ body.is-book-open {
   gap: 12px;
   cursor: pointer;
   overflow: hidden;
-  box-shadow:
-    inset 4px 0 0 rgba(0, 0, 0, 0.26),
-    inset 11px 0 0 rgba(255, 255, 255, 0.1),
-    6px 0 0 var(--book-ivory),
-    0 14px 24px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 14px 24px rgba(0, 0, 0, 0.42);
   transition: transform 200ms var(--ease-press), box-shadow 200ms var(--ease-press);
+}
+
+.book-card::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  right: 0;
+  width: 5px;
+  border-radius: 0 4px 2px 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #f7f4ec 0 1px,
+    #dfd8c9 1px 2px
+  );
+  opacity: 0.92;
+  pointer-events: none;
 }
 
 .book-card:hover {
   transform: translateY(-4px);
-  box-shadow:
-    inset 4px 0 0 rgba(0, 0, 0, 0.26),
-    inset 11px 0 0 rgba(255, 255, 255, 0.14),
-    6px 0 0 var(--book-ivory),
-    0 20px 30px rgba(0, 0, 0, 0.54);
+  box-shadow: 0 20px 30px rgba(0, 0, 0, 0.54);
 }
 
 .book-card[data-book-out="true"] {
@@ -550,13 +560,11 @@ body.is-book-open {
   color: var(--ink-light);
   background-color: var(--book-bg, #1e2329);
   background-image:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0.14) 6px, rgba(255, 255, 255, 0.12) 10px, rgba(255, 255, 255, 0.04) 16px, rgba(0, 0, 0, 0) 24px),
     linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.3) 100%),
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.09) 0 1px, transparent 1px 3px);
-  box-shadow:
-    inset 6px 0 0 rgba(0, 0, 0, 0.28),
-    inset 14px 0 0 rgba(255, 255, 255, 0.1),
-    0 20px 42px rgba(0, 0, 0, 0.45);
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0 1px, transparent 1px 3px);
+  box-shadow: 0 20px 42px rgba(0, 0, 0, 0.45);
 }
 
 .book-cover-flap__front .book-card__title {
@@ -840,9 +848,10 @@ body.is-book-open {
   border-radius: 3px 6px 2px 2px;
   background-color: var(--book-bg, #1e2329);
   background-image:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0.14) 5px, rgba(255, 255, 255, 0.13) 8px, rgba(255, 255, 255, 0.04) 13px, rgba(0, 0, 0, 0) 20px),
     linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.28) 100%),
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.09) 0 1px, transparent 1px 3px);
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0 1px, transparent 1px 3px);
   color: var(--ink-light);
   display: flex;
   flex-direction: column;
@@ -851,12 +860,25 @@ body.is-book-open {
   overflow: hidden;
   pointer-events: none;
   transform-origin: center center;
-  box-shadow:
-    inset 4px 0 0 rgba(0, 0, 0, 0.26),
-    inset 11px 0 0 rgba(255, 255, 255, 0.1),
-    6px 0 0 var(--book-ivory),
-    0 20px 40px rgba(0, 0, 0, 0.52);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.52);
   animation: bookReturnToShelf 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.book-return-ghost::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  right: 0;
+  width: 5px;
+  border-radius: 0 4px 2px 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #f7f4ec 0 1px,
+    #dfd8c9 1px 2px
+  );
+  opacity: 0.92;
+  pointer-events: none;
 }
 
 @keyframes bookReturnToShelf {
@@ -1011,7 +1033,34 @@ body.is-book-open {
 /* Responsive Breakpoints */
 @media (max-width: 1024px) {
   .book-row {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 16px;
+    padding-inline: 2px 4px;
+  }
+
+  .book-card {
+    padding: 13px 12px 12px 18px;
+  }
+}
+
+@media (max-width: 899px) {
+  .bookcase {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+  }
+
+  .book-tier,
+  .book-row {
+    display: contents;
+  }
+
+  .bookcase .shelf-ledge {
+    display: none;
+  }
+
+  .bookcase > .book-tier:last-child > .shelf-ledge {
+    display: block;
+    grid-column: 1 / -1;
+    margin-top: 2px;
   }
 }
 
@@ -1044,14 +1093,20 @@ body.is-book-open {
 }
 
 @media (max-width: 640px) {
-  .book-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+  .bookcase {
+    gap: 10px 12px;
+  }
+
+  .shelf-controls {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    gap: 8px 10px;
   }
 
   .book-card {
-    min-height: 196px;
-    padding: 14px 12px 13px 18px;
+    min-height: 152px;
+    padding: 10px 12px 10px 16px;
+    gap: 6px;
   }
 
   .shelf-search {

@@ -27,10 +27,10 @@ export function initHeroSpotlight(heroConfig = {}) {
   const spotCanvas = document.createElement("canvas");
   const spotCtx = spotCanvas.getContext("2d");
 
-  let targetX = 0.64;
-  let targetY = 0.4;
-  let currentX = 0.64;
-  let currentY = 0.4;
+  let targetX = 0.42;
+  let targetY = 0.33;
+  let currentX = 0.42;
+  let currentY = 0.33;
   let hasInteracted = false;
   let rafId = null;
 
@@ -76,8 +76,8 @@ export function initHeroSpotlight(heroConfig = {}) {
     ctx.fillRect(0, 0, w, h);
 
     const isMobile = window.innerWidth < 1024;
-    const posX = isMobile ? 0.56 : 0.68;
-    const posY = isMobile ? 0.18 : 0.22;
+    const posX = isMobile ? 0.5 : 0.68;
+    const posY = isMobile ? 0.08 : 0.22;
 
     if (frontImg.complete && frontImg.naturalWidth > 0) {
       const fr = computeCoverRect(frontImg.naturalWidth, frontImg.naturalHeight, w, h, posX, posY);
@@ -131,8 +131,8 @@ export function initHeroSpotlight(heroConfig = {}) {
     if (!shouldAnimate()) return;
 
     if (!hasInteracted) {
-      targetX = 0.64 + Math.sin(time * 0.0011) * 0.075;
-      targetY = 0.39 + Math.cos(time * 0.00085) * 0.06;
+      targetX = 0.42 + Math.sin(time * 0.0011) * 0.038;
+      targetY = 0.33 + Math.cos(time * 0.00085) * 0.028;
     }
 
     currentX += (targetX - currentX) * 0.14;
@@ -158,8 +158,8 @@ export function initHeroSpotlight(heroConfig = {}) {
   const handlePointerMove = (e) => updatePointer(e.clientX, e.clientY);
   const handlePointerLeave = () => {
     hasInteracted = false;
-    targetX = 0.64;
-    targetY = 0.4;
+    targetX = 0.42;
+    targetY = 0.33;
   };
   const handleTouchMove = (e) => {
     if (e.touches.length) updatePointer(e.touches[0].clientX, e.touches[0].clientY);

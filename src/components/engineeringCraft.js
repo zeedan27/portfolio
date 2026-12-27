@@ -292,7 +292,7 @@ export function reduceCraftState(kind, state, action = {}) {
           item.id === firstLocked.id ? { ...item, stage: 1 } : item
         ),
         blocked: false,
-        guardNotice: `${firstLocked.label} -> ${STAGE_LABELS[1]}`
+        guardNotice: `${firstLocked.label} → ${STAGE_LABELS[1]}`
       };
     }
 
@@ -341,7 +341,7 @@ export function reduceCraftState(kind, state, action = {}) {
         items,
         blocked: false,
         userInteracted: true,
-        guardNotice: `${target.label} -> ${STAGE_LABELS[nextStage]}`
+        guardNotice: `${target.label} → ${STAGE_LABELS[nextStage]}`
       };
     }
 
@@ -355,7 +355,7 @@ export function reduceCraftState(kind, state, action = {}) {
         items,
         blocked: false,
         userInteracted: true,
-        guardNotice: `${target.label} -> ${STAGE_LABELS[nextStage]}`
+        guardNotice: `${target.label} → ${STAGE_LABELS[nextStage]}`
       };
     }
 
@@ -377,7 +377,7 @@ export function reduceCraftState(kind, state, action = {}) {
           items,
           blocked: false,
           userInteracted: true,
-          guardNotice: `${target.label} -> Verified`
+          guardNotice: `${target.label} → Verified`
         };
       }
       return {
@@ -623,7 +623,6 @@ function renderStateBoardPlate(card, state) {
             const stageLabel = columns[stageIdx] || STAGE_LABELS[stageIdx];
             const avatarTone = AVATAR_TONES[rowIdx % AVATAR_TONES.length];
             const initials = deriveInitials(item.label);
-            const dotGlyph = stageIdx === 1 ? "◦" : "•";
             return [
               `<li class="craft-board__row" data-item-stage="${stageIdx}">`,
               `<span class="craft-avatar craft-avatar--${avatarTone}" aria-hidden="true">${escapeHtml(initials)}</span>`,
@@ -632,7 +631,7 @@ function renderStateBoardPlate(card, state) {
               `<span class="craft-board__guard mono">${escapeHtml(item.guard)}</span>`,
               `</span>`,
               `<button type="button" class="craft-board__pill" data-craft-action="cycle-stage" data-craft-id="${escapeHtml(card.id)}" data-item-id="${escapeHtml(item.id)}" data-stage="${stageIdx}" data-craft-control="board-stage-${escapeHtml(item.id)}" title="Click to advance stage; Shift+click Locked to test guard">`,
-              `<span class="craft-board__pill-chip mono"><span aria-hidden="true">${dotGlyph}</span> ${escapeHtml(stageLabel)}</span>`,
+              `<span class="craft-board__pill-chip mono"><span class="craft-board__dot" aria-hidden="true"></span>${escapeHtml(stageLabel)}</span>`,
               `</button>`,
               `</li>`
             ].join("");

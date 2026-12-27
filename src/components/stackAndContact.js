@@ -199,7 +199,7 @@ export function buildClosingMarkup(contact = {}) {
     metaRows.length > 0 ? `<dl class="contact-meta">${metaRows.join("")}</dl>` : "",
     `</div>`,
     profileParts.length > 0
-      ? `<nav class="contact-links mono" aria-label="Profile links">${profileParts.join("")}</nav>`
+      ? `<nav class="contact-links" aria-label="Profile links">${profileParts.join("")}</nav>`
       : ""
   ].join("");
 }

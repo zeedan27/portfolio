@@ -603,3 +603,29 @@ test("scenarioBooks include plain-English glosses for cited technical shorthands
     assert.match(text, pattern, `${bookId} page ${pageNum} ${field} must pair ${term} with a plain-English gloss`);
   }
 });
+
+test("Phase 4 audit and finish-review fixes stay locked", () => {
+  const tokensCss = fs.readFileSync(path.join(rootDir, "src/styles/tokens.css"), "utf8");
+  const bookshelfCss = fs.readFileSync(path.join(rootDir, "src/styles/bookshelf.css"), "utf8");
+  const shelfSrc = fs.readFileSync(path.join(rootDir, "src/components/scenarioBookshelf.js"), "utf8");
+  const craftSrc = fs.readFileSync(path.join(rootDir, "src/components/engineeringCraft.js"), "utf8");
+  const wfSrc = fs.readFileSync(path.join(rootDir, "src/components/workflowCanvas.js"), "utf8");
+
+  assert.ok(!tokensCss.includes("0.01ms !important"), "tokens.css must not kill intentional 110ms reduced-motion crossfades");
+  assert.ok(tokensCss.includes("touch-action: manipulation"), "tokens.css must set touch-action: manipulation");
+  assert.ok(!bookshelfCss.includes("inset 11px 0 0"), "bookshelf.css must avoid detector side-tab inset stripes");
+  assert.ok(!bookshelfCss.includes("6px 0 0 var(--book-ivory)"), "bookshelf.css must avoid hard zero-blur right offset shadow");
+
+  assert.ok(shelfSrc.includes('name="shelf-search"'), "shelf search input must declare name");
+  assert.ok(shelfSrc.includes("Search topic, tool, or story…"), "shelf search placeholder must end with ellipsis");
+  assert.ok(shelfSrc.includes('.replaceAll("->", "→")'), "shelf slips must display typographic arrows");
+  assert.ok(!craftSrc.includes('"•"') && !craftSrc.includes('"◦"'), "craft board must use CSS dots instead of Unicode glyphs");
+  assert.ok(craftSrc.includes("craft-board__dot"), "craft board must render CSS dot span");
+  assert.ok(wfSrc.includes("wf-scroll-hint"), "workflow canvas must provide mobile scroll cue");
+
+  const ragWf = workflowsSection.items.find((wf) => wf.id === "notion-supabase-rag");
+  assert.ok(
+    ragWf.edges.some((e) => e.from === "rag-retrieve" && e.to === "rag-embed"),
+    "notion-supabase-rag must connect rag-retrieve -> rag-embed"
+  );
+});

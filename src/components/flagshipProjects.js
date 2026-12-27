@@ -10,7 +10,7 @@ export function formatProjectLinks(project = {}) {
     );
   } else {
     parts.push(
-      `<span class="project-link project-link--private mono" data-repo-state="private">Private repository</span>`
+      `<span class="project-link project-link--private" data-repo-state="private">Private repository</span>`
     );
   }
 
