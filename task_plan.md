@@ -1,7 +1,7 @@
 # Task Plan — Cycle 03: Portfolio Full Redesign (`Track A + Subphase 1B Full Redesign`)
 
 ## Active Branch: `redesign/cycle-03` (`main` and `dev` untouched)
-## Active Status: **Phase 4 Checkpoint (Complete — Awaiting User Sign-Off Before Phase 5 Plan Expansion)**
+## Active Status: **Phase 5 Plan Expanded (Stop — Awaiting User Confirmation Before Phase 5 Gate 2 Execution)**
 
 ### Context Sync & Cycle 03 Rollover (Completed)
 - [x] Read `scope` protocol (`SKILL.md`, `skills-and-safety.md`, `config-templates.md`, `stack-matrix.md`, `spec-and-convergence.md`, `review-and-quality.md`)
@@ -246,5 +246,54 @@ Capture/stage 6 verified `1200x750` (`16:10`) WebP preview assets (`< 300 KB` ea
 - [x] Run fresh `npm run check` (`PASS`) and `gitleaks detect --source . --redact` (`no leaks found`), ensure local preview server is stopped cleanly, stage named Phase 4 files only (keeping `.impeccable/review/` gitignored), inspect `git diff --staged`, and commit cleanly on `redesign/cycle-03`
 - [x] Log `impeccable-finish-reviewer` verbatim disposition/verdict, `audit.md` `/20` score, `web-design-guidelines` check, `DESIGN.md` + `.impeccable/design.json` summary, and separate `Local Checks` vs. `Target Acceptance` in `progress.md`, update `AGENTS.md`, and **STOP** for explicit user sign-off before Phase 5 Plan Expansion
 
-### Phase 5: Execution & Gate 2 on `redesign/cycle-03` (Placeholder — Plan at Phase 5 Entry)
-- [ ] Run full Gate 2 verification (`npm run check`, `npm audit`, `gitleaks`, adversarial `requesting-code-review`, live branch preview smoke + negative-path checks on `redesign-cycle-03.zesrab.pages.dev`), record `Local Checks` vs. `Target Acceptance`, and stop before any `main` merge
+### Phase 5: Execution — Production Readiness Gate (Gate 2), Branch Preview Verification & Handoff (`redesign/cycle-03`)
+
+#### 5.0 Loaded Phase 5 Skills, Deploy Posture & Scope Constraints
+- **Loaded Phase 5 Skills & References (verified in full via `read_file`):** `scope/SKILL.md` (Phase 5 & Gate 2), `references/caching-and-scaling.md`, `references/skills-and-safety.md` (Deploy Rule & MCP posture), `references/review-and-quality.md` (Guard the Bar, adversarial review + blind pass, `Local Checks` vs. `Target Acceptance`, live negative-path & Co-Pilot split), `requesting-code-review/SKILL.md`, and `wrangler/SKILL.md` (Layer 5/6 Platform Pack).
+- **Deploy Rule & Cloudflare Pages Posture (`skills-and-safety.md` §1):** No `wrangler.jsonc`/`wrangler.toml` exists and none will be added; deploy **only committed code via Git** (`git push origin redesign/cycle-03` -> Cloudflare Pages automatic branch preview `https://redesign-cycle-03.zesrab.pages.dev`). Never use folder-upload CLI/MCP tools (`wrangler pages deploy`, inline MCP file uploads, etc.). Any read-only Cloudflare MCP inspection (if used) disconnects immediately after Phase 5.
+- **Branch Isolation & CI Awareness:** `redesign/cycle-03` is currently `15` commits ahead of `origin/redesign/cycle-03`; `main` (`330c655` -> `https://zesrab.pages.dev`) and `dev` (`f4a2210` -> `https://dev.zesrab.pages.dev`) remain untouched until explicit user merge sign-off after Gate 2. Note that `.github/workflows/check.yml` (`Check & Secret Scan`) triggers on `pull_request` and `push: [main]` (not bare pushes to `redesign/cycle-03`) — keep `.github/workflows/check.yml` untouched (Guard the Bar) and verify green required CI on PR before any `main` merge.
+
+#### 5.1 Local Pre-Push Quality, Security, Dependency & Hygiene Gate (Before `git push`)
+- [ ] Run fresh canonical `npm run check` (`npm test && npm run build`) confirming all `45/45` tests pass and `vite build` produces a clean `dist/` bundle
+- [ ] Run **Guard the Bar** diff audit (`git diff f4a2210..HEAD -- package.json .agents/hooks.json .github/workflows/check.yml .gitignore` empty; zero `.skip`, zero silenced checkers, zero `TODO`/`FIXME`, zero empty `catch` blocks in `src/`)
+- [ ] Run dependency security audit (`npm audit`); verify zero runtime npm dependencies (`vite` dev-only) and resolve or document any High/Critical dev advisory before release
+- [ ] Run full-history secret scan (`gitleaks detect --source . --redact`) -> `0` leaks; verify zero `.env` files exist/tracked, `.env.example` is secret-free, `.gitignore` excludes `.env*` / `.tmp/` / `.taste-skill/` / `*.har` / `cookies.json` / `.worktrees/`, and `dist/` contains zero `.js.map` source maps, zero secrets, and zero local paths (`C:\`, `D:\`, `/Users/`)
+- [ ] Verify **public projection hygiene** (Layer 4/8 static equivalent of field projection): `nudge-win` and `perf-llm-label-audit` enforce `repoUrl: null` with private badges; zero n8n credentials, `instanceId`, or `webhookId` appear anywhere in `src/`, `public/`, or `dist/`
+
+#### 5.2 Final Adversarial Read-Only Code Review + Blind Pass on One-Way Doors (`requesting-code-review` + `review-and-quality.md`)
+- [ ] Dispatch fresh-context, strictly read-only adversarial reviewer (`requesting-code-review` + `references/review-and-quality.md` §§3–4) on the full Cycle 03 diff (`f4a2210..HEAD`) against locked contracts (`AGENTS.md`, `architecture/schemas.md`, `DESIGN.md`, `PRODUCT.md`, `public/_headers`), reporting Spec vs. Standards findings separately with `file:line`, concrete-input trace, claim falsification, Impact Radius, and Guard the Bar check
+- [ ] Dispatch a separate **Blind Pass** (patch only, withholding plan and author framing) focused on one-way-door security & edge surfaces (`public/_headers`, `src/utils/html.js`, `src/main.js`, `index.html`, `.github/workflows/check.yml`)
+- [ ] Remediate any `CRITICAL` / `HIGH` / `Important` findings via TDD (`<= 3` interdiff rounds), re-run fresh `npm run check` + `gitleaks`, and commit named files cleanly on `redesign/cycle-03` before pushing
+
+#### 5.3 Staging Branch Preview Deployment (`redesign/cycle-03` -> Cloudflare Pages — Ask First)
+- [ ] Verify `git status` is clean, `.gitignore` excludes all local/secret artifacts, and obtain explicit user approval before running `git push origin redesign/cycle-03`
+- [ ] Confirm Cloudflare Pages finishes building and serving the new commit on `https://redesign-cycle-03.zesrab.pages.dev` (matching live bundle/content to `HEAD`)
+
+#### 5.4 Live Staging Verification: HTTP Security Perimeter, Caching, Smoke Test & Negative-Path Proof (`https://redesign-cycle-03.zesrab.pages.dev`)
+- [ ] **HTTP Transport & Security Headers (`caching-and-scaling.md` §5):**
+  - Confirm plain `http://redesign-cycle-03.zesrab.pages.dev` redirects to `https://`
+  - Inspect live `/` headers for exact `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Strict-Transport-Security: max-age=2592000`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()`, and `Content-Security-Policy` (`default-src 'self'`, `script-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, **independent check confirming zero `'unsafe-eval'`**)
+  - Confirm zero session cookies emitted (`HttpOnly`/`Secure` cookie attributes `N/A`)
+- [ ] **CDN Caching & Unkeyed Header Cache-Poisoning Guard (`caching-and-scaling.md` §1):**
+  - Confirm `Cache-Control: public, max-age=31536000, immutable` on hashed `/assets/*` JS/CSS bundles, and `must-revalidate` on `/images/*` and `/cv/*`
+  - Probe `https://redesign-cycle-03.zesrab.pages.dev/?__cb=<hex>` with `X-Forwarded-Host: evil.example` confirming `evil.example` is never reflected in response headers or HTML body
+- [ ] **Edge Artifact Exposure & CORS Check (`caching-and-scaling.md` §5):**
+  - Probe direct paths `/.git/HEAD`, `/.git/config`, `/.env`, `/.npmrc`, `/package-lock.json`, `/pnpm-lock.yaml`, `/docker-compose.yml` -> all return `404` or `403` without serving repo/config contents
+  - Probe with `Origin: https://evil.example` -> confirm no arbitrary `Access-Control-Allow-Origin` reflection alongside `Access-Control-Allow-Credentials: true`
+- [ ] **Live End-to-End Negative-Path Failure Proof (`review-and-quality.md` §8):**
+  - Request nonexistent route `https://redesign-cycle-03.zesrab.pages.dev/api/__probe_404` -> verify fail-closed `404` with zero stack traces or server paths and security headers intact
+  - In live isolated `/browser` on `https://redesign-cycle-03.zesrab.pages.dev`, trigger `#stories` zero-match filter (`"zzznomatch"`) -> verify explicit empty-shelf state + working `Show all 10 volumes` reset; confirm `data-bootstrap-errors` is absent on load (fail-loud `src/main.js` `[portfolio:bootstrap]` guard + `tests/interactive.test.mjs` broken-image fallback seam verified)
+- [ ] **Live `/browser` Staging Smoke Test (`Steps -> Explicit Success Criteria -> Cleanup`):**
+  - *Steps:* Open `https://redesign-cycle-03.zesrab.pages.dev` across `1440x900`, `768x1024`, and `390x844`; verify Hero Spotlight canvas + fine-pointer cue, Nav jumps + mobile drawer (`Escape` + focus restore), `#about` 2-col split + Private FYDP badge, `#stories` filter chips + Vol. 01 physical lift / 2-page desktop & 1-page mobile 3D turn / `Escape` return ghost + focus restore, `#projects` `6/6` WebP plates (`200`) + Nudge private badge, `#craft` 4 floating windows + pause/resume toggle, `#workflows` 4 n8n tabs + SVG wires + node inspector + pulse toggle, `#stack` (`21` SVGs + `Playwright/CDP` + `10` archive links) + `#contact`, and direct HTTP `200` on `/cv/Zesrab-Tanjeel-Khan_CV.pdf`, `/robots.txt`, `/sitemap.xml`, `/favicon.svg`, `/images/share.jpg`
+  - *Explicit Success Criteria:* `0` console errors, `0` live CSP violations (confirming Google Fonts, Vite bundles, CSSOM custom properties, and `#workflows` coordinates work cleanly under live Cloudflare Pages `_headers`), `0` failed network requests, `0px` horizontal overflow, `0` Sequential Undo resets
+  - *Cleanup:* Leave isolated browser clean (no persistent remote state mutated)
+
+#### 5.5 Gate 2 Sign-Off Matrix & Pre-`main` Hard Stop
+- [ ] Record all 17 Gate 2 items explicitly in `progress.md` (`PASS` vs. justified `N/A — Deferred in findings.md §2`: Layer 3 DB/RLS/Migrations, Layer 4 Auth/OAuth, Layer 6 Compute/Health probes, Layer 9 Lite Cloudflare DDoS, Payments/Webhooks, Crons/Outbound/AI Guardrails, Co-Pilot Live Hardware Verification), verifying Cost Caps / Commercial ToS / Durable Storage (`ADR-001`: Cloudflare Pages Free `$0`, unlimited static bandwidth, zero overage) and Rollback Readiness (`architecture/maintenance.md` §4 + intact `main` at `330c655`)
+- [ ] Report **`Local Checks` (`PASS | FAIL`)** separately from **`Target Acceptance` (`VERIFIED | FAILED | NOT PERFORMED | N/A`)** in `progress.md`
+- [ ] **HARD STOP BEFORE `main` MERGE:** Present live staging preview (`https://redesign-cycle-03.zesrab.pages.dev`) and full Gate 2 evidence; wait for explicit user approval on whether to keep on `redesign/cycle-03` or promote to production `main` (`https://zesrab.pages.dev`)
+
+#### 5.6 Production Promotion, Maintenance Finalization & Handoff *(Conditional — Only After Explicit User Merge Sign-Off)*
+- [ ] Open PR `redesign/cycle-03 -> main`, confirm GitHub Actions `Check & Secret Scan` (`npm ci && npm run check` + `gitleaks`) passes with zero skipped/cancelled checks, and merge cleanly to `main` (and sync `dev` if requested; never force-push)
+- [ ] Run post-deploy live verification on `https://zesrab.pages.dev/` (HTTP `200`, live CSP/security headers, `/cv/Zesrab-Tanjeel-Khan_CV.pdf`, `/robots.txt`, `/sitemap.xml`, `0` console/CSP errors) against numeric rollback criteria (`> 0` 5xx/404 or CSP/console errors vs. `0` baseline -> instant Cloudflare Pages rollback to `330c655` or `git revert`)
+- [ ] Finalize `architecture/maintenance.md` (verified rollback steps, asset/CV swap, deferred-layer revisit triggers), update `AGENTS.md` (`Current Cycle & Phase: Cycle 03 Complete`), flush final proof in `progress.md`, and recommend `/learn` to persist Cycle 03 learnings

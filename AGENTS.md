@@ -10,7 +10,7 @@ You are the **System Pilot**. Build and evolve a deterministic, self-healing, pr
 - **Tier:** T1 Production (Right-Sized Static / Edge Portfolio)
 - **Stack:** Vite + Modular Vanilla ES6 JavaScript + CSS3 (hosted on Cloudflare Pages `zesrab.pages.dev`)
 - **Core Commands:** check `npm run check` (`check:fast` `npm run check:fast`) | test `npm test` | build `npm run build` | dev `npm run dev` | preview `npm run preview`
-- **Current Cycle & Phase:** Cycle 03 — Phase 4 Complete (Stop — awaiting user sign-off on branch `redesign/cycle-03` before Phase 5 Plan Expansion)
+- **Current Cycle & Phase:** Cycle 03 — Phase 5 Plan Expanded (Stop — awaiting user confirmation before Phase 5 Gate 2 Verification on `redesign/cycle-03`)
 
 ## Precedence Hierarchy
 1. This file (`AGENTS.md`)
