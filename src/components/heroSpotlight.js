@@ -1,20 +1,23 @@
 /**
- * Spotlight Reveal Physics on a single <canvas class="layer"> inside the 100svh hero section.
- * Composites `/images/front.jpg` (top studio portrait) with `/images/back.jpg` (S-07 Tactical Unit HUD)
+ * Spotlight Reveal Physics on a single full-bleed <canvas> inside the hero section.
+ * Composites `/images/front.jpg` (studio portrait) with `/images/back.jpg` (S-07 Tactical Unit HUD)
  * inside a feathered radial flashlight buffer tracked with smooth exponential interpolation (lerp).
  */
 export function initHeroSpotlight(heroConfig = {}) {
   const hero = document.querySelector(".hero--spotlight");
   const canvas = document.getElementById("hero-spotlight-canvas");
-  if (!hero || !canvas) return;
+  if (!hero || !canvas) return () => {};
 
   const ctx = canvas.getContext("2d");
-  if (!ctx) return;
+  if (!ctx) return () => {};
 
-  const prefersReduced =
-    typeof window !== "undefined" &&
-    window.matchMedia &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motionQuery =
+    typeof window !== "undefined" && window.matchMedia
+      ? window.matchMedia("(prefers-reduced-motion: reduce)")
+      : null;
+  let prefersReduced = Boolean(motionQuery && motionQuery.matches);
+  let isHeroVisible = true;
+  let isPageHidden = typeof document !== "undefined" && document.hidden;
 
   const frontImg = new Image();
   const backImg = new Image();
@@ -24,15 +27,15 @@ export function initHeroSpotlight(heroConfig = {}) {
   const spotCanvas = document.createElement("canvas");
   const spotCtx = spotCanvas.getContext("2d");
 
-  let targetX = 0.62;
-  let targetY = 0.4;
-  let currentX = 0.62;
-  let currentY = 0.4;
+  let targetX = 0.42;
+  let targetY = 0.33;
+  let currentX = 0.42;
+  let currentY = 0.33;
   let hasInteracted = false;
   let rafId = null;
 
   function computeCoverRect(imgW, imgH, boxW, boxH, posX = 0.68, posY = 0.22) {
-    if (!imgW || !imgH || !boxW || !boxH) return { sx: 0, sy: 0, sw: 0, sh: 0 };
+    if (!imgW || !imgH || !boxW || !boxH) return { dx: 0, dy: 0, dw: 0, dh: 0 };
     const imgRatio = imgW / imgH;
     const boxRatio = boxW / boxH;
     let drawW;
@@ -69,12 +72,12 @@ export function initHeroSpotlight(heroConfig = {}) {
     if (!w || !h) return;
 
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "#0a0d14";
+    ctx.fillStyle = "#080d0e";
     ctx.fillRect(0, 0, w, h);
 
     const isMobile = window.innerWidth < 1024;
-    const posX = isMobile ? 0.56 : 0.68;
-    const posY = isMobile ? 0.18 : 0.22;
+    const posX = isMobile ? 0.5 : 0.68;
+    const posY = isMobile ? 0.08 : 0.22;
 
     if (frontImg.complete && frontImg.naturalWidth > 0) {
       const fr = computeCoverRect(frontImg.naturalWidth, frontImg.naturalHeight, w, h, posX, posY);
@@ -106,10 +109,30 @@ export function initHeroSpotlight(heroConfig = {}) {
     }
   }
 
+  function shouldAnimate() {
+    return !prefersReduced && isHeroVisible && !isPageHidden;
+  }
+
+  function startLoop() {
+    if (!rafId && shouldAnimate()) {
+      rafId = window.requestAnimationFrame(step);
+    }
+  }
+
+  function stopLoop() {
+    if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
   const step = (time) => {
-    if (!hasInteracted && !prefersReduced) {
-      targetX = 0.62 + Math.sin(time * 0.0011) * 0.075;
-      targetY = 0.39 + Math.cos(time * 0.00085) * 0.06;
+    rafId = null;
+    if (!shouldAnimate()) return;
+
+    if (!hasInteracted) {
+      targetX = 0.42 + Math.sin(time * 0.0011) * 0.038;
+      targetY = 0.33 + Math.cos(time * 0.00085) * 0.028;
     }
 
     currentX += (targetX - currentX) * 0.14;
@@ -132,31 +155,67 @@ export function initHeroSpotlight(heroConfig = {}) {
     }
   };
 
-  hero.addEventListener("pointermove", (e) => updatePointer(e.clientX, e.clientY), { passive: true });
-  hero.addEventListener("pointerleave", () => {
+  const handlePointerMove = (e) => updatePointer(e.clientX, e.clientY);
+  const handlePointerLeave = () => {
     hasInteracted = false;
-    targetX = 0.62;
-    targetY = 0.4;
-  }, { passive: true });
-  hero.addEventListener(
-    "touchmove",
-    (e) => {
-      if (e.touches.length) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
-    },
-    { passive: true }
-  );
+    targetX = 0.42;
+    targetY = 0.33;
+  };
+  const handleTouchMove = (e) => {
+    if (e.touches.length) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+  };
 
+  const handleVisibilityChange = () => {
+    isPageHidden = document.hidden;
+    if (shouldAnimate()) startLoop();
+    else stopLoop();
+  };
+
+  const handleMotionChange = (e) => {
+    prefersReduced = e.matches;
+    if (shouldAnimate()) startLoop();
+    else stopLoop();
+  };
+
+  let observer = null;
+  if (typeof IntersectionObserver !== "undefined") {
+    observer = new IntersectionObserver(
+      (entries) => {
+        isHeroVisible = entries.some((entry) => entry.isIntersecting);
+        if (shouldAnimate()) startLoop();
+        else stopLoop();
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(hero);
+  }
+
+  hero.addEventListener("pointermove", handlePointerMove, { passive: true });
+  hero.addEventListener("pointerleave", handlePointerLeave, { passive: true });
+  hero.addEventListener("touchmove", handleTouchMove, { passive: true });
   frontImg.addEventListener("load", resize);
   backImg.addEventListener("load", renderFrame);
   window.addEventListener("resize", resize);
-
-  resize();
-  if (!prefersReduced) {
-    rafId = window.requestAnimationFrame(step);
+  document.addEventListener("visibilitychange", handleVisibilityChange);
+  if (motionQuery && motionQuery.addEventListener) {
+    motionQuery.addEventListener("change", handleMotionChange);
   }
 
+  resize();
+  startLoop();
+
   return () => {
-    if (rafId) window.cancelAnimationFrame(rafId);
+    stopLoop();
+    if (observer) observer.disconnect();
+    hero.removeEventListener("pointermove", handlePointerMove);
+    hero.removeEventListener("pointerleave", handlePointerLeave);
+    hero.removeEventListener("touchmove", handleTouchMove);
+    frontImg.removeEventListener("load", resize);
+    backImg.removeEventListener("load", renderFrame);
     window.removeEventListener("resize", resize);
+    document.removeEventListener("visibilitychange", handleVisibilityChange);
+    if (motionQuery && motionQuery.removeEventListener) {
+      motionQuery.removeEventListener("change", handleMotionChange);
+    }
   };
 }

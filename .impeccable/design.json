@@ -1,0 +1,434 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-27T04:18:00Z",
+  "title": "Design System: Tactile Bookbinder's Press",
+  "extensions": {
+    "colorMeta": {
+      "vermilion-ember": {
+        "role": "primary",
+        "displayName": "Vermilion Ember",
+        "canonical": "oklch(57.8% 0.165 33.5)",
+        "tonalRamp": ["#260000", "#510800", "#851800", "#b4381e", "#d8644b", "#ef917c", "#fbc1b4", "#ffe9e4"]
+      },
+      "vermilion-cta": {
+        "role": "primary",
+        "displayName": "Vermilion CTA",
+        "canonical": "oklch(53.7% 0.160 33.2)",
+        "tonalRamp": ["#260100", "#510800", "#851800", "#b23a22", "#d6664e", "#ed927e", "#fac2b5", "#ffe9e4"]
+      },
+      "vermilion-hover": {
+        "role": "primary",
+        "displayName": "Vermilion Hover",
+        "canonical": "oklch(48.1% 0.145 33.1)",
+        "tonalRamp": ["#240300", "#4f0d02", "#80210d", "#ac412c", "#d06a55", "#e89583", "#f6c3b8", "#ffe9e4"]
+      },
+      "cyan-telemetry": {
+        "role": "secondary",
+        "displayName": "Cyan Telemetry",
+        "canonical": "oklch(71.7% 0.110 209.7)",
+        "tonalRamp": ["#001317", "#002f36", "#00525c", "#007785", "#289dae", "#6ebcc9", "#afdae2", "#e0f2f6"]
+      },
+      "cobalt-drafting": {
+        "role": "secondary",
+        "displayName": "Cobalt Drafting",
+        "canonical": "oklch(48.8% 0.217 264.4)",
+        "tonalRamp": ["#010736", "#031a70", "#0c34b1", "#2559e3", "#4f84ff", "#85acff", "#bbd1ff", "#e7efff"]
+      },
+      "cobalt-deep": {
+        "role": "secondary",
+        "displayName": "Cobalt Deep",
+        "canonical": "oklch(40.8% 0.178 264.5)",
+        "tonalRamp": ["#020b2f", "#092063", "#193c9e", "#335fce", "#5986ef", "#85acff", "#bbd1ff", "#e7efff"]
+      },
+      "void-ground": {
+        "role": "neutral",
+        "displayName": "Void Ground",
+        "canonical": "oklch(15.4% 0.008 210.8)",
+        "tonalRamp": ["#0e1010", "#262a2a", "#43494a", "#646a6c", "#878d8f", "#aaafb0", "#ced2d2", "#edefef"]
+      },
+      "press-ground": {
+        "role": "neutral",
+        "displayName": "Press Ground",
+        "canonical": "oklch(19.7% 0.011 163.6)",
+        "tonalRamp": ["#0e100f", "#262a28", "#434946", "#646b67", "#878e8a", "#aaafac", "#ced2d0", "#edefee"]
+      },
+      "press-surface": {
+        "role": "neutral",
+        "displayName": "Press Surface",
+        "canonical": "oklch(23.7% 0.015 166.2)",
+        "tonalRamp": ["#0d100f", "#242b28", "#414a46", "#616c67", "#858f8a", "#a8b0ac", "#cdd2d0", "#edefee"]
+      },
+      "ink-light": {
+        "role": "neutral",
+        "displayName": "Ink Light",
+        "canonical": "oklch(96.7% 0.011 89.7)",
+        "tonalRamp": ["#100f0d", "#2a2925", "#4a4842", "#6b6962", "#8e8c85", "#b0aea8", "#d2d1ce", "#efeeed"]
+      },
+      "muted-light": {
+        "role": "neutral",
+        "displayName": "Muted Light",
+        "canonical": "oklch(71.2% 0.020 160.9)",
+        "tonalRamp": ["#0c110e", "#232b27", "#404b44", "#606d65", "#839089", "#a7b1ab", "#cdd3cf", "#ecefee"]
+      },
+      "paper-ground": {
+        "role": "neutral",
+        "displayName": "Paper Ground",
+        "canonical": "oklch(95.3% 0.013 86.8)",
+        "tonalRamp": ["#100f0d", "#2b2924", "#4a4741", "#6c6961", "#8f8c84", "#b0aea8", "#d2d1cd", "#efeeed"]
+      },
+      "paper-surface": {
+        "role": "neutral",
+        "displayName": "Paper Surface",
+        "canonical": "oklch(97.7% 0.010 87.5)",
+        "tonalRamp": ["#100f0d", "#2a2925", "#4a4742", "#6b6963", "#8e8c86", "#b0aea9", "#d2d1ce", "#efeeed"]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink Dark",
+        "canonical": "oklch(20.7% 0.010 159.1)",
+        "tonalRamp": ["#0e100f", "#262a28", "#444946", "#646b67", "#888e8a", "#aaafac", "#cfd2d0", "#edefee"]
+      },
+      "muted-dark": {
+        "role": "neutral",
+        "displayName": "Muted Dark",
+        "canonical": "oklch(43.9% 0.015 164.2)",
+        "tonalRamp": ["#0d100f", "#242b27", "#414a46", "#616c67", "#858f8a", "#a8b0ac", "#cdd2d0", "#edefee"]
+      },
+      "book-ivory": {
+        "role": "neutral",
+        "displayName": "Book Ivory",
+        "canonical": "oklch(96.7% 0.011 89.7)",
+        "tonalRamp": ["#100f0d", "#2a2925", "#4a4842", "#6b6962", "#8e8c85", "#b0aea8", "#d2d1ce", "#efeeed"]
+      },
+      "book-ink": {
+        "role": "neutral",
+        "displayName": "Book Ink",
+        "canonical": "oklch(22.3% 0.011 163.8)",
+        "tonalRamp": ["#0e100f", "#262a28", "#434946", "#646b67", "#878e8a", "#aaafac", "#ced2d0", "#edefee"]
+      },
+      "book-forest": {
+        "role": "tertiary",
+        "displayName": "Cloth Forest",
+        "canonical": "oklch(43.1% 0.067 173.8)",
+        "tonalRamp": ["#02130e", "#0a3027", "#1c5345", "#3b7666", "#639989", "#8fb8ab", "#bfd7cf", "#e7f1ee"]
+      },
+      "book-cobalt": {
+        "role": "tertiary",
+        "displayName": "Cloth Cobalt",
+        "canonical": "oklch(48.8% 0.217 264.4)",
+        "tonalRamp": ["#010736", "#031a70", "#0c34b1", "#2559e3", "#4f84ff", "#85acff", "#bbd1ff", "#e7efff"]
+      },
+      "book-oxblood": {
+        "role": "tertiary",
+        "displayName": "Cloth Oxblood",
+        "canonical": "oklch(41.3% 0.118 29.2)",
+        "tonalRamp": ["#210503", "#49150f", "#772b23", "#a24b3f", "#c57165", "#df9a8f", "#f0c6be", "#fdeae6"]
+      },
+      "book-ochre": {
+        "role": "tertiary",
+        "displayName": "Cloth Ochre",
+        "canonical": "oklch(52.4% 0.096 75.1)",
+        "tonalRamp": ["#190c00", "#3a2400", "#624000", "#89601e", "#ac844c", "#c8a87d", "#e1ceb4", "#f5ede2"]
+      },
+      "book-slate": {
+        "role": "tertiary",
+        "displayName": "Cloth Slate",
+        "canonical": "oklch(34.5% 0.037 249.0)",
+        "tonalRamp": ["#0a1016", "#1f2a35", "#39495a", "#596b7e", "#7d8ea1", "#a1b0bf", "#c9d2db", "#ebeff3"]
+      },
+      "book-indigo": {
+        "role": "tertiary",
+        "displayName": "Cloth Indigo",
+        "canonical": "oklch(35.9% 0.135 278.7)",
+        "tonalRamp": ["#0b0b27", "#212155", "#3b3c89", "#595db5", "#7c83d6", "#a0a8eb", "#c8cef7", "#eaedff"]
+      },
+      "book-plum": {
+        "role": "tertiary",
+        "displayName": "Cloth Plum",
+        "canonical": "oklch(37.6% 0.089 323.9)",
+        "tonalRamp": ["#170919", "#371e3a", "#5d3761", "#825686", "#a57ba9", "#c3a1c5", "#dec9df", "#f4ebf5"]
+      },
+      "book-teal": {
+        "role": "tertiary",
+        "displayName": "Cloth Teal",
+        "canonical": "oklch(44.2% 0.068 202.0)",
+        "tonalRamp": ["#001315", "#022f33", "#105156", "#31757a", "#5c989c", "#8ab8bb", "#bcd7d9", "#e6f1f2"]
+      },
+      "book-sage": {
+        "role": "tertiary",
+        "displayName": "Cloth Sage",
+        "canonical": "oklch(45.0% 0.055 149.8)",
+        "tonalRamp": ["#08120a", "#1b2e1f", "#344f39", "#527258", "#77957c", "#9db5a1", "#c7d5c9", "#eaf0eb"]
+      },
+      "book-obsidian": {
+        "role": "tertiary",
+        "displayName": "Cloth Obsidian",
+        "canonical": "oklch(25.4% 0.014 253.1)",
+        "tonalRamp": ["#0e1012", "#26292d", "#43484e", "#646a71", "#878d94", "#aaaeb4", "#ced1d5", "#edeef0"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero h1 headline only, rendered in Bricolage Grotesque 700 with tight negative tracking."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Major band section headings across alternating dark press and warm paper rooms."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Flagship project plate headings, research dossier title, craft headlines, and book spread headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Plain-English reading prose inside sections and 2-page archival ivory book spreads (54ch to 72ch measure)."
+      },
+      "label": {
+        "displayName": "Label / Mono",
+        "purpose": "Tabular indices, provenance slips, academic credentials, status badges, code diffs, and workflow node metadata."
+      }
+    },
+    "shadows": [
+      {
+        "name": "book-rest",
+        "value": "0 14px 24px rgba(0, 0, 0, 0.42)",
+        "purpose": "Seats each woven-cloth volume above its timber shelf ledge."
+      },
+      {
+        "name": "book-lift",
+        "value": "0 20px 30px rgba(0, 0, 0, 0.54)",
+        "purpose": "Elevates a hovered hardcover book -4px along the Y axis."
+      },
+      {
+        "name": "book-well",
+        "value": "inset 0 4px 12px rgba(0, 0, 0, 0.55)",
+        "purpose": "Recessed empty slot left behind when a volume lifts open off the shelf."
+      },
+      {
+        "name": "shelf-ledge",
+        "value": "0 8px 18px rgba(0, 0, 0, 0.52)",
+        "purpose": "Anchors the bevelled walnut timber shelf ledge beneath book rows."
+      },
+      {
+        "name": "book-cover-flap",
+        "value": "0 20px 42px rgba(0, 0, 0, 0.45)",
+        "purpose": "Casts depth beneath the swinging hardcover cover flap during opening."
+      },
+      {
+        "name": "book-turn-leaf",
+        "value": "0 18px 34px rgba(17, 23, 20, 0.24)",
+        "purpose": "Directional paper shadow on double-sided 3D turning leaves."
+      },
+      {
+        "name": "craft-window",
+        "value": "0 24px 48px -12px rgba(7, 12, 10, 0.58), 0 8px 18px -6px rgba(7, 12, 10, 0.36), inset 0 1px 0 rgba(247, 244, 236, 0.14)",
+        "purpose": "Floats deep-forest obsidian IDE and terminal windows above luminous studio plates."
+      },
+      {
+        "name": "workflow-node-active",
+        "value": "0 0 0 2px rgba(29, 78, 216, 0.22)",
+        "purpose": "Drafting selection halo around the actively inspected n8n canvas node."
+      },
+      {
+        "name": "spotlight-cue-glow",
+        "value": "0 0 8px rgba(56, 182, 201, 0.55)",
+        "purpose": "Tiny desktop cue indicator hinting pointer-tracked S-07 HUD spotlight reveal."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-press",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Primary bookbinder press curve across buttons, shelf lifts, hovers, and state transitions."
+      },
+      {
+        "name": "book-lift-from-shelf",
+        "value": "420ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Lifts selected hardcover volume from its shelf slot into the centered modal dialog."
+      },
+      {
+        "name": "book-cover-swing",
+        "value": "520ms cubic-bezier(0.32, 0.08, 0.18, 1)",
+        "purpose": "Swings the hardcover flap open on desktop (480ms single-page on mobile)."
+      },
+      {
+        "name": "book-leaf-turn",
+        "value": "480ms cubic-bezier(0.32, 0.08, 0.18, 1)",
+        "purpose": "Double-sided rotateY page flip across ivory spread (440ms on mobile)."
+      },
+      {
+        "name": "book-return-ghost",
+        "value": "300ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Closes and returns the ghosted hardcover volume into its recessed shelf slot."
+      },
+      {
+        "name": "spotlight-lerp",
+        "value": "0.14 factor per frame (60fps RAF)",
+        "purpose": "Feathered radial flashlight tracking between front.jpg and back.jpg inside hero canvas."
+      },
+      {
+        "name": "wf-wire-flow",
+        "value": "1.8s linear infinite",
+        "purpose": "Dashed cobalt execution pulse traveling along cubic-bezier n8n wires."
+      },
+      {
+        "name": "reduced-motion-crossfade",
+        "value": "110ms linear",
+        "purpose": "Component-scoped opacity crossfade preserved under prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      { "name": "tablet", "value": "1024px" },
+      { "name": "cards-stack", "value": "960px" },
+      { "name": "stack-rows", "value": "900px" },
+      { "name": "shelf-two-col", "value": "899px" },
+      { "name": "contact-stack", "value": "820px" },
+      { "name": "mobile-nav-spread", "value": "767px" },
+      { "name": "mobile-rhythm", "value": "640px" },
+      { "name": "craft-compact", "value": "560px" },
+      { "name": "narrow-meta", "value": "480px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "WCAG AA vermilion CTA used for Download CV, shelf reset, and open-book Close.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">Download CV</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 11px 22px; border: 1px solid transparent; border-radius: var(--radius-sm, 3px); background-color: var(--accent-vermilion-cta, #b84028); color: var(--ink-light, #f7f4ec); font-family: var(--font-display, 'Bricolage Grotesque', system-ui, sans-serif); font-size: 0.9375rem; font-weight: 600; line-height: 1.1; cursor: pointer; touch-action: manipulation; transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-primary:hover { background-color: var(--accent-vermilion-hover, #9f3520); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent-cyan, #38b6c9); outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Hairline ghost action paired beside the primary vermilion CTA on dark press or void surfaces.",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\">Open Bookshelf</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 11px 22px; border: 1px solid rgba(247, 244, 236, 0.34); border-radius: var(--radius-sm, 3px); background-color: transparent; color: var(--ink-light, #f7f4ec); font-family: var(--font-display, 'Bricolage Grotesque', system-ui, sans-serif); font-size: 0.9375rem; font-weight: 600; line-height: 1.1; cursor: pointer; touch-action: manipulation; transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-secondary:hover { background-color: rgba(247, 244, 236, 0.08); border-color: rgba(247, 244, 236, 0.58); } .ds-btn-secondary:active { transform: translateY(1px); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--accent-cyan, #38b6c9); outline-offset: 3px; }"
+    },
+    {
+      "name": "Shelf Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip-filter",
+      "description": "Capsule category filter pill toggling between press surface and active vermilion fill.",
+      "html": "<div class=\"ds-chip-row\"><button type=\"button\" class=\"ds-chip\" aria-pressed=\"true\">All 10</button><button type=\"button\" class=\"ds-chip\" aria-pressed=\"false\">Systems &amp; AI (4)</button></div>",
+      "css": ".ds-chip-row { display: inline-flex; flex-wrap: wrap; gap: 8px; } .ds-chip { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(247, 244, 236, 0.36); background-color: var(--surface-press, #18211d); color: var(--ink-light, #f7f4ec); font-family: var(--font-body, 'Schibsted Grotesk', system-ui, sans-serif); font-size: 0.78rem; font-weight: 500; cursor: pointer; touch-action: manipulation; transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-chip:hover { border-color: rgba(247, 244, 236, 0.62); } .ds-chip[aria-pressed=\"true\"] { background-color: var(--accent-vermilion-cta, #b84028); border-color: var(--accent-vermilion-cta, #b84028); color: var(--ink-light, #f7f4ec); } .ds-chip:focus-visible { outline: 2px solid var(--accent-cyan, #38b6c9); outline-offset: 3px; }"
+    },
+    {
+      "name": "Shelf Search Field",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Recessed dark search field with inline SVG magnifier and cyan focus ring.",
+      "html": "<label class=\"ds-search\"><svg class=\"ds-search__icon\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><circle cx=\"7\" cy=\"7\" r=\"4.5\" stroke=\"currentColor\" stroke-width=\"1.5\"/><path d=\"M10.5 10.5L13.5 13.5\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg><input class=\"ds-search__input\" type=\"search\" name=\"shelf-search\" placeholder=\"Search topic, tool, or story…\" aria-label=\"Search story volumes\"></label>",
+      "css": ".ds-search { position: relative; display: flex; align-items: center; max-width: 320px; width: 100%; } .ds-search__icon { position: absolute; left: 12px; color: var(--muted-light, #98a69e); pointer-events: none; } .ds-search__input { width: 100%; min-height: 44px; padding: 8px 14px 8px 36px; border-radius: var(--radius-md, 6px); border: 1px solid rgba(247, 244, 236, 0.36); background-color: #0e1411; color: var(--ink-light, #f7f4ec); font-family: var(--font-body, 'Schibsted Grotesk', system-ui, sans-serif); font-size: 0.9rem; transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-search__input::placeholder { color: var(--muted-light, #98a69e); } .ds-search__input:hover { border-color: rgba(247, 244, 236, 0.62); } .ds-search__input:focus-visible { outline: 2px solid var(--accent-cyan, #38b6c9); outline-offset: 3px; }"
+    },
+    {
+      "name": "Press Navigation Bar",
+      "kind": "nav",
+      "refersTo": "nav-bar",
+      "description": "Slim 68px frosted void header with ZK vermilion-dot press mark, section links, and mobile menu toggle.",
+      "html": "<header class=\"ds-nav\"><div class=\"ds-nav__bar\"><a class=\"ds-nav__brand\" href=\"#top\"><span class=\"ds-nav__mark\" aria-hidden=\"true\">ZK</span><span>Zesrab Khan</span></a><nav class=\"ds-nav__links\" aria-label=\"Primary\"><a class=\"ds-nav__link\" href=\"#about\">About</a><a class=\"ds-nav__link\" href=\"#stories\">Stories</a><a class=\"ds-nav__link\" href=\"#projects\">Projects</a></nav><button type=\"button\" class=\"ds-nav__toggle\" aria-label=\"Open navigation menu\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M3 6h14M3 10h14M3 14h14\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg></button></div></header>",
+      "css": ".ds-nav { height: 68px; background-color: rgba(8, 13, 14, 0.84); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(247, 244, 236, 0.14); color: var(--ink-light, #f7f4ec); font-family: var(--font-body, 'Schibsted Grotesk', system-ui, sans-serif); } .ds-nav__bar { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-inline: 24px; } .ds-nav__brand { display: inline-flex; align-items: center; gap: 11px; min-height: 44px; text-decoration: none; color: inherit; font-family: var(--font-display, 'Bricolage Grotesque', system-ui, sans-serif); font-weight: 600; font-size: 1rem; letter-spacing: -0.015em; } .ds-nav__mark { position: relative; width: 26px; height: 26px; border-radius: 3px; background-color: var(--ink-light, #f7f4ec); color: var(--ground-press, #111714); display: grid; place-items: center; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.6875rem; font-weight: 700; } .ds-nav__mark::after { content: ''; position: absolute; top: 3px; right: 3px; width: 4px; height: 4px; border-radius: 50%; background-color: var(--accent-vermilion, #c84b31); } .ds-nav__links { display: flex; align-items: center; gap: 24px; } .ds-nav__link { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9rem; font-weight: 500; color: var(--muted-light, #98a69e); text-decoration: none; transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-nav__link:hover { color: var(--ink-light, #f7f4ec); } .ds-nav__link:focus-visible, .ds-nav__brand:focus-visible, .ds-nav__toggle:focus-visible { outline: 2px solid var(--accent-cyan, #38b6c9); outline-offset: 3px; } .ds-nav__toggle { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid rgba(247, 244, 236, 0.14); border-radius: 3px; background: transparent; color: var(--ink-light, #f7f4ec); cursor: pointer; }"
+    },
+    {
+      "name": "Clothbound Scenario Book",
+      "kind": "card",
+      "refersTo": "book-cover",
+      "description": "Woven-cloth hardcover volume with spine crease, cream right page stack, and geometric SVG emblem.",
+      "html": "<button type=\"button\" class=\"ds-book\"><span class=\"ds-book__slip\">Systems &amp; AI · Vol. 05</span><svg class=\"ds-book__emblem\" width=\"48\" height=\"26\" viewBox=\"0 0 48 26\" fill=\"none\" aria-hidden=\"true\"><rect x=\"3\" y=\"6\" width=\"21\" height=\"14\" rx=\"1.5\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"27\" y=\"4\" width=\"18\" height=\"12\" rx=\"1.5\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"10\" y1=\"23\" x2=\"17\" y2=\"23\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\"/></svg><span class=\"ds-book__title\">Seeing Every Monitor Without Mirroring Yourself</span><span class=\"ds-book__imprint\">Nudge for Windows</span></button>",
+      "css": ".ds-book { position: relative; width: 210px; min-height: 214px; padding: 16px 16px 15px 22px; border: 0; border-radius: 3px 6px 2px 2px; background-color: #1f5c4d; background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0.14) 5px, rgba(255, 255, 255, 0.13) 8px, rgba(255, 255, 255, 0.04) 13px, rgba(0, 0, 0, 0) 20px), linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.28) 100%), repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0 1px, transparent 1px 3px); color: var(--ink-light, #f7f4ec); text-align: left; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; cursor: pointer; overflow: hidden; box-shadow: 0 14px 24px rgba(0, 0, 0, 0.42); transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-book::after { content: ''; position: absolute; top: 2px; bottom: 2px; right: 0; width: 5px; border-radius: 0 4px 2px 0; background-image: repeating-linear-gradient(90deg, #f7f4ec 0 1px, #dfd8c9 1px 2px); opacity: 0.92; pointer-events: none; } .ds-book:hover { transform: translateY(-4px); box-shadow: 0 20px 30px rgba(0, 0, 0, 0.54); } .ds-book:focus-visible { outline: 2px solid var(--accent-cyan, #38b6c9); outline-offset: 3px; } .ds-book__slip { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase; color: rgba(247, 244, 236, 0.92); font-variant-numeric: tabular-nums; } .ds-book__emblem { color: rgba(247, 244, 236, 0.9); } .ds-book__title { font-family: var(--font-display, 'Bricolage Grotesque', system-ui, sans-serif); font-size: 0.98rem; font-weight: 700; line-height: 1.22; letter-spacing: -0.015em; } .ds-book__imprint { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.68rem; color: rgba(247, 244, 236, 0.86); }"
+    },
+    {
+      "name": "Exhibition Project Plate",
+      "kind": "card",
+      "refersTo": "project-plate",
+      "description": "Flat archival paper card framing flagship UI plates, role badge, stack chips, and hairline links.",
+      "html": "<article class=\"ds-plate\"><div class=\"ds-plate__head\"><h3 class=\"ds-plate__title\">Bedlam</h3><span class=\"ds-plate__role\">Team of 3 · Lead</span></div><p class=\"ds-plate__desc\">Social alarm clock pairing Kotlin AlarmManager guarantees with Supabase RLS wake verification.</p><div class=\"ds-plate__stack\"><span class=\"ds-plate__chip\">Kotlin</span><span class=\"ds-plate__chip\">Supabase</span></div><div class=\"ds-plate__links\"><a class=\"ds-plate__link\" href=\"#projects\">Source code</a><a class=\"ds-plate__link ds-plate__link--live\" href=\"#projects\">Live app</a></div></article>",
+      "css": ".ds-plate { max-width: 360px; padding: 20px 22px 22px; border-radius: 12px; border: 1px solid rgba(20, 25, 22, 0.14); background-color: var(--surface-paper, #faf7f0); color: var(--ink-dark, #141916); display: flex; flex-direction: column; gap: 10px; font-family: var(--font-body, 'Schibsted Grotesk', system-ui, sans-serif); transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-plate:hover { border-color: rgba(20, 25, 22, 0.34); transform: translateY(-2px); } .ds-plate__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; } .ds-plate__title { margin: 0; font-family: var(--font-display, 'Bricolage Grotesque', system-ui, sans-serif); font-size: 1.3rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.18; } .ds-plate__role { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.72rem; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(20, 25, 22, 0.14); background-color: var(--ground-paper, #f3efe6); color: var(--muted-dark, #4b5550); } .ds-plate__desc { margin: 0; font-size: 0.92rem; color: var(--muted-dark, #4b5550); line-height: 1.56; } .ds-plate__stack { display: flex; flex-wrap: wrap; gap: 6px; } .ds-plate__chip { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.72rem; padding: 3px 8px; border-radius: 4px; border: 1px solid rgba(20, 25, 22, 0.14); background-color: var(--ground-paper, #f3efe6); color: var(--ink-dark, #141916); } .ds-plate__links { display: flex; gap: 18px; padding-top: 12px; border-top: 1px solid rgba(20, 25, 22, 0.14); } .ds-plate__link { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--font-display, 'Bricolage Grotesque', system-ui, sans-serif); font-size: 0.9rem; font-weight: 600; color: var(--ink-dark, #141916); text-decoration: underline; text-decoration-color: rgba(20, 25, 22, 0.35); text-underline-offset: 4px; } .ds-plate__link:hover { color: var(--accent-cobalt, #1d4ed8); text-decoration-color: var(--accent-cobalt, #1d4ed8); } .ds-plate__link--live { color: #9f3520; text-decoration-color: rgba(159, 53, 32, 0.45); } .ds-plate__link--live:hover { color: #7c2616; text-decoration-color: #7c2616; } .ds-plate__link:focus-visible { outline: 2px solid var(--accent-cobalt, #1d4ed8); outline-offset: 3px; }"
+    },
+    {
+      "name": "n8n Schematic Node",
+      "kind": "custom",
+      "refersTo": "workflow-node",
+      "description": "Interactive dotted-drafting canvas node with kind-coded icon square and cobalt active ring.",
+      "html": "<button type=\"button\" class=\"ds-wf-node\" aria-pressed=\"true\"><span class=\"ds-wf-node__icon\" aria-hidden=\"true\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\"><path d=\"M8 2L13 5V11L8 14L3 11V5L8 2Z\" stroke=\"#1d4ed8\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><circle cx=\"8\" cy=\"8\" r=\"1.6\" fill=\"#1d4ed8\"/></svg></span><span class=\"ds-wf-node__body\"><span class=\"ds-wf-node__label\">RAG Retriever</span><span class=\"ds-wf-node__sub\">pgvector · top-k</span></span></button>",
+      "css": ".ds-wf-node { width: 176px; height: 76px; padding: 10px 11px; border-radius: 8px; border: 1px solid rgba(20, 25, 22, 0.5); background-color: var(--surface-paper, #faf7f0); color: var(--ink-dark, #141916); display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 9px; text-align: left; cursor: pointer; touch-action: manipulation; transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-wf-node:hover { border-color: rgba(20, 25, 22, 0.56); transform: translateY(-1px); } .ds-wf-node[aria-pressed=\"true\"] { border-color: var(--accent-cobalt, #1d4ed8); background-color: #f0f4ff; box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.22); } .ds-wf-node:focus-visible { outline: 2px solid var(--accent-cobalt, #1d4ed8); outline-offset: 3px; } .ds-wf-node__icon { width: 32px; height: 32px; border-radius: 6px; border: 1px solid rgba(29, 78, 216, 0.3); background-color: rgba(29, 78, 216, 0.1); display: grid; place-items: center; } .ds-wf-node__body { min-width: 0; display: grid; gap: 2px; } .ds-wf-node__label { font-family: var(--font-display, 'Bricolage Grotesque', system-ui, sans-serif); font-size: 0.82rem; font-weight: 700; line-height: 1.18; color: var(--ink-dark, #141916); } .ds-wf-node__sub { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.7rem; color: var(--muted-dark, #4b5550); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Independent Monograph Press",
+    "overview": "Tactile Bookbinder's Press replaces generic dark-neon developer templates with the physical poise of an independent technical bookbinder and drafting studio. The page alternates deliberately between deep teal-charcoal void (#080d0e) and hunter-slate press rooms (#111714 / #18211d), balanced against warm archival drafting paper (#f3efe6 / #faf7f0) and bright ivory two-page spreads (#f7f4ec). High-craft photography, woven-cloth book covers, crisp hairline rules, studio exhibition plates, and dotted schematic canvases act as one cohesive physical system.\n\nThe tone is quiet, grounded, and technically literate. Every interactive mechanism earns its place as a tangible material metaphor: a feathered radial spotlight sweeping across real portrait photography (front.jpg to back.jpg), hardcover cloth volumes lifting off timber ledges to flip double-sided 3D leaves, luminous studio plates framing live skill-proof software chrome, and a dotted archival drafting surface wiring sanitized n8n node blueprints. No fake terminal-green clichés, glowing neon SaaS borders, or decorative em-dashes intrude on the page.\n\nThis document carbonizes the live Cycle 03 build (seed:739556f286bf8e9c, code-led). Where implementation departed from the early Subphase 1B seed for accessibility, the built stylesheet governs: the decorative vermilion accent (#c84b31) stays reserved for small marks and hairline accents, while interactive primary buttons shifted to deeper WCAG AA vermilion (#b84028, hover #9f3520) rather than the seed's lighter #d9532f hover stop.",
+    "keyCharacteristics": [
+      "Strict dark/paper band alternation preventing dark-on-dark monotony (void hero -> paper about -> press bookshelf -> paper projects -> press craft -> paper workflows & stack -> press contact).",
+      "Vermilion ember reserved strictly for primary CTAs, brand mark dots, active filter pills, and trigger accents, paired with cool cyan-teal telemetry on dark bands and drafting cobalt on paper bands.",
+      "Three distinct typographic voices: Bricolage Grotesque for monumental display and section titles, Schibsted Grotesk for comfortable plain-English reading prose, and JetBrains Mono with tabular-nums for provenance slips, telemetry, page numbers, and schematic labels.",
+      "Physical motion language grounded in bookbinding and optical lenses: 60fps feathered spotlight lerp, rotateY 3D book-cover opening and double-sided page flips (<= 480ms), and gentle schematic wire pulses, all honoring prefers-reduced-motion: reduce with intentional 110ms opacity crossfades and halted ambient loops.",
+      "Accessible engineering floor built into every token: >= 44x44px hit areas, touch-action: manipulation, crisp 2px :focus-visible outlines tuned per band polarity, and runtime fallback cards when imagery fails to load."
+    ],
+    "rules": [
+      {
+        "name": "The Polarity-Split Accent Rule",
+        "body": "Cyan telemetry (#38b6c9) belongs on dark press/void surfaces; drafting cobalt (#1d4ed8) belongs on warm paper surfaces. Never cross-pollinate them onto the wrong ground polarity.",
+        "section": "colors"
+      },
+      {
+        "name": "The WCAG Vermilion Split Rule",
+        "body": "Reserve bright Vermilion Ember (#c84b31) for non-text marks, dots, and hairline accents. Every button or interactive fill carrying #f7f4ec text must use Vermilion CTA (#b84028) at rest and Vermilion Hover (#9f3520) on hover.",
+        "section": "colors"
+      },
+      {
+        "name": "The Rare Cloth Dye Rule",
+        "body": "The ten woven-cloth dyes (forest, cobalt, oxblood, ochre, slate, indigo, plum, teal, sage, obsidian) belong strictly to scenario book covers, the matching open-book header wash, and subtle semantic craft avatars/n8n icon squares. Never paint full-page section bands or generic promo cards in cloth dyes.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three-Voice Division Rule",
+        "body": "Bricolage Grotesque owns headings, interactive buttons, nav branding, and book titles. Schibsted Grotesk owns paragraphs and lists. JetBrains Mono owns indices, dates, metrics, badges, code, and schematic labels; always pair it with tabular-nums.",
+        "section": "typography"
+      },
+      {
+        "name": "The Below-Headline Credential Rule",
+        "body": "Never place invented eyebrow or kicker pills above headings. Academic credentials and section context sit directly beneath their h1 or h2 so the headline always leads visually.",
+        "section": "typography"
+      },
+      {
+        "name": "The Alternating Band Rule",
+        "body": "Consecutive major bands never share the same dark ground across #top -> #about -> #stories -> #projects -> #craft -> #workflows -> #contact (only #workflows and #stack share warm archival drafting paper, separated by a crisp 1px hairline rule).",
+        "section": "layout"
+      },
+      {
+        "name": "The Full-Bleed Hero Rule",
+        "body": "The Spotlight Canvas (front.jpg / back.jpg) spans edge-to-edge behind the left-column copy and right telemetry stats; never trap the hero portrait inside a bordered card or cropped box.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Paper, Lifted Object Rule",
+        "body": "Editorial sheets (research-sheet, project-plate, archive-card, wf-panel) sit flat against their band, defined solely by 1px hairlines and subtle tonal steps (#faf7f0 on #f3efe6). Drop shadows belong exclusively to physical books, turning pages, timber ledges, and floating #craft software windows.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Focus-Over-Shadow Rule",
+        "body": "Focus states never rely on faint drop shadows alone; every interactive element draws a solid 2px :focus-visible outline (3px offset) in cyan (#38b6c9) on dark bands or cobalt (#1d4ed8) on paper bands.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do alternate dark press/void bands (#080d0e / #111714) cleanly with warm archival paper bands (#f3efe6) across full-width sections.",
+      "Do enforce the WCAG Vermilion Split Rule: use #b84028 (hover #9f3520) for all filled primary buttons and active chips carrying #f7f4ec text, keeping #c84b31 for small decorative accents only.",
+      "Do keep cyan (#38b6c9) strictly on dark bands and cobalt (#1d4ed8 / #163ca8) strictly on warm paper bands.",
+      "Do pair JetBrains Mono with tabular-nums for telemetry metrics, provenance slips, diff line numbers, page counters, and workflow coordinates.",
+      "Do preserve >= 44x44px interactive hit areas (or pseudo-element expansion), touch-action: manipulation, and visible 2px :focus-visible outlines tuned to each band's contrast polarity.",
+      "Do honor prefers-reduced-motion: reduce at the component level so ambient loops halt while intentional 110ms opacity crossfades confirm dialog and page-turn transitions.",
+      "Do keep the woven-cloth spine crease strictly on physical hardcover book cards and return ghosts; never imitate it as a vertical accent stripe on UI callout cards."
+    ],
+    "donts": [
+      "Don't trap the full-bleed hero portrait inside a bordered card, rounded frame, or boxed split column.",
+      "Don't introduce generic dark-neon glows, glowing gradient outlines, fake terminal-green text, or arbitrary SaaS card drop shadows on flat archival paper sheets.",
+      "Don't add eyebrow or kicker labels above section or hero headings; let the Bricolage Grotesque headline lead directly.",
+      "Don't use the ten cloth-cover dyes as full-band backgrounds or mix multiple auto-looping demos on the same screen (#craft caps auto-looping at exactly one card with an accessible pause button).",
+      "Don't ship em-dashes (\\u2014), raw local machine paths, or private repository URLs anywhere in visible copy, schemas, or documentation.",
+      "Don't restore a blanket * { transition-duration: 0.01ms !important; } reduced-motion kill that wipes out intentional 110ms crossfade feedback."
+    ]
+  }
+}

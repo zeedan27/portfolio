@@ -1,22 +1,32 @@
-# Frontend Motion SOP (`heroSpotlight.js`, `caseStudyBookshelf.js` & `taste-skill` Motion)
+# Frontend Motion SOP (Cycle 03: Tactile Bookbinder's Press)
 
-## 1. System Motion Layers (`motion.css` / `motion.js`)
-- **Entrance (`data-enter`):** Single load entrance on `.hero` (`headline-arrives`-style masked rise synced with `.m-enter` head guard). No scroll-reveal fading on sections, cards, or project tiles.
-- **Section Moment (`line-carries-colour`):** Scroll-linked ground wipe revealing `#stack.ground-inverse` cleanly via `assets/moments/line-carries-colour/moment.js`.
-- **UI Loop Governance:** At most one timed UI fragment loop (`data-ui-loop` inside `#projects` card #1 `diff-review` + automatic WCAG `.loop-pause` button). Sibling project cards remain still until pointer hover/focus. `diagrams.js` pulsing graph in `#workflows` provides its own native pause toggle.
+Single motion contract for Cycle 03 (`redesign/cycle-03`). Every interactive surface honors `prefers-reduced-motion: reduce` and keeps layouts free of scattered scroll-reveal fades.
 
-## 2. Spotlight Reveal Hero (`heroSpotlight.js`)
-- **Layer Stacking inside `100svh` `.hero`:**
-  - `.hero__layer--front` renders `/images/front.jpg` (studio portrait, natural dark obsidian void on left & bottom-right).
-  - `.hero__layer--back` renders `/images/back.jpg` (`S-07 Tactical Unit` HUD exosuit) directly aligned (`object-position: 62% 38%` / responsive crop) underneath a smoothed feathered radial `mask-image`.
-- **Smooth Trailing Feathered Flashlight:**
-  - `requestAnimationFrame` lerps `curX += (tgtX - curX) * 0.14` and `curY += (tgtY - curY) * 0.14`.
-  - Soft penumbra stop curve (`100%` solid core to `0%` transparent edge over `270px` desktop / `175px` mobile radius) so the circle never looks hard-edged.
-  - Gentle orbital idle drift before first pointer interaction; pauses immediately on pointer input, click/keyboard mode toggle (`Flashlight` / `Exosuit` / `Baseline`), or `prefers-reduced-motion: reduce`.
-- **Responsive Phone Menu:** Managed via `system.js`'s `.nav__toggle` + `.nav.is-open` full-height overlay (`top: var(--nav)` to `bottom: 0`, Escape key, focus restore) without duplicate event handlers.
+## 1. Spotlight Reveal Hero (`src/components/heroSpotlight.js`)
+- **Full-Bleed Canvas (`#hero-spotlight-canvas`):** Composited directly over `--ground-void` (`#080d0e`) so the natural left/bottom shadow edges of `/images/front.jpg` and `/images/back.jpg` melt seamlessly edge-to-edge into the hero band with zero bordered box frame.
+- **Feathered Flashlight Lerp:**
+  - `requestAnimationFrame` lerps `currentX += (targetX - currentX) * 0.14` and `currentY += (targetY - currentY) * 0.14`.
+  - Soft radial penumbra (`275px` desktop / `165px` mobile radius scaled by `devicePixelRatio` capped at `1.5`).
+  - Gentle orbital idle drift before the first pointer interaction; yields immediately to pointer or touch movement.
+  - Under `prefers-reduced-motion: reduce`, disables the continuous animation loop and renders crisp instant updates only on direct pointer input.
+- **Cleanup:** Exposes a teardown function that cancels `requestAnimationFrame` and detaches pointer, touch, load, and resize listeners.
 
-## 3. About Domain Split (`#about`) & Two-Pane Bookshelf Case-Study Frame (`caseStudyBookshelf.js`)
-- **`#about` 6+6 Domain Layout:** Replaces the decorative static hub diagram with a clean two-column layout (`span-6` Education + 6-Course CSE UGA Work Experience on the left; `span-6` `sky` lit-ground Research panel + IBM Certification on the right) for clear scannability.
-- **Two-Pane `.ui.app.fill` Bookshelf Architecture:**
-  - Left pane (`.cases-app__shelf`): 7 horizontal readable volume rows (`SkillVerify`, `Daak v2`, `Papyr`, `MindWeave`, `NurtureAI`, `PERF NLP`, `S.C.O.P.E.`) with active selection highlight and year/code metadata.
-  - Right pane (`.cases-app__reader` styled on `--ground-bg` / `--ground-surface` sky-lit tokens): displays each selected book's dynamic variable-stage (`book.stages[]`, typically 5–6 context-first developer thinking stages) with wrapping `.reader-tabs`, keyboard Left/Right arrow navigation, previous/next stage buttons, context-note artifact block, and direct GitHub repository link.
+## 2. Tactile Scenario Bookshelf & 2-Page Open Book (`#stories`, Slice 3 + Convergence Slice C2)
+- **Physical Shelf:** Two ledges (`5 x 2` desktop, `3`-col tablet, `2`-col mobile) holding 10 front-facing clothbound volumes with crisp hover elevation (`translateY(-4px)`) and instant `:focus-visible` outlines.
+- **Shelf-Lift & Hardcover Open:**
+  - Clicking a `.book-card` sets `data-book-open="true"` on the bookcase (blur/dim backdrop), marks its shelf slot as pulled (`data-book-out="true"`), lifts the open-book frame via FLIP geometry from the clicked card's viewport rect into center stage (`~420ms` ease-out), and swings a 3D clothbound front cover flap (`rotateY(0deg) -> rotateY(-180deg)`, `<= 520ms`, hinged at the exact central spine) over the spread to reveal Pages 1-2.
+  - Closing restores focus synchronously and glides a non-interactive closed-book ghost back into the shelf slot (`~300ms`), clearing `data-book-out` with a subtle `180ms` settle pulse.
+- **Real Double-Sided 3D Page Turn:**
+  - Desktop (`>= 768px`, 2-page spread): Turning `Next` lifts a double-sided 3D leaf hinged at the central spine (`front` = leaving right page, `back` = arriving left page) rotating `0deg -> -180deg` (`480ms` ease-out) with dynamic paper lighting and cast shadow over the underlying spread while an under-mask holds the old left page until the leaf lands flush. Turning `Previous` mirrors this (`front` = leaving left page, `back` = arriving right page, `0deg -> 180deg`).
+  - Mobile (`< 768px`, 1-page sheet): Forward turns swing the leaving leaf left (`0deg -> -122deg`, `440ms`) revealing the next page beneath; backward turns swing the returning page down (`-118deg -> 0deg`, `440ms`) over the leaving page.
+  - All decorative turning, cover-flap, veil, shadow, and return-ghost overlays carry `aria-hidden="true"`, `pointer-events: none`, and non-heading/non-article tags, unmounting cleanly on `animationend` (with timeout fallback) or immediately on rapid next-turn, close, re-open, or teardown.
+- **Reduced Motion (`prefers-reduced-motion: reduce`):** Disables FLIP flight, 3D cover flap, 3D turning leaf, and return ghost in favor of a `<= 120ms` opacity crossfade.
+- **Keyboard & Focus Trap:** `role="dialog"` + `aria-modal="true"`, `Tab` stays inside the open book, `ArrowLeft` / `ArrowRight` flip pages within bounds, and `Escape` or backdrop/close click restores focus to the triggering `.book-card`.
+
+## 3. Interactive Engineering Craft (`#craft`, Slice 4b)
+- **Loop Governance:** At most `1` card (`diff-review`) auto-loops (`~3.8s` cycle: `idle -> applying -> applied -> idle`), paired with a single subtle circular `II`/`▶` pause button tucked beside the card's `<h3>` headline (minimum `44x44px` hit box wrapping a `32x32px` circle, disabled with honest `"Auto-loop off (reduced motion)"` label under `prefers-reduced-motion: reduce`). Direct clicks on `Apply fix` / `Applied` toggle immediately and pause the auto-loop until resumed.
+- **Sibling Stillness & Direct Interaction:** The 3 sibling cards (`terminal-run`, `state-board`, `ship-gates`) rest calmly in their finished or initial floating window pictures with zero background loops and zero external button toolbars. Hovering on desktop gently previews their micro-interaction (cancelled permanently once the user clicks inside that card, and disabled under `prefers-reduced-motion: reduce`), while clicking or activating via keyboard directly replays the terminal, filters or transitions contract rows (with a compact inline guard notice on blocked skips), or toggles release gates.
+
+## 4. Authentic Interactive n8n Workflow Canvas (`#workflows`, Slice 5)
+- **Schematic Motion:** Smooth cubic-bezier SVG wires carry a subtle animated execution pulse indicating data flow from trigger to action nodes, paired with a native `Pause pulse` / `Resume pulse` toggle and reduced-motion stillness.
+- **Node Inspection:** Clicking or focusing a node updates the inspector drawer immediately without shifting canvas geometry (`0px` layout shift).
