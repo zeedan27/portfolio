@@ -144,22 +144,33 @@ test("formatProjectLinks suppresses links for private repos and hardens external
   assert.ok(apiHtml.includes(">ShotGraft</a>"));
   assert.ok(apiHtml.includes('rel="noopener noreferrer"'));
 
-  const adversarial = {
-    id: "evil",
+  const adversarialXss = {
+    id: "evil-xss",
+    visibility: "public",
+    repoUrl: "javascript:alert(1)",
+    liveUrl: "data:text/html,<script>alert(1)</script>",
+    companionLink: { label: "<b>Bad</b>", url: "//evil.example/phish" }
+  };
+  const evilXssHtml = formatProjectLinks(adversarialXss);
+  assert.ok(!evilXssHtml.includes("javascript:"));
+  assert.ok(!evilXssHtml.includes("data:text/html"));
+  assert.ok(!evilXssHtml.includes("evil.example"));
+  assert.ok(evilXssHtml.includes('data-repo-state="private"'));
+  assert.ok(!evilXssHtml.includes("<a "));
+
+  const adversarialProto = {
+    id: "evil-proto",
     visibility: "public",
     repoUrl: "http://github.com/zeedan27/insecure",
     liveUrl: "mailto:victim@example.com?subject=hi",
     companionLink: { label: "<b>Bad</b>", url: "tel:+15550100" }
   };
-  const evilHtml = formatProjectLinks(adversarial);
-  assert.ok(!evilHtml.includes("javascript:"));
-  assert.ok(!evilHtml.includes("data:text/html"));
-  assert.ok(!evilHtml.includes("evil.example"));
-  assert.ok(!evilHtml.includes("http://github.com"));
-  assert.ok(!evilHtml.includes("mailto:"));
-  assert.ok(!evilHtml.includes("tel:"));
-  assert.ok(evilHtml.includes('data-repo-state="private"'));
-  assert.ok(!evilHtml.includes("<a "));
+  const evilProtoHtml = formatProjectLinks(adversarialProto);
+  assert.ok(!evilProtoHtml.includes("http://github.com"));
+  assert.ok(!evilProtoHtml.includes("mailto:"));
+  assert.ok(!evilProtoHtml.includes("tel:"));
+  assert.ok(evilProtoHtml.includes('data-repo-state="private"'));
+  assert.ok(!evilProtoHtml.includes("<a "));
 
   const badImgProj = [
     {

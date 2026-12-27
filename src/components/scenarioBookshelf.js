@@ -328,6 +328,7 @@ function collectBackgroundNodes(mount, overlay, localBgNodes, body) {
 
   for (const el of localBgNodes) add(el);
 
+  if (!body) return nodes;
   let current = mount;
   while (current && current !== body) {
     const parent = current.parentElement;

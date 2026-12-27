@@ -188,7 +188,7 @@ interface WorkflowCanvasNode {
   label: string;        // e.g., "Schedule Trigger", "OpenAI Summarizer", "Supabase pgvector"
   sub: string;          // Short node subtitle (e.g., "Daily 08:00", "gpt-4o-mini", "Upsert chunks")
   kind: WorkflowNodeKind;
-  icon: `/assets/icons/${string}.svg`;
+  icon: `/icons/${string}.svg`;
   col: number;          // Deterministic grid column (0..4) for responsive SVG/DOM layout
   row: number;          // Deterministic lane row (-1, 0, 1)
   inspectorNote: string; // Shown in node detail bar when user clicks/focuses the node

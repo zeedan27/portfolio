@@ -73,9 +73,28 @@ export function safeAssetPath(url) {
     return null;
   }
   const checked = safeHref(trimmed);
-  if (!checked) return null;
-  const segments = checked.split("/");
-  if (segments.some((seg) => seg === "..")) return null;
+  if (!checked || checked === "/") return null;
+  const segments = checked.slice(1).split("/");
+  for (const seg of segments) {
+    if (!seg) return null;
+    let decoded;
+    try {
+      decoded = decodeURIComponent(seg);
+    } catch {
+      return null;
+    }
+    if (
+      !decoded ||
+      decoded === "." ||
+      decoded === ".." ||
+      decoded.startsWith("..") ||
+      decoded.includes("/") ||
+      decoded.includes("\\") ||
+      /[\u0000-\u001F\u007F]/.test(decoded)
+    ) {
+      return null;
+    }
+  }
   return checked;
 }
 

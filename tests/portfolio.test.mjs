@@ -158,11 +158,20 @@ test("src/utils/html.js escapes XSS payloads, validates URLs, and pads digits", 
   assert.equal(safeAssetPath("mailto:probe@example.com"), null);
   assert.equal(safeAssetPath("https://evil.example/a.svg"), null);
   assert.equal(safeAssetPath("/images/../secret.png"), null);
+  assert.equal(safeAssetPath("/images/%2e%2e/secret"), null);
+  assert.equal(safeAssetPath("/images/%2E%2E/secret"), null);
+  assert.equal(safeAssetPath("/images/..;/secret"), null);
+  assert.equal(safeAssetPath("/%2f/evil.com"), null);
+  assert.equal(safeAssetPath("/%5c/evil.com"), null);
+  assert.equal(safeAssetPath("/images//evil.com"), null);
+  assert.equal(safeAssetPath("/"), null);
+  assert.equal(safeAssetPath("/ "), null);
   assert.equal(safeAssetPath("/images/a.png?v=1"), null);
   assert.equal(safeAssetPath("/images/a.png#x"), null);
   assert.equal(safeAssetPath("/images/a b.png"), null);
 
   assert.equal(safeCvHref("/cv/Zesrab-Tanjeel-Khan_CV.pdf"), "/cv/Zesrab-Tanjeel-Khan_CV.pdf");
+  assert.equal(safeCvHref("/cv/%2e%2e/secret.pdf"), null);
   assert.equal(safeCvHref("https://zesrab.pages.dev/cv/resume.pdf"), "https://zesrab.pages.dev/cv/resume.pdf");
   assert.equal(safeCvHref("http://zesrab.pages.dev/cv/resume.pdf"), null);
   assert.equal(safeCvHref("mailto:ztkhan000@gmail.com"), null);
@@ -566,8 +575,10 @@ test("Hardened edge headers, SEO files, final main wiring, and legacy Cycle 02 c
 
   const srcData = fs.readFileSync(path.join(rootDir, "src/data/portfolioData.js"), "utf8");
   const craftSrc = fs.readFileSync(path.join(rootDir, "src/components/engineeringCraft.js"), "utf8");
+  const schemasDoc = fs.readFileSync(path.join(rootDir, "architecture/schemas.md"), "utf8");
   assert.ok(!srcData.includes("/assets/icons/"), "portfolioData.js must reference /icons/ instead of /assets/icons/");
   assert.ok(!craftSrc.includes("/assets/icons/"), "engineeringCraft.js must reference /icons/ instead of /assets/icons/");
+  assert.ok(!schemasDoc.includes("/assets/icons/"), "schemas.md must reference /icons/ instead of /assets/icons/");
 });
 
 test("Surface brief related_targets match live Cycle 03 files and omit deleted Cycle 02 paths", () => {
