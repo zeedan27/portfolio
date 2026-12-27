@@ -1,7 +1,7 @@
 # Task Plan — Cycle 03: Portfolio Full Redesign (`Track A + Subphase 1B Full Redesign`)
 
 ## Active Branch: `redesign/cycle-03` (`main` and `dev` untouched)
-## Active Status: **Phase 5 Gate 2 Complete (Awaiting User Sign-Off for Production `main` Promotion)**
+## Active Status: **Cycle 03 Complete (Live in Production on `https://zesrab.pages.dev`)**
 
 ### Context Sync & Cycle 03 Rollover (Completed)
 - [x] Read `scope` protocol (`SKILL.md`, `skills-and-safety.md`, `config-templates.md`, `stack-matrix.md`, `spec-and-convergence.md`, `review-and-quality.md`)
@@ -293,7 +293,7 @@ Capture/stage 6 verified `1200x750` (`16:10`) WebP preview assets (`< 300 KB` ea
 - [x] Report **`Local Checks` (`PASS | FAIL`)** separately from **`Target Acceptance` (`VERIFIED | FAILED | NOT PERFORMED | N/A`)** in `progress.md`
 - [x] **HARD STOP BEFORE `main` MERGE:** Present live staging preview (`https://redesign-cycle-03.zesrab.pages.dev`) and full Gate 2 evidence; wait for explicit user approval on whether to keep on `redesign/cycle-03` or promote to production `main` (`https://zesrab.pages.dev`)
 
-#### 5.6 Production Promotion, Maintenance Finalization & Handoff *(Conditional — Only After Explicit User Merge Sign-Off)*
-- [ ] Open PR `redesign/cycle-03 -> main`, confirm GitHub Actions `Check & Secret Scan` (`npm ci && npm run check` + `gitleaks`) passes with zero skipped/cancelled checks, and merge cleanly to `main` (and sync `dev` if requested; never force-push)
-- [ ] Run post-deploy live verification on `https://zesrab.pages.dev/` (HTTP `200`, live CSP/security headers, `/cv/Zesrab-Tanjeel-Khan_CV.pdf`, `/robots.txt`, `/sitemap.xml`, `0` console/CSP errors) against numeric rollback criteria (`> 0` 5xx/404 or CSP/console errors vs. `0` baseline -> instant Cloudflare Pages rollback to `330c655` or `git revert`)
-- [ ] Finalize `architecture/maintenance.md` (verified rollback steps, asset/CV swap, deferred-layer revisit triggers), update `AGENTS.md` (`Current Cycle & Phase: Cycle 03 Complete`), flush final proof in `progress.md`, and recommend `/learn` to persist Cycle 03 learnings
+#### 5.6 Production Promotion, Maintenance Finalization & Handoff *(Completed)*
+- [x] Open PR `redesign/cycle-03 -> main` ([PR #1](https://github.com/zeedan27/portfolio/pull/1)), fix `gitleaks/gitleaks-action@v2` `GITHUB_TOKEN` + `pull-requests: read` requirement (`ddd5bf4`, user-approved), confirm GitHub Actions `Check & Secret Scan` (`check` `8s`, `gitleaks` `33s`) and `Cloudflare Pages` all pass with zero skipped/cancelled checks, and merge cleanly to `main` (`5b262a9`)
+- [x] Run post-deploy live verification on `https://zesrab.pages.dev/` (`27/27` HTTP probes PASS: HTTP->HTTPS `301`, exact security/CSP/cache headers, zero `'unsafe-eval'`, all `11/11` core assets `200`, fail-closed HTTP `404` on `/api/__probe_404` & `/.git/HEAD`; 2-viewport `/browser` smoke test PASS at `1440x900` & `390x844` with `0` console/CSP errors, `0` failed requests, `0px` horizontal overflow; numeric rollback baseline met, rollback target `330c655`)
+- [x] Finalize `architecture/maintenance.md` (verified rollback steps, asset/CV swap, static `404.html`, edge headers), update `AGENTS.md` (`Current Cycle & Phase: Cycle 03 Complete`), flush final proof in `progress.md`, and recommend `/learn` to persist Cycle 03 learnings
