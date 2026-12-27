@@ -1,7 +1,7 @@
 # Task Plan — Cycle 03: Portfolio Full Redesign (`Track A + Subphase 1B Full Redesign`)
 
 ## Active Branch: `redesign/cycle-03` (`main` and `dev` untouched)
-## Active Status: **Phase 3 Complete — Converged (Phase 3 Checkpoint; ready for Phase 4 Plan Expansion)**
+## Active Status: **Phase 4 Plan Expanded (Stop — Awaiting User Approval Before Phase 4 Execution & Visual Finish Gate)**
 
 ### Context Sync & Cycle 03 Rollover (Completed)
 - [x] Read `scope` protocol (`SKILL.md`, `skills-and-safety.md`, `config-templates.md`, `stack-matrix.md`, `spec-and-convergence.md`, `review-and-quality.md`)
@@ -204,8 +204,47 @@ Capture/stage 6 verified `1200x750` (`16:10`) WebP preview assets (`< 300 KB` ea
   - [x] **GREEN:** Implemented shelf recess (`data-book-out`), uniform FLIP lift (`--book-from-*` via CSSOM), 3D clothbound cover flap + inner endpaper, spine-hinged double-sided 3D turning leaves with paper shade/cast shadow/under-masks, mobile single-page turns, scroll/resize-cancelled return ghost + `180ms` dock pulse, and `prefers-reduced-motion: reduce` `110ms` crossfade
   - [x] **Verify, Review & Commit:** Run `npm run check` (`44/44` PASS, `vite build` `500ms`), `gitleaks detect --source . --redact` (`no leaks found`), live desktop (`1440x900`) & mobile (`390x844`) browser verification, 2-round read-only adversarial review (closing mobile `prev` ghosting, reduced-motion `::after`/open fade, `translateZ` + `both` fill-mode separation, uniform FLIP scale, scroll/resize ghost cancel, un-dimmed `:focus-visible`, and `animationend` + `aria-hidden` test gaps), flush docs, and commit named files
 
-### Phase 4: Polish — Real Visual Finish Gate & Accessibility (Placeholder — Plan at Phase 4 Entry)
-- [ ] Read `impeccable` finish references + `web-design-guidelines`, run rendered desktop/mobile finish gate & WCAG/keyboard verification via `/browser`, finalize token-bearing `DESIGN.md` + `.impeccable/design.json`, and stop at Phase 4 Checkpoint
+### Phase 4: Polish — Real Visual Finish Gate, Accessibility & System Carbonization
+
+#### 4.0 Loaded Phase 4 Skills, Context & Constraints
+- **Loaded Phase 4 Skills & References (verified in full via `read_file`):** `impeccable` (`SKILL.md`, `reference/new-work.md`, `reference/polish.md`, `reference/audit.md`, `reference/document.md`, `agents/impeccable_finish_reviewer.toml`, `agents/impeccable_documenter.toml`), `web-design-guidelines/SKILL.md`, and `scope/SKILL.md` Phase 4. *(Notes: `vercel-react-best-practices` is `N/A` for this Vanilla ES6 + Vite stack; `impeccable/reference/craft-floor.md` stays deferred until immediately before any Phase 4 UI edit per `impeccable/SKILL.md` Setup §3.)*
+- **`impeccable context --target index.html` Verified:** Matched `.impeccable/surfaces/index-html.md` (`13` live Cycle 03 `related_targets`, `seed:739556f286bf8e9c`, `code-led` path); `MANUAL_DETECTOR_REQUIRED` (no automatic Impeccable hook active -> run `impeccable.cmd detect --json --changed` once during Phase 4).
+- **Guardrails:** Polish preserves locked `Tactile Bookbinder's Press` (`PRODUCT.md`, `architecture/schemas.md`, `architecture/frontend-motion.md`) and never smuggles in a redesign or weakens `Guard the Bar` / tests; `main` and `dev` stay untouched on branch `redesign/cycle-03`.
+
+#### 4.1 Payload, Outward-Facing Copy & Discoverability Audit (`scope` §4.2, §4.7)
+- [ ] Audit outward-facing copy in `index.html` and `src/data/portfolioData.js`: confirm zero internal routes/policy predicates (`Block > Allow`, `/verify/:slug`) or schema jargon leak into public Persuade headlines or primary CTAs (remaining strictly inside technical/glossed narrative where appropriate), zero em-dashes (`\u2014`), zero placeholders, accurate solo vs. team attributions, and plain-English bookshelf fidelity
+- [ ] Verify public discoverability & static-site hygiene: `<title>`, `public/favicon.svg`, Open Graph + Twitter metadata (`public/images/share.jpg`), `public/robots.txt`, `public/sitemap.xml`, zero leaked secrets or env variables in `dist/` bundle; record privacy/terms/data-deletion and i18n/RTL as `N/A` (zero-account, English-only static portfolio)
+
+#### 4.2 Rendered Multi-Viewport Captures, 5-State Walkthrough, Detector & Raster Provenance (`impeccable` §7, `polish.md`, `scope` §4.3, §4.5)
+- [ ] Start isolated `npm run preview` (`http://localhost:4173`) and capture fresh screenshots into `.impeccable/review/` (`desktop.png` at `1440x900`, `mobile.png` at `390x844`, plus `impeccable.cmd first-viewport` check targeting `.hero-spot` & `.btn--primary`); inspect every captured PNG via `read_file` to validate no blank regions, wrong scroll offsets, or mid-animation frames before review
+- [ ] Walk all 8 sections, interactive click-paths, and all 5 UI states across `1440x900`, `1024x768`, `820x1180`, `768x1024`, and `390x844` via isolated `/browser` (zero console errors, zero failed requests, `0px` horizontal overflow, zero Sequential Undo):
+  - *Initial / Loading:* SSR static HTML fallback + sized `16:10` image plates (`CLS <= 0.02`, preloaded hero portraits)
+  - *Success / Interactive:* Spotlight Hero lerp, Nav drawer (`Escape` + focus restore), `#about` 2-col split, `#stories` 5 filter chips + search + 2-page hardcover FLIP lift / 3D double-sided page turn / return ghost (desktop 2-page & mobile 1-page), `#projects` 6 Studio Exhibition Plates, `#craft` 4 floating studio plates + single auto-loop pause toggle, `#workflows` 4 n8n tabs + cubic-bezier wires + node inspector + pulse pause, `#stack` + `#contact`
+  - *Empty:* Shelf `"zzznomatch"` -> `Show all 10 volumes` reset
+  - *Partial Error:* Broken preview image fallback (`data-img-fallback="active"` styled card, seam-verified)
+  - *Fatal JS Disabled / Error:* Static HTML fallback in `index.html` preserves bio, flagship links, CV PDF download, and contact details
+- [ ] Run mechanical `impeccable.cmd detect --json --changed` once (fix mechanical findings; pass remaining findings to finish reviewer) and `impeccable.cmd embed-prompt --scan public/images public/images/projects` to verify/embed origin provenance metadata on shipping rasters per the surface brief's `FINISH` clause
+
+#### 4.3 Web Interface Guidelines & Technical Quality Audit (`web-design-guidelines` + `impeccable/reference/audit.md`)
+- [ ] Fetch fresh Web Interface Guidelines (`https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md`) and audit `index.html`, `src/styles/*.css`, and `src/components/*.js` in terse `file:line` format
+- [ ] Run `audit.md` 5-dimension technical scan (Accessibility, Performance, Theming, Responsive Design, Implementation Integrity -> `Audit Health Score / 20`, P0–P3 findings): verify WCAG 2.1 AA contrast (`>= 4.5:1` body, `>= 3.0:1` large display & UI boundaries), `:focus-visible` rings, keyboard navigation (`Tab`/`Shift+Tab`/`ArrowLeft`/`ArrowRight`/`Home`/`End`/`Escape`), `>= 44x44px` tap targets outside prose, semantic headings/landmarks, `#shelf-search-input` label, and `prefers-reduced-motion: reduce` fidelity
+
+#### 4.4 Real Visual Finish Gate (`impeccable-finish-reviewer` + Remediation Batch + Verdict Pass)
+- [ ] Spawn fresh, strictly read-only **`impeccable-finish-reviewer`** subagent (zero inherited build transcript) with the full Input Contract: original Cycle 03 request, confirmed answers, `index.html` + `src/` artifact paths, `.impeccable/review/desktop.png` + `mobile.png`, Direction Contract from `.impeccable/surfaces/index-html.md` (`seed:739556f286bf8e9c`), `PRODUCT.md`, `detect --json` output, `.impeccable/mocks/decision/assigned.html` (labeled as code-led critique reference), `impeccable/reference/craft-floor.md` path, and explicit `code-led build (no image generation during Subphase 1B)` note
+- [ ] Act strictly on verbatim disposition (`recapture` | `rebuild` | `fix` | `ship`):
+  - Before any UI edit, call `read_file` on `impeccable/reference/craft-floor.md` in full
+  - Apply all P0/P1 `web-design-guidelines` / `audit.md` defects and `impeccable-finish-reviewer` `material_fixes` (plus targeted `bolder`/`delight` refinement if reviewer flags timid Experience passages) in one clean TDD-backed remediation batch keeping `npm run check` (`44+` tests + `vite build`) green and `Guard the Bar` intact
+  - Recapture exact `.impeccable/review/` screenshots and return them to the reviewer for the **Verdict Pass** (`resolved` / `partial` / `unresolved`; never soften open findings as a pass)
+
+#### 4.5 Carbonize Design System (`impeccable-documenter` -> Token-Bearing `DESIGN.md` + `.impeccable/design.json`)
+- [ ] Spawn fresh **`impeccable-documenter`** (seeded world first build -> `refresh` choice per `document.md`, preserving `Tactile Bookbinder's Press` truth from live built CSS/JS, never canonizing craft-floor refusals) to write:
+  - Root `DESIGN.md` with Stitch-compatible YAML frontmatter (`colors`, `typography`, `rounded`, `spacing`, `components`) + 8 canonical sections in order (`Overview`, `Colors`, `Typography`, `Layout`, `Elevation & Depth`, `Shapes`, `Components`, `Do's and Don'ts`)
+  - `.impeccable/design.json` (`schemaVersion: 2` sidecar with tonal ramps, shadows, motion, breakpoints, `5–10` self-contained `ds-*` component HTML/CSS snippets, and verbatim narrative)
+- [ ] Verify `DESIGN.md` + `.impeccable/design.json` against live tokens and confirm zero drift with `tests/portfolio.test.mjs`
+
+#### 4.6 Phase 4 Verification, Doc Flush & Checkpoint (Hard Stop)
+- [ ] Run fresh `npm run check` (`PASS`) and `gitleaks detect --source . --redact` (`no leaks found`), ensure local preview server is stopped cleanly, stage named Phase 4 files only (keeping `.impeccable/review/` gitignored), inspect `git diff --staged`, and commit cleanly on `redesign/cycle-03`
+- [ ] Log `impeccable-finish-reviewer` verbatim disposition/verdict, `audit.md` `/20` score, `web-design-guidelines` check, `DESIGN.md` + `.impeccable/design.json` summary, and separate `Local Checks` vs. `Target Acceptance` in `progress.md`, update `AGENTS.md`, and **STOP** for explicit user sign-off before Phase 5 Plan Expansion
 
 ### Phase 5: Execution & Gate 2 on `redesign/cycle-03` (Placeholder — Plan at Phase 5 Entry)
 - [ ] Run full Gate 2 verification (`npm run check`, `npm audit`, `gitleaks`, adversarial `requesting-code-review`, live branch preview smoke + negative-path checks on `redesign-cycle-03.zesrab.pages.dev`), record `Local Checks` vs. `Target Acceptance`, and stop before any `main` merge
