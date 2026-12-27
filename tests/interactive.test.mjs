@@ -305,6 +305,14 @@ test("buildNavDrawerMarkup and initNav manage mobile drawer state, Escape focus 
   assert.ok(drawerHtml.includes('href="/cv/Zesrab-Tanjeel-Khan_CV.pdf"'));
   assert.ok(drawerHtml.includes('rel="noopener noreferrer"'));
 
+  const badDrawerHtml = buildNavDrawerMarkup(navLinks, {
+    githubUrl: "http://github.com/zeedan27",
+    cvUrl: "mailto:ztkhan000@gmail.com"
+  });
+  assert.ok(!badDrawerHtml.includes("http://github.com"), "nav drawer githubUrl must require https:");
+  assert.ok(!badDrawerHtml.includes("mailto:"), "nav drawer cvUrl must reject mailto:");
+  assert.ok(!badDrawerHtml.includes("press-nav__drawer-actions"));
+
   const header = createFakeElement("header", { class: "press-nav" });
   const toggle = createFakeElement("button", { class: "press-nav__toggle", "aria-expanded": "false" });
   header.appendChild(toggle);
@@ -1510,7 +1518,7 @@ test("computeWorkflowLayout positions all 4 n8n workflows without overlaps and r
   // Self-loop midpoint sits outside the node card (never painted underneath)
   const selfLoop = computeWorkflowLayout({
     id: "self",
-    nodes: [{ id: "s1", label: "S", sub: "", kind: "trigger", icon: "/assets/icons/n8n.svg", col: 0, row: 0, inspectorNote: "s" }],
+    nodes: [{ id: "s1", label: "S", sub: "", kind: "trigger", icon: "/icons/n8n.svg", col: 0, row: 0, inspectorNote: "s" }],
     edges: [{ from: "s1", to: "s1", branchLabel: "Retry" }]
   });
   assert.ok(
@@ -1527,9 +1535,9 @@ test("computeWorkflowLayout positions all 4 n8n workflows without overlaps and r
   const advLayout = computeWorkflowLayout({
     id: "adv",
     nodes: [
-      { id: "n1", label: "A", sub: "", kind: "trigger", icon: "/assets/icons/n8n.svg", col: 0, row: 0, inspectorNote: "a" },
-      { id: "n1", label: "Dup", sub: "", kind: "ai", icon: "/assets/icons/n8n.svg", col: 1, row: 0, inspectorNote: "dup" },
-      { id: "n2", label: "B", sub: "", kind: "ai", icon: "/assets/icons/n8n.svg", col: 0, row: 0, inspectorNote: "b" }
+      { id: "n1", label: "A", sub: "", kind: "trigger", icon: "/icons/n8n.svg", col: 0, row: 0, inspectorNote: "a" },
+      { id: "n1", label: "Dup", sub: "", kind: "ai", icon: "/icons/n8n.svg", col: 1, row: 0, inspectorNote: "dup" },
+      { id: "n2", label: "B", sub: "", kind: "ai", icon: "/icons/n8n.svg", col: 0, row: 0, inspectorNote: "b" }
     ],
     edges: [
       { from: "n1", to: "n2" },
@@ -1961,7 +1969,7 @@ test("buildStackMarkup renders 5 capability rows, 10 safe archive links, escapes
           { name: "<svg/onload=1>", icon: "javascript:alert(1)" },
           { name: "MailIcon", icon: "mailto:x@y.com" },
           { name: "RemoteIcon", icon: "https://external.example/icon.svg" },
-          { name: "Valid", icon: "/assets/icons/python.svg" }
+          { name: "Valid", icon: "/icons/python.svg" }
         ]
       }
     ],
@@ -2025,11 +2033,11 @@ test("renderStack throws on missing mount, warns and removes broken icon imgs, a
   const missingDoc = { getElementById: () => null };
   assert.throws(() => renderStack("stack-mount", skillsData, archiveRepos, { doc: missingDoc }), /stack-mount/);
 
-  const asyncImg = createFakeElement("img", { src: "/assets/icons/python.svg" });
+  const asyncImg = createFakeElement("img", { src: "/icons/python.svg" });
   asyncImg.complete = false;
   asyncImg.naturalWidth = 0;
 
-  const syncBrokenImg = createFakeElement("img", { src: "/assets/icons/broken.svg" });
+  const syncBrokenImg = createFakeElement("img", { src: "/icons/broken.svg" });
   syncBrokenImg.complete = true;
   syncBrokenImg.naturalWidth = 0;
 
@@ -2050,24 +2058,24 @@ test("renderStack throws on missing mount, warns and removes broken icon imgs, a
 
     // Sync-broken image removed immediately with warning naming failed src
     assert.equal(pill2.children.length, 0);
-    assert.ok(warnings.some((msg) => msg.includes("/assets/icons/broken.svg")));
+    assert.ok(warnings.some((msg) => msg.includes("/icons/broken.svg")));
 
     // Async image removed on runtime error with warning naming failed src
     assert.equal(asyncImg.listenerCount("error"), 1);
     asyncImg.dispatch("error");
     assert.equal(pill1.children.length, 0);
-    assert.ok(warnings.some((msg) => msg.includes("/assets/icons/python.svg")));
+    assert.ok(warnings.some((msg) => msg.includes("/icons/python.svg")));
     cleanup();
 
     // Repeated renderStack on same mount tears down prior listener automatically
-    const staleImg = createFakeElement("img", { src: "/assets/icons/kotlin.svg" });
+    const staleImg = createFakeElement("img", { src: "/icons/kotlin.svg" });
     staleImg.complete = false;
     staleImg.naturalWidth = 0;
     mount.querySelectorAll = (sel) => (sel === ".stack-icon-pill img" ? [staleImg] : []);
     renderStack("stack-mount", skillsData, archiveRepos, { doc: fakeDoc });
     assert.equal(staleImg.listenerCount("error"), 1);
 
-    const freshImg = createFakeElement("img", { src: "/assets/icons/react.svg" });
+    const freshImg = createFakeElement("img", { src: "/icons/react.svg" });
     freshImg.complete = false;
     freshImg.naturalWidth = 0;
     mount.querySelectorAll = (sel) => (sel === ".stack-icon-pill img" ? [freshImg] : []);

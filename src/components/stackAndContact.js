@@ -1,4 +1,4 @@
-import { escapeHtml, safeHref } from "../utils/html.js";
+import { escapeHtml, safeHref, safeHttpsHref, safeAssetPath, safeCvHref } from "../utils/html.js";
 
 const STRICT_EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
 const stackCleanups = new WeakMap();
@@ -12,30 +12,6 @@ function sanitizeEmail(raw) {
   return { display: trimmed, href };
 }
 
-function safeIconPath(url) {
-  if (typeof url !== "string") return null;
-  const trimmed = url.trim();
-  if (!trimmed.startsWith("/")) return null;
-  return safeHref(trimmed);
-}
-
-function safeHttpsHref(url) {
-  const checked = safeHref(url);
-  if (!checked) return null;
-  try {
-    return new URL(checked).protocol === "https:" ? checked : null;
-  } catch {
-    return null;
-  }
-}
-
-function safeCvHref(url) {
-  if (typeof url !== "string") return null;
-  const trimmed = url.trim();
-  if (trimmed.startsWith("/")) return safeHref(trimmed);
-  return safeHttpsHref(trimmed);
-}
-
 export function buildStackMarkup(skills = [], repos = []) {
   const skillList = Array.isArray(skills) ? skills.filter((item) => item && typeof item === "object") : [];
   const repoList = Array.isArray(repos) ? repos.filter((item) => item && typeof item === "object") : [];
@@ -45,7 +21,7 @@ export function buildStackMarkup(skills = [], repos = []) {
       const icons = Array.isArray(row.icons) ? row.icons.filter((ic) => ic && typeof ic === "object") : [];
       const iconsHtml = icons
         .map((item) => {
-          const iconSrc = safeIconPath(item.icon);
+          const iconSrc = safeAssetPath(item.icon);
           const imgHtml = iconSrc
             ? `<img src="${escapeHtml(iconSrc)}" alt="" width="15" height="15" loading="lazy" decoding="async">`
             : "";

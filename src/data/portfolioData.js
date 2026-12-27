@@ -1341,7 +1341,7 @@ export const workflowsSection = {
           label: "Schedule Trigger",
           sub: "Daily 08:00",
           kind: "trigger",
-          icon: "/assets/icons/n8n.svg",
+          icon: "/icons/n8n.svg",
           col: 0,
           row: 0,
           inspectorNote: "Starts the daily paper digest pipeline automatically on a fixed morning cron schedule."
@@ -1351,7 +1351,7 @@ export const workflowsSection = {
           label: "Request HF Papers",
           sub: "HTTP GET",
           kind: "tool",
-          icon: "/assets/icons/hugging-face.svg",
+          icon: "/icons/hugging-face.svg",
           col: 1,
           row: 0,
           inspectorNote: "Fetches the public Hugging Face Daily Papers HTML feed with zero private credentials."
@@ -1361,7 +1361,7 @@ export const workflowsSection = {
           label: "Extract & Split",
           sub: "Loop items",
           kind: "data",
-          icon: "/assets/icons/python.svg",
+          icon: "/icons/python.svg",
           col: 2,
           row: -1,
           inspectorNote: "Parses paper cards, splits out individual entries, and processes each paper safely in sequence."
@@ -1371,7 +1371,7 @@ export const workflowsSection = {
           label: "Check Notion",
           sub: "Deduplicate",
           kind: "data",
-          icon: "/assets/icons/notion.svg",
+          icon: "/icons/notion.svg",
           col: 2,
           row: 1,
           inspectorNote: "Queries the existing Notion database so already-saved papers are skipped instead of duplicated."
@@ -1381,7 +1381,7 @@ export const workflowsSection = {
           label: "OpenAI Analysis",
           sub: "Summarize",
           kind: "ai",
-          icon: "/assets/icons/openai.svg",
+          icon: "/icons/openai.svg",
           col: 3,
           row: 0,
           inspectorNote: "Reads the fetched paper abstract and produces a concise structured digest for fast scanning."
@@ -1391,7 +1391,7 @@ export const workflowsSection = {
           label: "Store in Notion",
           sub: "Create row",
           kind: "action",
-          icon: "/assets/icons/notion.svg",
+          icon: "/icons/notion.svg",
           col: 4,
           row: 0,
           inspectorNote: "Writes the summarized title, tags, abstract takeaway, and paper link into the Notion reading log."
@@ -1419,7 +1419,7 @@ export const workflowsSection = {
           label: "Notion Page Added",
           sub: "Trigger",
           kind: "trigger",
-          icon: "/assets/icons/notion.svg",
+          icon: "/icons/notion.svg",
           col: 0,
           row: 0,
           inspectorNote: "Fires whenever a new research note or documentation page appears inside the watched Notion database."
@@ -1429,7 +1429,7 @@ export const workflowsSection = {
           label: "Retrieve & Filter",
           sub: "Text blocks",
           kind: "data",
-          icon: "/assets/icons/n8n.svg",
+          icon: "/icons/n8n.svg",
           col: 1,
           row: 0,
           inspectorNote: "Pulls child page blocks and strips non-text elements so vector chunks stay clean and searchable."
@@ -1439,7 +1439,7 @@ export const workflowsSection = {
           label: "Token Splitter",
           sub: "Doc Loader",
           kind: "tool",
-          icon: "/assets/icons/langchain.svg",
+          icon: "/icons/langchain.svg",
           col: 2,
           row: -1,
           inspectorNote: "Chunks concatenated markdown text with overlap so context is never cut awkwardly mid-sentence."
@@ -1449,7 +1449,7 @@ export const workflowsSection = {
           label: "OpenAI Embeddings",
           sub: "Vectorize",
           kind: "ai",
-          icon: "/assets/icons/openai.svg",
+          icon: "/icons/openai.svg",
           col: 2,
           row: 1,
           inspectorNote: "Turns each text chunk into dense numeric vectors for semantic similarity retrieval."
@@ -1459,7 +1459,7 @@ export const workflowsSection = {
           label: "Supabase Vector",
           sub: "Upsert pgvec",
           kind: "action",
-          icon: "/assets/icons/supabase.svg",
+          icon: "/icons/supabase.svg",
           col: 3,
           row: 0,
           inspectorNote: "Stores embedded chunks and metadata inside Supabase pgvector tables ready for downstream RAG answers."
@@ -1469,7 +1469,7 @@ export const workflowsSection = {
           label: "Postgres Index",
           sub: "SQL ready",
           kind: "data",
-          icon: "/assets/icons/postgres.svg",
+          icon: "/icons/postgres.svg",
           col: 4,
           row: 0,
           inspectorNote: "Makes updated notes immediately queryable via cosine similarity alongside structured SQL filters."
@@ -1498,7 +1498,7 @@ export const workflowsSection = {
           label: "Chat Trigger",
           sub: "User prompt",
           kind: "trigger",
-          icon: "/assets/icons/n8n.svg",
+          icon: "/icons/n8n.svg",
           col: 0,
           row: 0,
           inspectorNote: "Accepts plain-English questions about tables, totals, or trends directly from the chat panel."
@@ -1508,7 +1508,7 @@ export const workflowsSection = {
           label: "AI SQL Agent",
           sub: "Tool router",
           kind: "ai",
-          icon: "/assets/icons/langchain.svg",
+          icon: "/icons/langchain.svg",
           col: 2,
           row: 0,
           inspectorNote: "Plans which schema tool to call before writing SQL so table and column names stay grounded."
@@ -1518,7 +1518,7 @@ export const workflowsSection = {
           label: "OpenAI Model",
           sub: "Reasoning",
           kind: "ai",
-          icon: "/assets/icons/openai.svg",
+          icon: "/icons/openai.svg",
           col: 1,
           row: -1,
           inspectorNote: "Translates plain-English questions into parameterized PostgreSQL queries using observed schema context."
@@ -1528,7 +1528,7 @@ export const workflowsSection = {
           label: "Chat History",
           sub: "Memory",
           kind: "memory",
-          icon: "/assets/icons/n8n.svg",
+          icon: "/icons/n8n.svg",
           col: 1,
           row: 1,
           inspectorNote: "Keeps recent follow-up questions in scope so users can ask 'now break that down by month'."
@@ -1538,7 +1538,7 @@ export const workflowsSection = {
           label: "Get DB Schema",
           sub: "Table defs",
           kind: "tool",
-          icon: "/assets/icons/postgres.svg",
+          icon: "/icons/postgres.svg",
           col: 3,
           row: -1,
           inspectorNote: "Inspects real database tables and column types first to eliminate hallucinated SQL fields."
@@ -1548,7 +1548,7 @@ export const workflowsSection = {
           label: "Execute SQL",
           sub: "Postgres",
           kind: "action",
-          icon: "/assets/icons/postgres.svg",
+          icon: "/icons/postgres.svg",
           col: 4,
           row: 0,
           inspectorNote: "Runs the validated query against PostgreSQL and returns exact numeric rows back to the user."
@@ -1576,7 +1576,7 @@ export const workflowsSection = {
           label: "IMAP Trigger",
           sub: "Inbound mail",
           kind: "trigger",
-          icon: "/assets/icons/gmail.svg",
+          icon: "/icons/gmail.svg",
           col: 0,
           row: 0,
           inspectorNote: "Detects incoming messages and converts raw email HTML into clean markdown text."
@@ -1586,7 +1586,7 @@ export const workflowsSection = {
           label: "Summarize Chain",
           sub: "DeepSeek R1",
           kind: "ai",
-          icon: "/assets/icons/langchain.svg",
+          icon: "/icons/langchain.svg",
           col: 1,
           row: 0,
           inspectorNote: "Condenses long email threads into the core request, urgency, and required facts."
@@ -1596,7 +1596,7 @@ export const workflowsSection = {
           label: "Write Email Agent",
           sub: "OpenAI + RAG",
           kind: "ai",
-          icon: "/assets/icons/openai.svg",
+          icon: "/icons/openai.svg",
           col: 2,
           row: 0,
           inspectorNote: "Retrieves relevant knowledge base snippets via vector search and drafts a grounded reply."
@@ -1606,7 +1606,7 @@ export const workflowsSection = {
           label: "Send Draft",
           sub: "Ask human",
           kind: "tool",
-          icon: "/assets/icons/telegram.svg",
+          icon: "/icons/telegram.svg",
           col: 3,
           row: -1,
           inspectorNote: "Delivers the proposed reply preview to a human reviewer so nothing sends silently."
@@ -1616,7 +1616,7 @@ export const workflowsSection = {
           label: "Approve? If",
           sub: "Yes / No gate",
           kind: "memory",
-          icon: "/assets/icons/n8n.svg",
+          icon: "/icons/n8n.svg",
           col: 3,
           row: 1,
           inspectorNote: "Branches strictly on human approval: sends on Yes or loops back for revision on No."
@@ -1626,7 +1626,7 @@ export const workflowsSection = {
           label: "Send Gmail Reply",
           sub: "Action",
           kind: "action",
-          icon: "/assets/icons/gmail.svg",
+          icon: "/icons/gmail.svg",
           col: 4,
           row: 0,
           inspectorNote: "Dispatches the approved response back into the original email thread cleanly."
@@ -1648,51 +1648,51 @@ export const skillsData = [
     category: "Languages",
     items: "Python, TypeScript, JavaScript, Rust, Kotlin, C/C++, Java, SQL, HTML, CSS",
     icons: [
-      { name: "Python", icon: "/assets/icons/python.svg" },
-      { name: "TypeScript", icon: "/assets/icons/typescript.svg" },
-      { name: "JavaScript", icon: "/assets/icons/javascript.svg" },
-      { name: "Kotlin", icon: "/assets/icons/kotlin.svg" },
-      { name: "C++", icon: "/assets/icons/c-plusplus.svg" }
+      { name: "Python", icon: "/icons/python.svg" },
+      { name: "TypeScript", icon: "/icons/typescript.svg" },
+      { name: "JavaScript", icon: "/icons/javascript.svg" },
+      { name: "Kotlin", icon: "/icons/kotlin.svg" },
+      { name: "C++", icon: "/icons/c-plusplus.svg" }
     ]
   },
   {
     category: "Systems, Desktop & Mobile",
     items: "Rust, Tauri v2, Win32 UIA/OCR, Kotlin AlarmManager, Expo / React Native, WXT MV3",
     icons: [
-      { name: "Kotlin", icon: "/assets/icons/kotlin.svg" },
-      { name: "React", icon: "/assets/icons/react.svg" },
-      { name: "Linux", icon: "/assets/icons/linux-tux.svg" }
+      { name: "Kotlin", icon: "/icons/kotlin.svg" },
+      { name: "React", icon: "/icons/react.svg" },
+      { name: "Linux", icon: "/icons/linux-tux.svg" }
     ]
   },
   {
     category: "Full-Stack & Databases",
     items: "Next.js 16, NestJS 10, React 18/19, FastAPI, PostgreSQL / PostGIS / pgvector, Supabase, MongoDB",
     icons: [
-      { name: "React", icon: "/assets/icons/react.svg" },
-      { name: "FastAPI", icon: "/assets/icons/fastapi.svg" },
-      { name: "PostgreSQL", icon: "/assets/icons/postgres.svg" },
-      { name: "Supabase", icon: "/assets/icons/supabase.svg" }
+      { name: "React", icon: "/icons/react.svg" },
+      { name: "FastAPI", icon: "/icons/fastapi.svg" },
+      { name: "PostgreSQL", icon: "/icons/postgres.svg" },
+      { name: "Supabase", icon: "/icons/supabase.svg" }
     ]
   },
   {
     category: "AI, RAG & LLM Evaluation",
     items: "PERF 5-LLM Ensemble, FAISS + BM25 Hybrid RAG, Manim, LangChain, MCP SDK, PyTorch",
     icons: [
-      { name: "PyTorch", icon: "/assets/icons/pytorch.svg" },
-      { name: "LangChain", icon: "/assets/icons/langchain.svg" },
-      { name: "Hugging Face", icon: "/assets/icons/hugging-face.svg" },
-      { name: "OpenAI", icon: "/assets/icons/openai.svg" }
+      { name: "PyTorch", icon: "/icons/pytorch.svg" },
+      { name: "LangChain", icon: "/icons/langchain.svg" },
+      { name: "Hugging Face", icon: "/icons/hugging-face.svg" },
+      { name: "OpenAI", icon: "/icons/openai.svg" }
     ]
   },
   {
     category: "Tooling & Verification",
     items: "Git, GitHub Actions, Docker, n8n, Cloudflare Pages, Vite, Playwright/CDP, Gitleaks · IBM Data Science Foundations",
     icons: [
-      { name: "GitHub", icon: "/assets/icons/github.svg" },
-      { name: "Docker", icon: "/assets/icons/docker.svg" },
-      { name: "n8n", icon: "/assets/icons/n8n.svg" },
-      { name: "Cloudflare", icon: "/assets/icons/cloudflare.svg" },
-      { name: "Vite", icon: "/assets/icons/vitejs.svg" }
+      { name: "GitHub", icon: "/icons/github.svg" },
+      { name: "Docker", icon: "/icons/docker.svg" },
+      { name: "n8n", icon: "/icons/n8n.svg" },
+      { name: "Cloudflare", icon: "/icons/cloudflare.svg" },
+      { name: "Vite", icon: "/icons/vitejs.svg" }
     ]
   }
 ];

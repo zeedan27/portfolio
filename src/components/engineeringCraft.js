@@ -126,7 +126,7 @@ function getBoardColumns(spec) {
 
 function getFileIconMarkup(fileName) {
   if (/\.tsx?$/i.test(String(fileName || ""))) {
-    return `<img class="craft-diff__lang-icon" src="/assets/icons/typescript.svg" alt="" width="14" height="14" loading="lazy">`;
+    return `<img class="craft-diff__lang-icon" src="/icons/typescript.svg" alt="" width="14" height="14" loading="lazy">`;
   }
   return "";
 }

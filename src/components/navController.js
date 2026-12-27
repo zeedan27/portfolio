@@ -1,4 +1,4 @@
-import { escapeHtml, safeHref } from "../utils/html.js";
+import { escapeHtml, safeHref, safeHttpsHref, safeCvHref } from "../utils/html.js";
 import { navLinks, heroData, contactData } from "../data/portfolioData.js";
 
 const DRAWER_ID = "press-nav-drawer";
@@ -22,8 +22,8 @@ export function buildNavDrawerMarkup(
     .filter(Boolean)
     .join("");
 
-  const safeGithub = safeHref(githubUrl);
-  const safeCv = safeHref(cvUrl);
+  const safeGithub = safeHttpsHref(githubUrl);
+  const safeCv = safeCvHref(cvUrl);
   const actionParts = [];
 
   if (safeGithub) {

@@ -22,7 +22,7 @@
 3. **Edge Perimeter & SEO Files:**
    - `public/_headers` enforces `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Strict-Transport-Security: max-age=2592000`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()`, and strict `Content-Security-Policy` (`default-src 'self'`, `script-src 'self'`, `style-src 'self' https://fonts.googleapis.com`, `style-src-elem 'self' https://fonts.googleapis.com`, `style-src-attr 'unsafe-inline'` for n8n node coordinates only, `font-src 'self' https://fonts.gstatic.com`, `img-src 'self'`, `connect-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, zero `'unsafe-eval'`).
    - `public/robots.txt` and `public/sitemap.xml` advertise `https://zesrab.pages.dev/` and `/cv/Zesrab-Tanjeel-Khan_CV.pdf`.
-   - Hashed `/assets/*` bundles cache with `immutable` (`max-age=31536000`); `/images/*` and `/cv/*` use `must-revalidate`.
+   - Hashed `/assets/*` bundles cache with `immutable` (`max-age=31536000`); unhashed `/icons/*`, `/images/*`, and `/cv/*` use `must-revalidate` (`max-age=86400`).
 4. Verify the preview URL via `/browser` and satisfy **Gate 2** before merging into `main`.
 5. **Companion n8n Repository (`zeedan27/n8n-automations`):**
    - Import new workflow exports via `npm run sanitize -- --import <raw.json> workflows/<category>/<slug>.json --name "<Title>"`.

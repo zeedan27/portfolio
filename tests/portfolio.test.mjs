@@ -310,7 +310,7 @@ test("workflowsSection defines 4 authentic sanitized n8n blueprints with valid i
     const nodeIds = new Set(wf.nodes.map((n) => n.id));
     for (const node of wf.nodes) {
       assert.ok(validKinds.has(node.kind), `Invalid node kind in ${wf.id}: ${node.kind}`);
-      assert.ok(node.icon.startsWith("/assets/icons/"));
+      assert.ok(node.icon.startsWith("/icons/"), `Expected /icons/ path, got ${node.icon}`);
       assert.ok(fs.existsSync(path.join(rootDir, "public", node.icon.slice(1))), `Missing node icon: ${node.icon}`);
       assert.ok(node.inspectorNote && node.inspectorNote.length > 10);
     }
@@ -491,6 +491,11 @@ test("Hardened edge headers, SEO files, final main wiring, and legacy Cycle 02 c
   assert.match(headers, /^\s*Strict-Transport-Security:\s*max-age=2592000\s*$/m);
   assert.match(headers, /^\s*X-Frame-Options:\s*DENY\s*$/m);
   assert.match(headers, /^\s*X-Content-Type-Options:\s*nosniff\s*$/m);
+  assert.match(
+    headers,
+    /^\/icons\/\*\r?\n\s+Cache-Control:\s*public,\s*max-age=86400,\s*must-revalidate\s*$/m,
+    "public/_headers must cache unhashed /icons/* with must-revalidate"
+  );
 
   const permMatch = headers.match(/^\s*Permissions-Policy:\s*(.+)$/m);
   assert.ok(permMatch, "public/_headers must declare Permissions-Policy");
@@ -553,18 +558,16 @@ test("Hardened edge headers, SEO files, final main wiring, and legacy Cycle 02 c
     assert.ok(!fs.existsSync(path.join(rootDir, relPath)), `Legacy Cycle 02 file/dir must be deleted: ${relPath}`);
   }
 
-  const assetsDir = path.join(rootDir, "public/assets");
-  const walkHtml = (dir) => {
-    const found = [];
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      const full = path.join(dir, entry.name);
-      if (entry.isDirectory()) found.push(...walkHtml(full));
-      else if (entry.name.toLowerCase().endsWith(".html")) found.push(full);
-    }
-    return found;
-  };
-  assert.deepEqual(walkHtml(assetsDir), [], "Zero .html demo files may remain under public/assets/");
+  assert.ok(!fs.existsSync(path.join(rootDir, "public/assets")), "Unhashed static files must live outside /assets/");
+  const iconsDir = path.join(rootDir, "public/icons");
+  const iconSvgs = fs.existsSync(iconsDir) ? fs.readdirSync(iconsDir).filter((n) => n.endsWith(".svg")) : [];
+  assert.equal(iconSvgs.length, 26, "Expected 26 static SVG icons under public/icons/");
   assert.ok(fs.existsSync(path.join(rootDir, "public/icons-credits.json")), "public/icons-credits.json must remain");
+
+  const srcData = fs.readFileSync(path.join(rootDir, "src/data/portfolioData.js"), "utf8");
+  const craftSrc = fs.readFileSync(path.join(rootDir, "src/components/engineeringCraft.js"), "utf8");
+  assert.ok(!srcData.includes("/assets/icons/"), "portfolioData.js must reference /icons/ instead of /assets/icons/");
+  assert.ok(!craftSrc.includes("/assets/icons/"), "engineeringCraft.js must reference /icons/ instead of /assets/icons/");
 });
 
 test("Surface brief related_targets match live Cycle 03 files and omit deleted Cycle 02 paths", () => {
