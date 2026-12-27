@@ -630,7 +630,7 @@ function renderStateBoardPlate(card, state) {
               `<span class="craft-board__name">${escapeHtml(item.label)}</span>`,
               `<span class="craft-board__guard mono">${escapeHtml(item.guard)}</span>`,
               `</span>`,
-              `<button type="button" class="craft-board__pill" data-craft-action="cycle-stage" data-craft-id="${escapeHtml(card.id)}" data-item-id="${escapeHtml(item.id)}" data-stage="${stageIdx}" data-craft-control="board-stage-${escapeHtml(item.id)}" title="Click to advance stage; Shift+click Locked to test guard">`,
+              `<button type="button" class="craft-board__pill" data-craft-action="cycle-stage" data-craft-id="${escapeHtml(card.id)}" data-item-id="${escapeHtml(item.id)}" data-stage="${stageIdx}" data-craft-control="board-stage-${escapeHtml(item.id)}" aria-label="${escapeHtml(item.label)}: ${escapeHtml(stageLabel)}. Activate to advance stage." title="Click to advance stage; Shift+click Locked to test guard">`,
               `<span class="craft-board__pill-chip mono"><span class="craft-board__dot" aria-hidden="true"></span>${escapeHtml(stageLabel)}</span>`,
               `</button>`,
               `</li>`

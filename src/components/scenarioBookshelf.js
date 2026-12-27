@@ -1,4 +1,4 @@
-import { escapeHtml, safeHref, padTwo } from "../utils/html.js";
+import { escapeHtml, safeHttpsHref, padTwo } from "../utils/html.js";
 import { SHELF_FILTERS, filterBooks, getOpenBookView, stepBookPage } from "./bookshelfModel.js";
 
 const MOBILE_MEDIA_QUERY = "(max-width: 767px)";
@@ -242,7 +242,7 @@ function buildBookMetaLinks(book) {
   if (book.visibility === "private") {
     parts.push(`<span class="book-meta-badge mono" data-repo-state="private">Private repo</span>`);
   } else {
-    const safeRepo = safeHref(book.repoUrl);
+    const safeRepo = safeHttpsHref(book.repoUrl);
     if (safeRepo) {
       parts.push(
         `<a class="book-meta-link" href="${escapeHtml(safeRepo)}" target="_blank" rel="noopener noreferrer">Source repo</a>`
@@ -250,7 +250,7 @@ function buildBookMetaLinks(book) {
     }
   }
 
-  const safeLive = safeHref(book.liveUrl);
+  const safeLive = safeHttpsHref(book.liveUrl);
   if (safeLive) {
     parts.push(
       `<a class="book-meta-link book-meta-link--live" href="${escapeHtml(safeLive)}" target="_blank" rel="noopener noreferrer">Live app</a>`
@@ -316,17 +316,66 @@ function getFocusableElements(container) {
   return [...nodes].filter((el) => !el.hidden && el.getAttribute?.("aria-hidden") !== "true");
 }
 
-function setBackgroundInert(elements, isInert) {
-  for (const el of elements) {
-    if (!el) continue;
-    if (isInert) {
-      el.setAttribute?.("aria-hidden", "true");
-      el.setAttribute?.("inert", "");
-    } else {
-      el.removeAttribute?.("aria-hidden");
-      el.removeAttribute?.("inert");
+function collectBackgroundNodes(mount, overlay, localBgNodes, body) {
+  const seen = new Set();
+  const nodes = [];
+  const add = (el) => {
+    if (!el || seen.has(el)) return;
+    if (el === overlay || el.contains?.(overlay)) return;
+    seen.add(el);
+    nodes.push(el);
+  };
+
+  for (const el of localBgNodes) add(el);
+
+  let current = mount;
+  while (current && current !== body) {
+    const parent = current.parentElement;
+    if (!parent) break;
+    const siblings = parent.children ? [...parent.children] : [];
+    for (const sib of siblings) {
+      if (sib !== current) add(sib);
     }
+    current = parent;
   }
+  return nodes;
+}
+
+function createBackgroundInertController() {
+  let saved = [];
+
+  return {
+    apply(elements) {
+      this.restore();
+      saved = [];
+      for (const el of elements) {
+        if (!el) continue;
+        saved.push({
+          el,
+          prevAriaHidden: el.getAttribute?.("aria-hidden") ?? null,
+          prevInert: el.getAttribute?.("inert") ?? null
+        });
+        el.setAttribute?.("aria-hidden", "true");
+        el.setAttribute?.("inert", "");
+      }
+    },
+    restore() {
+      for (const { el, prevAriaHidden, prevInert } of saved) {
+        if (!el) continue;
+        if (prevAriaHidden === null) {
+          el.removeAttribute?.("aria-hidden");
+        } else {
+          el.setAttribute?.("aria-hidden", prevAriaHidden);
+        }
+        if (prevInert === null) {
+          el.removeAttribute?.("inert");
+        } else {
+          el.setAttribute?.("inert", prevInert);
+        }
+      }
+      saved = [];
+    }
+  };
 }
 
 export function renderScenarioBookshelf(
@@ -364,6 +413,7 @@ export function renderScenarioBookshelf(
   const countEl = mount.querySelector("[data-shelf-count]");
   const filterButtons = [...(mount.querySelectorAll?.("[data-shelf-filter]") || [])];
   const bgNodes = [sectionHead, shelfControls, bookcase];
+  const bgInert = createBackgroundInertController();
 
   let activeFilter = "all";
   let activeQuery = "";
@@ -595,7 +645,7 @@ export function renderScenarioBookshelf(
     }
 
     bookcase?.setAttribute("data-book-open", "true");
-    setBackgroundInert(bgNodes, true);
+    bgInert.apply(collectBackgroundNodes(mount, overlay, bgNodes, doc.body));
     overlay.hidden = false;
     doc.body?.classList?.add("is-book-open");
     doc.documentElement?.classList?.add("is-book-open");
@@ -619,7 +669,7 @@ export function renderScenarioBookshelf(
     triggerBookId = null;
 
     bookcase?.setAttribute("data-book-open", "false");
-    setBackgroundInert(bgNodes, false);
+    bgInert.restore();
     if (overlay) overlay.hidden = true;
     if (dialogHost) dialogHost.innerHTML = "";
     doc.body?.classList?.remove("is-book-open");

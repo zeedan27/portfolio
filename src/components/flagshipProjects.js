@@ -1,8 +1,8 @@
-import { escapeHtml, safeHref } from "../utils/html.js";
+import { escapeHtml, safeHttpsHref, safeAssetPath } from "../utils/html.js";
 
 export function formatProjectLinks(project = {}) {
   const parts = [];
-  const safeRepo = project.visibility === "private" ? null : safeHref(project.repoUrl);
+  const safeRepo = project.visibility === "private" ? null : safeHttpsHref(project.repoUrl);
 
   if (safeRepo) {
     parts.push(
@@ -14,7 +14,7 @@ export function formatProjectLinks(project = {}) {
     );
   }
 
-  const safeLive = safeHref(project.liveUrl);
+  const safeLive = safeHttpsHref(project.liveUrl);
   if (safeLive) {
     parts.push(
       `<a class="project-link project-link--live" href="${escapeHtml(safeLive)}" target="_blank" rel="noopener noreferrer">Live app</a>`
@@ -22,7 +22,7 @@ export function formatProjectLinks(project = {}) {
   }
 
   if (project.companionLink) {
-    const safeComp = safeHref(project.companionLink.url);
+    const safeComp = safeHttpsHref(project.companionLink.url);
     if (safeComp) {
       parts.push(
         `<a class="project-link project-link--companion" href="${escapeHtml(safeComp)}" target="_blank" rel="noopener noreferrer">${escapeHtml(project.companionLink.label)}</a>`
@@ -68,7 +68,7 @@ export function buildAboutMarkup(data = {}) {
     .map((line) => `<li>${escapeHtml(line)}</li>`)
     .join("");
 
-  const safeResearchRepo = safeHref(research.repoUrl);
+  const safeResearchRepo = safeHttpsHref(research.repoUrl);
   const researchRepoBadge = safeResearchRepo
     ? `<a class="research-repo-link mono" href="${escapeHtml(safeResearchRepo)}" target="_blank" rel="noopener noreferrer">View FYDP repo</a>`
     : `<span class="badge badge--private mono" data-repo-state="private">Private FYDP Repo</span>`;
@@ -145,7 +145,7 @@ export function buildFlagshipProjectsMarkup(projects = []) {
   const list = Array.isArray(projects) ? projects : [];
   const cardsHtml = list
     .map((project) => {
-      const safeImg = safeHref(project.previewImage);
+      const safeImg = safeAssetPath(project.previewImage);
       const stackHtml = (Array.isArray(project.stack) ? project.stack : [])
         .map((tech) => `<li class="project-stack__item mono">${escapeHtml(tech)}</li>`)
         .join("");

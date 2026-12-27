@@ -1,4 +1,4 @@
-import { escapeHtml, safeHref } from "../utils/html.js";
+import { escapeHtml, safeHttpsHref, safeAssetPath } from "../utils/html.js";
 
 const NODE_W = 176;
 const NODE_H = 76;
@@ -202,7 +202,7 @@ export function computeWorkflowLayout(blueprint) {
 }
 
 function renderNodeIcon(iconPath, label) {
-  const safeIcon = safeHref(iconPath);
+  const safeIcon = safeAssetPath(iconPath);
   if (!safeIcon) {
     const initial = String(label || "N").trim().charAt(0).toUpperCase() || "N";
     return `<span class="wf-node__icon wf-node__icon--fallback mono" aria-hidden="true">${escapeHtml(initial)}</span>`;
@@ -233,7 +233,7 @@ export function buildWorkflowInspectorMarkup(node) {
 }
 
 export function buildWorkflowJsonUrl(repoUrl, workflowPath) {
-  const safeRepo = safeHref(repoUrl);
+  const safeRepo = safeHttpsHref(repoUrl);
   if (!safeRepo || typeof workflowPath !== "string" || !workflowPath.trim()) return null;
 
   let parsedRepo;
@@ -267,7 +267,7 @@ export function buildWorkflowJsonUrl(repoUrl, workflowPath) {
   }
 
   const base = `${parsedRepo.origin}${parsedRepo.pathname.replace(/\/+$/, "")}`;
-  return safeHref(`${base}/blob/main/${encodedSegments.join("/")}`);
+  return safeHttpsHref(`${base}/blob/main/${encodedSegments.join("/")}`);
 }
 
 function renderEdgesSvg(layout) {
@@ -332,7 +332,7 @@ export function buildWorkflowCanvasMarkup(
   const items = Array.isArray(sectionData?.items)
     ? sectionData.items.filter((item) => item && typeof item === "object")
     : [];
-  const safeRepoUrl = safeHref(sectionData?.repoUrl);
+  const safeRepoUrl = safeHttpsHref(sectionData?.repoUrl);
   const clampedIdx = items.length > 0 ? Math.max(0, Math.min(items.length - 1, activeIndex)) : 0;
   const activeWf = items[clampedIdx] || null;
 
@@ -367,7 +367,7 @@ export function buildWorkflowCanvasMarkup(
   const effectiveSelected =
     layout.nodes.find((n) => n.id === selectedNodeId) || layout.nodes[0] || null;
   const jsonUrl = buildWorkflowJsonUrl(sectionData?.repoUrl, activeWf.workflowPath);
-  const safePreview = safeHref(activeWf.previewImage);
+  const safePreview = safeAssetPath(activeWf.previewImage);
   const effectiveViewMode = safePreview && viewMode === "preview" ? "preview" : "canvas";
   const effectivePaused = Boolean(reducedMotion || pulsePaused);
 

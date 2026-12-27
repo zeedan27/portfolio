@@ -130,7 +130,7 @@ test("formatProjectLinks suppresses links for private repos and hardens external
   const bedlam = flagshipProjectsData.find((p) => p.id === "bedlam");
   const bedlamHtml = formatProjectLinks(bedlam);
   assert.ok(bedlamHtml.includes('href="https://github.com/zeedan27/bedlam"'));
-  assert.ok(bedlamHtml.includes('href="https://bedlam-blond.vercel.app"'));
+  assert.ok(bedlamHtml.includes('href="https://bedlam-blond.vercel.app/"'));
   const bedlamAnchors = bedlamHtml.match(/<a\b[^>]*>/g) || [];
   assert.equal(bedlamAnchors.length, 2);
   for (const tag of bedlamAnchors) {
@@ -147,16 +147,47 @@ test("formatProjectLinks suppresses links for private repos and hardens external
   const adversarial = {
     id: "evil",
     visibility: "public",
-    repoUrl: "javascript:alert(1)",
-    liveUrl: "data:text/html,<script>alert(1)</script>",
-    companionLink: { label: "<b>Bad</b>", url: "//evil.example/phish" }
+    repoUrl: "http://github.com/zeedan27/insecure",
+    liveUrl: "mailto:victim@example.com?subject=hi",
+    companionLink: { label: "<b>Bad</b>", url: "tel:+15550100" }
   };
   const evilHtml = formatProjectLinks(adversarial);
   assert.ok(!evilHtml.includes("javascript:"));
   assert.ok(!evilHtml.includes("data:text/html"));
   assert.ok(!evilHtml.includes("evil.example"));
+  assert.ok(!evilHtml.includes("http://github.com"));
+  assert.ok(!evilHtml.includes("mailto:"));
+  assert.ok(!evilHtml.includes("tel:"));
   assert.ok(evilHtml.includes('data-repo-state="private"'));
   assert.ok(!evilHtml.includes("<a "));
+
+  const badImgProj = [
+    {
+      id: "bad-img",
+      name: "Bad Img",
+      visibility: "public",
+      roleBadge: "Solo",
+      tagline: "t",
+      description: "d",
+      previewImage: "#top",
+      previewCaption: "cap",
+      stack: ["JS"]
+    },
+    {
+      id: "bad-img-2",
+      name: "Bad Img 2",
+      visibility: "public",
+      roleBadge: "Solo",
+      tagline: "t",
+      description: "d",
+      previewImage: "https://evil.example/pixel.png",
+      previewCaption: "cap",
+      stack: ["JS"]
+    }
+  ];
+  const badImgHtml = buildFlagshipProjectsMarkup(badImgProj);
+  assert.ok(!badImgHtml.includes("<img "), "Non-asset-path previewImage must fall back instead of rendering <img>");
+  assert.ok(badImgHtml.includes('data-img-fallback="active"'));
 });
 
 test("buildFallbackMarkup and activateImageFallback escape XSS payloads cleanly", () => {
@@ -791,6 +822,13 @@ test("buildEngineeringCraftMarkup renders luminous studio plates, zero toolbar c
   // Native <progress> elements on both terminal-run and ship-gates
   const progressEls = html.match(/<progress\b/g) || [];
   assert.equal(progressEls.length, 2, "Expected native <progress> on terminal-run and ship-gates");
+
+  // State-board stage buttons must carry item-scoped aria-labels (no duplicate bare "Locked" labels)
+  const boardPillTags = html.match(/<button\b[^>]*class="craft-board__pill"[^>]*>/g) || [];
+  assert.ok(boardPillTags.length >= 3, "Expected >= 3 state-board pill buttons");
+  for (const tag of boardPillTags) {
+    assert.match(tag, /aria-label="[^"]+: (?:Locked|In Progress|Verified)\. Activate to advance stage\."/);
+  }
 
   // XSS escaping across every card kind
   const xssDiffCard = {
@@ -1557,6 +1595,38 @@ test("buildWorkflowCanvasMarkup renders accessible tablist, SVG wires, inspector
   assert.ok(!evilHtml.includes("<script>"));
   assert.ok(!evilHtml.includes("javascript:"));
   assert.ok(!evilHtml.includes('data-wf-view-toggle="true"'));
+
+  const badProtocolWf = {
+    repoUrl: "http://github.com/zeedan27/n8n-automations",
+    items: [
+      {
+        id: "bp",
+        name: "Bad Proto",
+        category: "Cat",
+        tag: "Safe",
+        summary: "s",
+        workflowPath: "workflows/a.json",
+        previewImage: "#top",
+        nodes: [
+          {
+            id: "n1",
+            label: "Node",
+            sub: "sub",
+            kind: "trigger",
+            icon: "https://evil.example/pixel.svg",
+            col: 0,
+            row: 0,
+            inspectorNote: "note"
+          }
+        ],
+        edges: []
+      }
+    ]
+  };
+  const bpHtml = buildWorkflowCanvasMarkup(badProtocolWf);
+  assert.ok(!bpHtml.includes("http://github.com"), "workflow repoUrl must require https:");
+  assert.ok(!bpHtml.includes('data-wf-view-toggle="true"'), "previewImage must reject #top");
+  assert.ok(!bpHtml.includes("evil.example/pixel.svg"), "node icon must reject cross-origin URLs");
   assert.ok(evilHtml.includes("&lt;script&gt;alert(&quot;wf&quot;)&lt;/script&gt;"));
   assert.ok(evilHtml.includes("&lt;script&gt;badNote()&lt;/script&gt;"));
   assert.ok(evilHtml.includes("Cat &amp; &lt;b&gt;Tag&lt;/b&gt;"));

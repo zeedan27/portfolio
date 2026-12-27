@@ -60,6 +60,11 @@ function createFakeEl(tagName, attrs = {}) {
     removeAttribute(name) {
       attributes.delete(name);
     },
+    appendChild(child) {
+      children.push(child);
+      child.parentElement = el;
+      return child;
+    },
     addEventListener(type, fn) {
       if (!listeners.has(type)) listeners.set(type, new Set());
       listeners.get(type).add(fn);
@@ -250,7 +255,7 @@ test("renderBookEmblem, buildBookshelfMarkup, and buildOpenBookMarkup enforce SV
   const bedlam = scenarioBooks.find((b) => b.id === "bedlam");
   const bedlamHtml = buildOpenBookMarkup(bedlam, getOpenBookView(bedlam, 0, false));
   assert.ok(bedlamHtml.includes('href="https://github.com/zeedan27/bedlam"'));
-  assert.ok(bedlamHtml.includes('href="https://bedlam-blond.vercel.app"'));
+  assert.ok(bedlamHtml.includes('href="https://bedlam-blond.vercel.app/"'));
   for (const anchor of bedlamHtml.match(/<a\b[^>]*>/g) || []) {
     assert.ok(anchor.includes('target="_blank"'));
     assert.ok(anchor.includes('rel="noopener noreferrer"'));
@@ -331,6 +336,30 @@ test("renderScenarioBookshelf opens dialog, turns pages with Arrow keys, restore
   dialogHost.querySelectorAll = () => [closeBtn, prevBtn, nextBtn].filter((b) => !b.disabled);
 
   const mount = createFakeEl("div", { id: "stories-mount" });
+  const headerNav = createFakeEl("header", { class: "press-nav" });
+  const mainEl = createFakeEl("main", { id: "top" });
+  const storiesSection = createFakeEl("section", { id: "stories" });
+  const aboutSection = createFakeEl("section", { id: "about" });
+  const footerEl = createFakeEl("footer", { id: "contact" });
+  const preHidden = createFakeEl("div", { "aria-hidden": "true" });
+  storiesSection.appendChild(mount);
+  mount.parentElement = storiesSection;
+  mainEl.appendChild(aboutSection);
+  aboutSection.parentElement = mainEl;
+  mainEl.appendChild(storiesSection);
+  storiesSection.parentElement = mainEl;
+  body.appendChild(headerNav);
+  headerNav.parentElement = body;
+  body.appendChild(preHidden);
+  preHidden.parentElement = body;
+  body.appendChild(mainEl);
+  mainEl.parentElement = body;
+  body.appendChild(footerEl);
+  footerEl.parentElement = body;
+  mount.appendChild(overlay);
+  mount.contains = (node) => node === mount || node === overlay;
+  storiesSection.contains = (node) => node === storiesSection || mount.contains(node);
+  mainEl.contains = (node) => node === mainEl || storiesSection.contains(node);
   mount.querySelector = (sel) => {
     if (sel === ".section-head") return sectionHead;
     if (sel === ".shelf-controls") return shelfControls;
@@ -353,9 +382,6 @@ test("renderScenarioBookshelf opens dialog, turns pages with Arrow keys, restore
     documentElement: createFakeEl("html"),
     get activeElement() { return activeEl; },
     getElementById(id) { return id === "stories-mount" ? mount : null; },
-    removeAttribute(name) {
-      attributes.delete(name);
-    },
     addEventListener(type, fn) {
       if (!docListeners.has(type)) docListeners.set(type, new Set());
       docListeners.get(type).add(fn);
@@ -371,9 +397,6 @@ test("renderScenarioBookshelf opens dialog, turns pages with Arrow keys, restore
   };
   const fakeWin = {
     innerWidth: 1440,
-    removeAttribute(name) {
-      attributes.delete(name);
-    },
     addEventListener(type, fn) {
       if (!winListeners.has(type)) winListeners.set(type, new Set());
       winListeners.get(type).add(fn);
@@ -403,6 +426,14 @@ test("renderScenarioBookshelf opens dialog, turns pages with Arrow keys, restore
   assert.equal(bookcase.getAttribute("data-book-open"), "true");
   assert.equal(bookcase.getAttribute("aria-hidden"), "true");
   assert.equal(shelfControls.getAttribute("inert"), "");
+  assert.equal(headerNav.getAttribute("aria-hidden"), "true");
+  assert.equal(headerNav.getAttribute("inert"), "");
+  assert.equal(aboutSection.getAttribute("aria-hidden"), "true");
+  assert.equal(aboutSection.getAttribute("inert"), "");
+  assert.equal(footerEl.getAttribute("aria-hidden"), "true");
+  assert.equal(footerEl.getAttribute("inert"), "");
+  assert.equal(mainEl.getAttribute("inert"), null, "Ancestor containing overlay must never become inert");
+  assert.equal(storiesSection.getAttribute("inert"), null, "Section containing overlay must never become inert");
   assert.equal(overlay.hidden, false);
   assert.equal(activeEl, closeBtn);
   assert.ok(dialogHost.innerHTML.includes("Pages 1-2 of 6"));
@@ -466,6 +497,14 @@ test("renderScenarioBookshelf opens dialog, turns pages with Arrow keys, restore
   assert.equal(bookcase.getAttribute("data-book-open"), "false");
   assert.equal(bookcase.getAttribute("aria-hidden"), null);
   assert.equal(shelfControls.getAttribute("inert"), null);
+  assert.equal(headerNav.getAttribute("aria-hidden"), null);
+  assert.equal(headerNav.getAttribute("inert"), null);
+  assert.equal(aboutSection.getAttribute("aria-hidden"), null);
+  assert.equal(aboutSection.getAttribute("inert"), null);
+  assert.equal(footerEl.getAttribute("aria-hidden"), null);
+  assert.equal(footerEl.getAttribute("inert"), null);
+  assert.equal(preHidden.getAttribute("aria-hidden"), "true", "Pre-existing aria-hidden must be preserved on close");
+  assert.equal(preHidden.getAttribute("inert"), null);
   assert.equal(overlay.hidden, true);
   assert.equal(bookCard0.isFocused, true);
   assert.equal(body.classList.contains("is-book-open"), false);

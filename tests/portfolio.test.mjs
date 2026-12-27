@@ -15,7 +15,7 @@ import {
   archiveRepos,
   contactData
 } from "../src/data/portfolioData.js";
-import { escapeHtml, safeHref, padTwo } from "../src/utils/html.js";
+import { escapeHtml, safeHref, safeHttpsHref, safeAssetPath, safeCvHref, padTwo } from "../src/utils/html.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -138,7 +138,35 @@ test("src/utils/html.js escapes XSS payloads, validates URLs, and pads digits", 
   assert.equal(safeHref("data:text/html,<script>x</script>"), null);
   assert.equal(safeHref("//evil.example/phish"), null);
   assert.equal(safeHref("/\\evil.example/phish"), null);
+  assert.equal(safeHref("/\u00a0/evil.example/phish"), null);
+  assert.equal(safeHref("https:\\\\evil.example"), null);
+  assert.equal(safeHref("https:/\\evil.example"), null);
+  assert.equal(safeHref("https:evil.example"), null);
+  assert.equal(safeHref("https://user:pass@example.com/"), null);
   assert.equal(safeHref("/ok\nheader"), null);
+
+  assert.equal(safeHttpsHref("https://github.com/zeedan27"), "https://github.com/zeedan27");
+  assert.equal(safeHttpsHref("http://github.com/zeedan27"), null);
+  assert.equal(safeHttpsHref("mailto:ztkhan000@gmail.com"), null);
+  assert.equal(safeHttpsHref("tel:+8801738262554"), null);
+  assert.equal(safeHttpsHref("/cv/Zesrab-Tanjeel-Khan_CV.pdf"), null);
+  assert.equal(safeHttpsHref("#stories"), null);
+
+  assert.equal(safeAssetPath("/images/projects/bedlam.webp"), "/images/projects/bedlam.webp");
+  assert.equal(safeAssetPath("/icons/n8n.svg"), "/icons/n8n.svg");
+  assert.equal(safeAssetPath("#top"), null);
+  assert.equal(safeAssetPath("mailto:probe@example.com"), null);
+  assert.equal(safeAssetPath("https://evil.example/a.svg"), null);
+  assert.equal(safeAssetPath("/images/../secret.png"), null);
+  assert.equal(safeAssetPath("/images/a.png?v=1"), null);
+  assert.equal(safeAssetPath("/images/a.png#x"), null);
+  assert.equal(safeAssetPath("/images/a b.png"), null);
+
+  assert.equal(safeCvHref("/cv/Zesrab-Tanjeel-Khan_CV.pdf"), "/cv/Zesrab-Tanjeel-Khan_CV.pdf");
+  assert.equal(safeCvHref("https://zesrab.pages.dev/cv/resume.pdf"), "https://zesrab.pages.dev/cv/resume.pdf");
+  assert.equal(safeCvHref("http://zesrab.pages.dev/cv/resume.pdf"), null);
+  assert.equal(safeCvHref("mailto:ztkhan000@gmail.com"), null);
+  assert.equal(safeCvHref("#top"), null);
 
   assert.equal(padTwo(1), "01");
   assert.equal(padTwo(9), "09");
@@ -357,7 +385,8 @@ test("skillsData, archiveRepos, contactData, and hygiene scan pass Cycle 03 stan
     ["src/main.js", fs.readFileSync(path.join(rootDir, "src/main.js"), "utf8")],
     ["src/components/heroSpotlight.js", fs.readFileSync(path.join(rootDir, "src/components/heroSpotlight.js"), "utf8")],
     ["src/components/stackAndContact.js", fs.readFileSync(path.join(rootDir, "src/components/stackAndContact.js"), "utf8")],
-    ["architecture/maintenance.md", fs.readFileSync(path.join(rootDir, "architecture/maintenance.md"), "utf8")]
+    ["architecture/maintenance.md", fs.readFileSync(path.join(rootDir, "architecture/maintenance.md"), "utf8")],
+    ["PRODUCT.md", fs.readFileSync(path.join(rootDir, "PRODUCT.md"), "utf8")]
   ];
 
   for (const [label, content] of filesToScan) {
@@ -379,7 +408,7 @@ test("Cycle 03 HTML shell, tokens.css, and Spotlight canvas blend seamlessly", (
   assert.ok(html.includes("JetBrains+Mono") || html.includes("JetBrains Mono"));
   assert.ok(html.includes('href="/images/front.jpg"'));
   assert.ok(html.includes('href="/images/back.jpg"'));
-  assert.ok(html.includes('content="/images/share.jpg"'));
+  assert.ok(html.includes('content="https://zesrab.pages.dev/images/share.jpg"'));
   assert.ok(!/<script(?![^>]*src=)/i.test(html), "index.html must contain zero inline <script> blocks");
   assert.ok(!html.includes("/assets/system.css"), "index.html must drop legacy /assets/system.css");
   assert.ok(!html.includes("/assets/system.js"), "index.html must drop legacy /assets/system.js");

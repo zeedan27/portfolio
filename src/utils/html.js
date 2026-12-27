@@ -26,7 +26,8 @@ export function safeHref(url) {
 
   if (trimmed.startsWith("#")) return trimmed;
   if (trimmed.startsWith("/")) {
-    return trimmed.startsWith("//") || trimmed.startsWith("/\\") ? null : trimmed;
+    if (/^\/(?:\/|\\|\s)/.test(trimmed) || trimmed.includes("\\")) return null;
+    return trimmed;
   }
 
   let parsed;
@@ -36,8 +37,53 @@ export function safeHref(url) {
     return null;
   }
 
+  const protocol = parsed.protocol.toLowerCase();
   const allowedProtocols = new Set(["http:", "https:", "mailto:", "tel:"]);
-  return allowedProtocols.has(parsed.protocol.toLowerCase()) ? trimmed : null;
+  if (!allowedProtocols.has(protocol)) return null;
+  if (parsed.username || parsed.password) return null;
+
+  if (protocol === "http:" || protocol === "https:") {
+    if (!/^https?:\/\//i.test(trimmed) || trimmed.includes("\\")) return null;
+  }
+
+  return parsed.href;
+}
+
+/**
+ * Allows only absolute HTTPS URLs without embedded credentials.
+ */
+export function safeHttpsHref(url) {
+  const checked = safeHref(url);
+  if (!checked) return null;
+  try {
+    return new URL(checked).protocol === "https:" ? checked : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Allows only clean root-relative local asset paths (no traversal, query, hash, whitespace, or backslash).
+ */
+export function safeAssetPath(url) {
+  if (typeof url !== "string") return null;
+  const trimmed = url.trim();
+  if (!trimmed.startsWith("/")) return null;
+  if (trimmed.includes("?") || trimmed.includes("#") || trimmed.includes("\\") || /\s/.test(trimmed)) {
+    return null;
+  }
+  const checked = safeHref(trimmed);
+  if (!checked) return null;
+  const segments = checked.split("/");
+  if (segments.some((seg) => seg === "..")) return null;
+  return checked;
+}
+
+/**
+ * Allows only a safe root-relative local asset path or absolute HTTPS URL for CV downloads.
+ */
+export function safeCvHref(url) {
+  return safeAssetPath(url) || safeHttpsHref(url);
 }
 
 /**
