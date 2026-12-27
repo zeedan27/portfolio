@@ -534,6 +534,23 @@ test("Hardened edge headers, SEO files, final main wiring, and legacy Cycle 02 c
     "sitemap.xml must include CV PDF URL"
   );
 
+  const notFoundHtmlPath = path.join(rootDir, "public/404.html");
+  const notFoundCssPath = path.join(rootDir, "public/404.css");
+  assert.ok(fs.existsSync(notFoundHtmlPath), "public/404.html must exist for fail-closed Cloudflare Pages 404s");
+  assert.ok(fs.existsSync(notFoundCssPath), "public/404.css must exist for CSP-clean 404 styling");
+  const notFoundHtml = fs.readFileSync(notFoundHtmlPath, "utf8");
+  const notFoundCss = fs.readFileSync(notFoundCssPath, "utf8");
+  assert.ok(notFoundHtml.includes('href="/404.css"'), "404.html must link /404.css");
+  assert.ok(notFoundHtml.includes('href="/"'), "404.html must link back to /");
+  assert.ok(notFoundHtml.includes("404"), "404.html must display 404");
+  assert.ok(!/<style/i.test(notFoundHtml), "404.html must contain zero inline <style> tags");
+  assert.ok(!/<script/i.test(notFoundHtml), "404.html must contain zero <script> tags");
+  assert.ok(!/\bstyle\s*=/i.test(notFoundHtml), "404.html must contain zero inline style attributes");
+  assert.ok(!notFoundHtml.includes("\u2014"), "404.html must contain zero em-dashes");
+  assert.ok(!/[A-Za-z]:\\/.test(notFoundHtml), "404.html must not leak Windows absolute paths");
+  assert.ok(!/\/Users\//.test(notFoundHtml), "404.html must not leak macOS absolute paths");
+  assert.ok(!notFoundCss.includes("\u2014"), "404.css must contain zero em-dashes");
+
   const indexHtml = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
   for (const legacyRef of ["system.css", "system.js", "page.css", "icon.css", "/assets/effects/", "/assets/diagrams/"]) {
     assert.ok(!indexHtml.includes(legacyRef), `index.html must not reference legacy Cycle 02 asset: ${legacyRef}`);

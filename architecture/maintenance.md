@@ -21,6 +21,7 @@
 2. Verify all changes cleanly before pushing (`npm run check`, `gitleaks detect --source . --redact`, and clean `git status`).
 3. **Edge Perimeter & SEO Files:**
    - `public/_headers` enforces `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Strict-Transport-Security: max-age=2592000`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()`, and strict `Content-Security-Policy` (`default-src 'self'`, `script-src 'self'`, `style-src 'self' https://fonts.googleapis.com`, `style-src-elem 'self' https://fonts.googleapis.com`, `style-src-attr 'unsafe-inline'` for n8n node coordinates only, `font-src 'self' https://fonts.gstatic.com`, `img-src 'self'`, `connect-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, zero `'unsafe-eval'`).
+   - `public/404.html` and `public/404.css` disable Cloudflare Pages' default SPA `200` fallback so unmatched paths return fail-closed HTTP `404` with zero inline styles or scripts.
    - `public/robots.txt` and `public/sitemap.xml` advertise `https://zesrab.pages.dev/` and `/cv/Zesrab-Tanjeel-Khan_CV.pdf`.
    - Hashed `/assets/*` bundles cache with `immutable` (`max-age=31536000`); unhashed `/icons/*`, `/images/*`, and `/cv/*` use `must-revalidate` (`max-age=86400`).
 4. Verify the preview URL via `/browser` and satisfy **Gate 2** before merging into `main`.

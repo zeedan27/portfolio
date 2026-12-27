@@ -1,0 +1,92 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: #111714;
+  color: #f7f4ec;
+  font-family: "Schibsted Grotesk", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.nf-shell {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 24px 20px;
+}
+
+.nf-card {
+  width: 100%;
+  max-width: 540px;
+  background: #f3efe6;
+  color: #0c1210;
+  border: 1px solid rgba(12, 18, 16, 0.18);
+  border-radius: 6px;
+  padding: 40px 36px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36);
+}
+
+.nf-code {
+  margin: 0 0 12px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9f3520;
+}
+
+.nf-title {
+  margin: 0 0 14px;
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #0c1210;
+}
+
+.nf-body {
+  margin: 0 0 28px;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #2c3531;
+}
+
+.nf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 4px;
+  background: #b84028;
+  color: #f7f4ec;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: background-color 140ms ease;
+}
+
+.nf-btn:hover {
+  background: #9f3520;
+}
+
+.nf-btn:focus-visible {
+  outline: 3px solid #38b6c9;
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .nf-card {
+    padding: 32px 24px;
+  }
+}
