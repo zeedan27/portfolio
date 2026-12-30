@@ -490,7 +490,7 @@ function renderDiffReviewPlate(card, state) {
     `<div class="craft-diff__thread">`,
     `<div class="craft-diff__by">`,
     `<span class="craft-avatar craft-avatar--ochre" aria-hidden="true">ZK</span>`,
-    `<span class="craft-diff__name">Zesrab Khan</span>`,
+    `<span class="craft-diff__name">Zesrab Tanjeel Khan</span>`,
     `<span class="craft-diff__time mono">2m</span>`,
     `<span class="craft-spacer"></span>`,
     `<button type="button" class="craft-diff__apply-btn" data-craft-action="toggle-fix" data-craft-id="${escapeHtml(card.id)}" data-craft-control="diff-toggle-fix" data-phase="${phase}" aria-pressed="${applied ? "true" : "false"}">`,

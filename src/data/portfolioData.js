@@ -7,7 +7,7 @@ export const navLinks = [
 ];
 
 export const heroData = {
-  logoName: "Zesrab Khan",
+  logoName: "Zesrab Tanjeel Khan",
   notice: "UIU CSE (Data Science Major) · 3.95 CGPA · 6-Course CSE UGA · PERF 5-LLM Audit",
   headline: "Full-stack and AI systems engineer",
   description:
